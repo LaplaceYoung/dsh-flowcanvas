@@ -173,6 +173,18 @@ function ObjectPreview({ version, values, onValue, inputActions, words, labels }
   </>;
 }
 
+function DataTable({ caption, columns, rows }) {
+  return <div className="stem-canvas-table-scroll">
+    <table className="stem-canvas-table">
+      <caption>{caption}</caption>
+      <thead><tr>{columns.map((label, index) => <th key={index} scope="col">{label}</th>)}</tr></thead>
+      <tbody>{rows.map((row, index) => <tr key={index}>{row.map((cell, column) =>
+        <td key={column} className={typeof cell === 'number' ? 'is-number' : undefined}>{cell}</td>
+      )}</tr>)}</tbody>
+    </table>
+  </div>;
+}
+
 function Sheet({ code, labels, words, inputActions }) {
   const result = useMemo(() => {
     try { return { sheet: parseSheet(code) }; }
@@ -185,15 +197,30 @@ function Sheet({ code, labels, words, inputActions }) {
   const leaf = (block, key) => {
     if (block.type === 'markdown') return <div key={key}><MarkdownText text={block.text} labels={labels} omitHtml /></div>;
     if (block.type === 'html') return <Widget key={key} {...block} />;
+    if (block.type === 'table') return <DataTable key={key} {...block} />;
     return <PowerLab key={key} spec={block.setup} {...{ labels, words, inputActions }} />;
   };
-  return <section className="stem-canvas-sheet" aria-label={result.sheet.title}>
-    <h2>{result.sheet.title}</h2>
-    {result.sheet.blocks.map((block, index) => block.type === 'grid'
-      ? <div key={index} className="stem-canvas-grid">{block.columns.map((column, j) =>
-        <div key={j}>{column.map(leaf)}</div>)}</div>
-      : leaf(block, index))}
-  </section>;
+  function renderBlock(block, index) {
+    switch (block.type) {
+      case 'grid': return <div key={index} className="stem-canvas-grid">{block.columns.map((column, j) =>
+        <div key={j}>{column.map(leaf)}</div>)}</div>;
+      case 'pair': return <div key={index} className="stem-canvas-pair" data-visual-position={block.position}>
+        <div className="stem-canvas-pair-prose"><MarkdownText text={block.text} labels={labels} omitHtml /></div>
+        <div className="stem-canvas-pair-visual">{leaf(block.visual, 'visual')}</div>
+      </div>;
+      case 'disclosure': return <details key={index} className="stem-canvas-disclosure">
+        <summary>{block.label}</summary>
+        <div className="stem-canvas-disclosure-body">{block.blocks.map(leaf)}</div>
+      </details>;
+      default: return leaf(block, index);
+    }
+  }
+  const { title, blocks } = result.sheet;
+  const Container = title ? 'section' : 'div';
+  return <Container className="stem-canvas-sheet" aria-label={title}>
+    {title && <h2>{title}</h2>}
+    {blocks.map(renderBlock)}
+  </Container>;
 }
 
 function InlineSheet({ code, streaming, useStemLocale, inputActions }) {

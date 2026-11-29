@@ -1,27 +1,59 @@
+![FlowCanvas banner showing a signal connecting prose, a waveform, and an interface preview](docs/media/banner.jpg)
+
 # DSH FlowCanvas
 
-A text-first conversation canvas for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Read Markdown, interact with STEM figures and HTML previews, point to an element in the composer, and compare versions in the same session.
+FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Read an explanation, interact with the figure or preview it describes, and point to an element as you follow up in the same conversation.
 
-在 DSH 0.2.2-rc.5 中，切换到「画布」可以在 Markdown 正文里操作 Buck 实验和 HTML 预览，引用其中一处，再用同一输入栏继续对话。插件附有 Buck 和课程卡片样例，模型可通过 `stem-canvas` skill 学习写法。
+[Quick start](#quick-start) · [Examples](#examples) · [中文使用指南](docs/zh-CN.md) · [Report an issue](https://github.com/LaplaceYoung/dsh-flowcanvas/issues)
+
+## Demo
+
+![DSH Web showing an inline PWM explanation, a duty-cycle control, a table of values, and an expandable explanation](docs/media/flowcanvas-demo.gif)
+
+Recorded in DSH Web 0.2.2-rc.5 using the fixed [PWM example reply](examples/reading-layout.md).
+
+## What you can do
+
+- **Learn in place.** Change a Buck or Boost duty cycle and see the formulas, circuit, and plots in the reply. Compare a few values in a table or expand a derivation when you need it.
+- **Point to what you mean.** Select a waveform point or an element in an HTML preview. DSH's composer receives a removable reference with the object, its version, and the selected state.
+- **Review changes in context.** Compare an HTML element's base and candidate at the same width, then apply, undo, or copy a preview into the workspace.
+- **Arrange and revisit.** Open objects alongside the conversation, pan or zoom the workspace, and return to the original passage. Layout and controls are saved locally per session.
+
+## Quick start
+
+You need [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) and Node.js 24.9 or newer to build the plugin.
 
 ```sh
+git clone https://github.com/LaplaceYoung/dsh-flowcanvas.git
+cd dsh-flowcanvas
 npm ci
-npm test
 npm pack --pack-destination dist
-dsh plugin --profile web add "$PWD/dist/dsh-stem-canvas-0.2.1.tgz"
+dsh plugin --profile web add "$PWD/dist/dsh-stem-canvas-0.3.0.tgz"
 ```
 
-安装包仍使用 `dsh-stem-canvas` 标识，便于升级现有插件。安装后重启 DSH，并打开一个已有会话。
+Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
 
-Desktop 使用相同的归档，在 DSH 插件界面添加，或用桌面应用自带 CLI 和 `--profile desktop`。
+> Use stem-canvas to explain PWM duty cycle. Put a slider next to a short explanation, show three operating points in a table, and make the frequency derivation expandable.
 
-1. 让 Agent 用 `stem-canvas` 展示可引用的 Buck 波形和课程卡片，或用 [固定回复样例](examples/workspace.md) 测试。
-2. 在「画布」拖动占空比并点选关断拐点，或切到 360 px 预览，点选课程卡片的主按钮。输入栏显示可移除引用，发送时带上对象版本和捕获的工况。
-3. 「在旁边展开」与正文共享控件值。「复制为对照」会保留独立状态。拖动空白处平移，拖动对象标题或按方向键移动，使用视图按钮缩放和定位。
-4. 针对 HTML 元素提出窄屏垂直内边距的修改。候选回复会显示目标、生效条件和内边距。打开「查看版本对比」即可在同一宽度操作两版预览，切换到断点外检查，再应用或返回原文。窄屏从上到下排列两版。过期候选仍可查看，已应用的版本可在原文撤销。
+For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CLI with `--profile desktop`. The install identifier is `dsh-stem-canvas`.
 
-[课程卡片修改样例](examples/course-card-revision.md) 假定创建对象的消息序号为 42。用于实际会话时，把两个 `42/course-card` 替换成输入栏引用里的地址和版本。[对象级版本比较调研](research/对象级版本比较.md) 记录了布局依据和验收流程。
+## Examples
 
-工作区及已操作的值存于当前浏览器或 Desktop 配置，按会话隔离。较早对象可能需要先加载历史。原生 Chat 提供 `canvas-object` 预览，也继续支持 `stem-sheet`。对象引用、旁侧布局和版本应用从画布进行。附件、工具轨迹和原生分支从 DSH 自带视图进入。
+| Example | What to try |
+| --- | --- |
+| [PWM reading layout](examples/reading-layout.md) | Scan the explanation, adjust the slider, then expand the derivation. On narrow panes the explanation comes first. |
+| [Buck and course card](examples/workspace.md) | Select the inductor-current peak or use the course card at a 360 px preview width. |
+| [Course-card revision](examples/course-card-revision.md) | Compare vertical padding inside and outside the breakpoint. The sample uses `42/course-card`; substitute the address and version from your own reference. |
 
-从源码构建需要 Node.js 24.9 或以上。插件包包含编译后的客户端代码、Agent skill、示例和依赖许可文本。
+`stem-sheet` defines reading layouts. `canvas-object` gives a figure or HTML preview an address so it can be quoted, expanded, or revised. See the [Agent guide](skills/stem-canvas/SKILL.md) for both formats.
+
+## Development
+
+```sh
+npm test
+npm run build
+```
+
+The plugin registers a conversation view and Markdown fence renderers. It uses DSH's Markdown renderer, theme tokens, and composer. HTML previews run in a sandboxed iframe. The current revision schema supports vertical padding at a configurable width breakpoint.
+
+Design notes cover [reading layouts and inline content](research/正文排版与行内内容.md) and [object version comparison](research/对象级版本比较.md). When reporting a rendering issue, include the DSH version, theme, window width, and a small example reply.
