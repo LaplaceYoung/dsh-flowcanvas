@@ -3,9 +3,11 @@ import { useId, useRef, useState } from 'react';
 export function Links({ positions, links, pending, select, fit, addLink, deleteLink, referenceLink, words }) {
   const [title, setTitle] = useState('');
   const [notice, setNotice] = useState('');
+  const [reversePair, setReversePair] = useState(null);
   const input = useRef(null);
   const summary = useRef(null);
-  const [from, to] = pending;
+  const pair = JSON.stringify(pending);
+  const [from, to] = reversePair === pair ? [...pending].reverse() : pending;
   const existing = links.some(link => link.from === from && link.to === to);
   return <details className="stem-workspace-organize">
     <summary ref={summary}>{words.connections}{links.length ? ' (' + links.length + ')' : ''}</summary>
@@ -18,6 +20,7 @@ export function Links({ positions, links, pending, select, fit, addLink, deleteL
     }}>
       <p className="stem-canvas-note">{positions.get(from).label} → {positions.get(to).label}</p>
       <div className="stem-canvas-actions">
+        <button type="button" onClick={() => setReversePair(reversePair === pair ? null : pair)}>{words.reverseConnection}</button>
         <input ref={input} aria-label={words.connectionLabel} placeholder={words.connectionLabel} value={title}
           maxLength={60} onChange={event => setTitle(event.currentTarget.value)} />
         <button type="submit" disabled={!title.trim() || existing}>{words.connectObjects}</button>
@@ -47,7 +50,7 @@ export function ConnectionLines({ links, positions }) {
   const arrow = useId();
   return <svg className="stem-workspace-connections" aria-hidden="true">
     <defs>
-      <marker id={arrow} viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+      <marker id={arrow} viewBox="0 0 6 6" refX="6" refY="3" markerWidth="5" markerHeight="5" orient="auto">
         <path d="M0 0 L6 3 L0 6 Z" />
       </marker>
     </defs>
@@ -55,8 +58,8 @@ export function ConnectionLines({ links, positions }) {
       const source = positions.get(from);
       const target = positions.get(to);
       const start = { x: source.x + 20, y: source.y };
-      const end = { x: target.x + 20, y: target.y };
-      const bend = Math.min(start.y, end.y) - 12;
+      const end = { x: target.x + 34, y: target.y - 2 };
+      const bend = Math.min(start.y, end.y) - 24;
       return <path key={id} d={`M${start.x} ${start.y} C${start.x} ${bend}, ${end.x} ${bend}, ${end.x} ${end.y}`}
         markerEnd={'url(#' + arrow + ')'} />;
     })}
