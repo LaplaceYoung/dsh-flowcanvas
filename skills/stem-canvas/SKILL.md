@@ -22,7 +22,7 @@ Use the addresses in the user's reference. For other kinds of design revisions, 
 Use `stem-sheet` when the reader needs an inline layout without object identity. Put `blocks` in reading order. Add a `title` when the sheet starts a distinct section, or omit it when a heading in surrounding prose already names the topic.
 
 - `{"type":"markdown","text":"…"}` for explanations, equations, tables and Markdown images.
-- `{"type":"pair","position":"end","text":"…","visual":block}` for one short Markdown explanation and one compact `html`, `table` or `power` block. Use `"position":"start"` when the visual is already established and should sit to the left on a wide layout. Keep the introduction readable on its own. On a narrow layout the prose comes first and the visual follows.
+- `{"type":"pair","position":"end","text":"…","visual":block}` for one short Markdown explanation and one compact `html`, `table`, `lab`, or `power` block. Use `"position":"start"` when the visual is already established and should sit to the left on a wide layout. Keep the introduction readable on its own. On a narrow layout the prose comes first and the visual follows.
 - `{"type":"table","caption":"Measured response","columns":["Time (ms)","Output (V)"],"rows":[[0,0],[1,3.16]]}` for a small set of values the reader needs to compare now. Each row must have one cell per column. Use 2–6 columns and up to 12 rows.
 - `{"type":"disclosure","label":"Derive the time constant","blocks":[block]}` for an optional derivation, assumption, or longer example. Give the label a specific task or question. Keep prerequisites and the conclusion in visible prose.
 - `{"type":"grid","columns":[[block],[block]]}` for two or three related columns. Read the left column first. Columns stack on narrow panes.
@@ -30,3 +30,13 @@ Use `stem-sheet` when the reader needs an inline layout without object identity.
 - `{"type":"html","title":"…","height":180,"body":"…"}` for a custom component. Use HTML with inline styles or a style element. Give a range input a unique `data-bind="level"`. An `output` or `meter` with `data-value="level"` updates live. CSS can use `var(--level)`. Details panels, checkboxes and radio controls use native HTML behavior. Use labels on all inputs.
 
 Start each paragraph with the claim or step it explains. Introduce the variable, visual, or decision before asking the reader to use it, then place its node immediately afterward. Write prose between nodes to connect the observations. Use descriptive headings when the reader is changing tasks. Keep long waveforms and broad tables on their own rows. State what changing a control is meant to teach.
+
+Use `stem-lab` for calculations driven by controls. It uses native controls and a fixed set of numeric operations. It can also be a `stem-sheet` leaf by adding `"type":"lab"` to the same object. Place the equation and units in the preceding Markdown, then ask the reader to change one input.
+
+```stem-lab
+{"title":"RC time constant","controls":[{"type":"range","id":"r","label":"Resistance","min":1,"max":20,"step":0.5,"initial":10,"unit":"kΩ"}],"results":[{"id":"tau","label":"Time constant","unit":"ms","formula":{"op":"multiply","args":["r",1]}}],"plot":{"input":"r","result":"tau","xLabel":"Resistance (kΩ)","yLabel":"Time constant (ms)"}}
+```
+
+- `range` requires `min`, `max`, `step`, and a step-aligned `initial`. `choice` needs `options` with a label and unique numeric value plus a matching numeric `initial`. A `toggle` has a Boolean `initial` and contributes 0 or 1 to formulas.
+- Formulas take finite numbers, input IDs, or IDs of earlier results. Binary operations are `add`, `subtract`, `multiply`, `divide`, `power`, `minimum`, and `maximum`. Unary operations are `sqrt`, `exp`, `log10`, `sin`, `cos`, and `abs`. Angles are in radians. Add `"hidden":true` to intermediate results.
+- An optional `plot` sweeps one range input across its bounds while holding other inputs at their current values. Keep the result defined across that range. Use up to eight controls and sixteen results.

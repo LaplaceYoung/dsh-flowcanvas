@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { parseFigure } from './stem/spec.mjs';
+import { labShape, validateLab } from './lab.mjs';
 
 const short = z.string().trim().min(1).max(100);
 const prose = z.string().trim().min(1).max(12_000);
@@ -10,6 +11,7 @@ const table = z.object({
 });
 const visual = z.discriminatedUnion('type', [
   table,
+  z.object({ type: z.literal('lab'), ...labShape }),
   z.object({ type: z.literal('html'), title: short, body: z.string().min(1).max(18_000),
     height: z.number().int().min(100).max(480).default(180) }),
   z.object({ type: z.literal('power'), setup: z.object({}).passthrough() }),
@@ -28,6 +30,7 @@ const sheet = z.object({
 });
 
 function resolveLeaf(block) {
+  if (block.type === 'lab') return validateLab(block);
   if (block.type === 'table' && block.rows.some(row => row.length !== block.columns.length)) {
     throw new Error('Each table row must have one cell per column');
   }

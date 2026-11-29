@@ -7,6 +7,8 @@ import figureCss from './stem/style.css';
 import { conversationRows, parseSheet } from './sheet.mjs';
 import { applyVersion, currentVersion, indexObjects, objectFence, objectQuote, parseObject, undoVersion } from './objects.mjs';
 import { Widget } from './widget.jsx';
+import { Lab } from './lab.jsx';
+import { parseLab } from './lab.mjs';
 import { RevisionComparison, RevisionSummary } from './comparison.jsx';
 import { Workspace } from './workspace.jsx';
 import { closePane, openPane, readWorkspace, saveWorkspace, setObjectValue } from './workspace.mjs';
@@ -42,6 +44,8 @@ const dictionaries = {
     badTarget: 'This revision does not match a supported element in its base version.',
     objectError: 'Check the canvas-object source.', missingObject: 'Load the message that contains this object.',
     unavailableStorage: 'Workspace changes could not be saved on this device.',
+    resetLab: 'Reset inputs', undefinedLab: 'Undefined', labOperatingPoint: 'Current input',
+    labPlotDomain: 'The result is undefined for part of this sweep.',
   },
   zh: {
     tab: '画布', user: '你', empty: '发送消息开始。', older: '加载更早的消息',
@@ -67,6 +71,8 @@ const dictionaries = {
     badTarget: '修改目标与基版中的可编辑元素不匹配。',
     objectError: '请检查 canvas-object 源码。', missingObject: '请加载包含此对象的消息。',
     unavailableStorage: '此设备未能保存工作区变更。',
+    resetLab: '重置参数', undefinedLab: '未定义', labOperatingPoint: '当前输入',
+    labPlotDomain: '扫描范围内有些取值的结果未定义。',
   },
 };
 
@@ -185,6 +191,17 @@ function DataTable({ caption, columns, rows }) {
   </div>;
 }
 
+function LabFence({ code, words, labels }) {
+  const result = useMemo(() => {
+    try { return { spec: parseLab(code) }; }
+    catch (error) { return { error: error.message }; }
+  }, [code]);
+  return result.spec ? <Lab key={code} spec={result.spec} words={words} /> : <>
+    <p role="status">{words.error} · {result.error}</p>
+    <FenceCodeBlock lang="json" code={code} labels={labels.code} diff={false} />
+  </>;
+}
+
 function Sheet({ code, labels, words, inputActions }) {
   const result = useMemo(() => {
     try { return { sheet: parseSheet(code) }; }
@@ -198,6 +215,7 @@ function Sheet({ code, labels, words, inputActions }) {
     if (block.type === 'markdown') return <div key={key}><MarkdownText text={block.text} labels={labels} omitHtml /></div>;
     if (block.type === 'html') return <Widget key={key} {...block} />;
     if (block.type === 'table') return <DataTable key={key} {...block} />;
+    if (block.type === 'lab') return <Lab key={key} spec={block} words={words} />;
     return <PowerLab key={key} spec={block.setup} {...{ labels, words, inputActions }} />;
   };
   function renderBlock(block, index) {
@@ -228,6 +246,12 @@ function InlineSheet({ code, streaming, useStemLocale, inputActions }) {
   const labels = useMemo(() => labelsFor(words), [words]);
   if (streaming) return <p role="status">{words.pending}</p>;
   return <div className="stem-canvas-inline"><Sheet code={code} {...{ labels, words, inputActions }} /></div>;
+}
+
+function InlineLab({ code, streaming, useStemLocale }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  if (streaming) return <p role="status">{words.pending}</p>;
+  return <div className="stem-canvas-inline"><LabFence code={code} words={words} labels={labelsFor(words)} /></div>;
 }
 
 function InlineObject({ code, streaming, useStemLocale }) {
@@ -345,6 +369,9 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   function renderCode(fence, row) {
     if (fence.lang === 'math' && !fence.streaming) return <FenceMathBlock code={fence.code} />;
     if (fence.lang === objectFence) return renderObject(fence, row);
+    if (fence.lang === 'stem-lab') return fence.streaming
+      ? <p role="status">{words.pending}</p>
+      : <LabFence code={fence.code} {...{ labels, words }} />;
     if (fence.lang !== 'stem-sheet') return <FenceCodeBlock {...fence} labels={labels.code} diff={fence.lang === 'diff'} />;
     if (fence.streaming) return <p role="status">{words.pending}</p>;
     return <Sheet code={fence.code} {...{ labels, words, inputActions }} />;
@@ -416,6 +443,10 @@ export function apply(ctx) {
     name: fenceSlot, key: 'stem-sheet', id: 'stem-canvas/sheet',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineSheet));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: 'stem-lab', id: 'stem-canvas/lab',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineLab));
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
     name: fenceSlot, key: objectFence, id: 'stem-canvas/object',
     inject: () => ({ hooks: { stemLocale: locale } }),

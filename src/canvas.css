@@ -54,6 +54,34 @@
 .stem-canvas-disclosure summary { cursor: pointer; font-weight: 500; padding-block: 6px; }
 .stem-canvas-disclosure summary:focus-visible { outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px; }
 .stem-canvas-disclosure-body { padding-block: 4px 8px; }
+.stem-lab { min-width: 0; margin-block: 12px 16px; }
+.stem-canvas-pair-visual > .stem-lab { margin-block-start: 0; }
+.stem-lab-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.stem-lab-heading h3 { margin: 0; font: inherit; font-weight: 500; overflow-wrap: anywhere; }
+.stem-lab-heading button {
+  padding: 4px 0; color: var(--dsw-alias-link, currentColor); background: none;
+  border: 0; font: inherit; cursor: pointer;
+}
+.stem-lab-heading button:disabled { color: var(--dsw-alias-label-secondary, currentColor); cursor: default; }
+.stem-lab :is(button, input, select):focus-visible { outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px; }
+.stem-lab-controls {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 8px 18px; align-items: end; margin-block: 6px 12px;
+}
+.stem-lab-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; }
+.stem-lab-field span { grid-column: 1 / -1; }
+.stem-lab-field select { grid-column: 1 / -1; min-width: 0; max-width: 100%; font: inherit; }
+.stem-lab-field input { min-width: 0; }
+.stem-lab :is(input[type=range], input[type=checkbox]) { accent-color: var(--dsw-alias-link, auto); }
+.stem-lab-toggle { display: flex; gap: 6px; align-items: center; min-height: 26px; }
+.stem-lab-toggle input { margin: 0; }
+.stem-lab-results { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-block: 8px 12px; }
+.stem-lab-results dt { color: var(--dsw-alias-label-secondary, currentColor); }
+.stem-lab-results dd { margin: 0; }
+.stem-lab :is(output, dd) { font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) {
+  .stem-lab-field select { font-size: max(16px, 1em); }
+}
 .stem-canvas-ask { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .stem-canvas-ask span { color: var(--dsw-alias-label-secondary); font-size: .88em; }
 :is(.stem-canvas, .stem-canvas-inline) :is(.stem-canvas-ask button, .stem-canvas-older) {
