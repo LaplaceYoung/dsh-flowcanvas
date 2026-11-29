@@ -149,6 +149,21 @@
 .stem-workspace { position: sticky; top: 8px; min-width: 0; }
 .stem-workspace-toolbar { margin-block-end: 6px; }
 .stem-workspace-toolbar select { max-width: min(100%, 180px); font: inherit; color: inherit; }
+.stem-workspace-organize > summary { cursor: pointer; width: fit-content; }
+.stem-workspace-organize > ul { list-style: none; margin: 6px 0; padding: 0; max-height: 132px; overflow: auto; }
+.stem-workspace-organize label { display: flex; align-items: center; gap: 8px; min-height: 28px; overflow-wrap: anywhere; }
+.stem-workspace-organize input[type=checkbox] { margin: 0; accent-color: var(--dsw-alias-link, auto); }
+.stem-workspace-organize input:not([type]) {
+  box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 32px; padding: 4px 8px;
+  border: 1px solid var(--dsw-alias-border-l1, currentColor); border-radius: 6px;
+  background: transparent; color: inherit; font: inherit;
+}
+.stem-workspace-organize :is(summary, input):focus-visible { outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px; }
+.stem-workspace-organize .stem-canvas-actions > button { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.stem-workspace-organize button:disabled { color: var(--dsw-alias-label-secondary, currentColor); cursor: default; }
+@media (pointer: coarse) {
+  .stem-workspace-organize input:not([type]) { font-size: max(16px, 1em); }
+}
 .stem-workspace-viewport {
   position: relative; container-type: inline-size; overflow: clip; isolation: isolate;
   height: clamp(310px, 64vh, 720px);
@@ -167,6 +182,7 @@
   border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
   border-radius: 8px; pointer-events: auto; padding: 8px 12px 12px;
 }
+.stem-workspace-pane[data-selected] { border-color: var(--dsw-alias-link, currentColor); }
 .stem-workspace-pane-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .stem-workspace-pane-head .stem-workspace-handle { touch-action: none; cursor: grab; font-weight: 500; overflow-wrap: anywhere; }
 .stem-workspace-pane-head .stem-workspace-remove { min-width: 28px; text-align: center; }

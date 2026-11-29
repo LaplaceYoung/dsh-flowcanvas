@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyVersion, currentVersion, indexObjects, objectQuote, undoVersion } from '../src/objects.mjs';
-import { closePane, openPane, readWorkspace, saveWorkspace, setObjectValue } from '../src/workspace.mjs';
+import { arrangePanes, closePane, createGroup, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from '../src/workspace.mjs';
 
 const fixture = await readFile(new URL('../examples/workspace.md', import.meta.url), 'utf8');
 const revisionFixture = await readFile(new URL('../examples/course-card-revision.md', import.meta.url), 'utf8');
@@ -110,4 +110,41 @@ test('a comparison copied to the workspace keeps its experimental state and widt
   assert.deepEqual(copied.values['42/course-card'], { started: false });
   assert.ok(saveWorkspace(storage, 'one', copied));
   assert.deepEqual(readWorkspace(storage, 'one').values[copy.id], { started: true, '@preview-width': 381 });
+});
+
+test('a saved group and its arrangement restore alongside preexisting workspace data', () => {
+  const storage = testStorage();
+  const legacy = {
+    active: { '42/course-card': '54/compact-button' }, values: {},
+    panes: [
+      { id: '42/buck', object: '42/buck', x: 200, y: 20 },
+      { id: '42/course-card', object: '42/course-card', x: 20, y: 60 },
+      { id: 'copy-0', object: '42/course-card', version: '54/compact-button', x: 330, y: 200 },
+    ],
+    camera: { x: 20, y: 80, zoom: .7 }, nextId: 1,
+  };
+  assert.ok(saveWorkspace(storage, 'one', legacy));
+  const state = readWorkspace(storage, 'one');
+  assert.deepEqual(state, { ...legacy, groups: [], nextGroupId: 0 });
+  const selected = new Set(['42/buck', '42/course-card']);
+  const sizes = new Map([
+    ['42/buck', { width: 300, height: 200 }],
+    ['42/course-card', { width: 250, height: 140 }],
+  ]);
+  const coordinates = value => value.panes.map(({ x, y }) => [x, y]);
+  assert.deepEqual(coordinates(arrangePanes(state, selected, 'align-left', sizes)), [[20, 20], [20, 60], [330, 200]]);
+  assert.deepEqual(coordinates(arrangePanes(state, selected, 'align-top', sizes)), [[200, 20], [20, 20], [330, 200]]);
+  assert.deepEqual(coordinates(arrangePanes(state, selected, 'column', sizes)), [[20, 20], [20, 236], [330, 200]]);
+  const row = arrangePanes(state, selected, 'row', sizes);
+  assert.deepEqual(coordinates(row), [[286, 20], [20, 20], [330, 200]]);
+  assert.equal(createGroup(row, new Set(['42/buck', 'missing']), 'A group'), row);
+  const moved = movePanes(createGroup(row, selected, '  First comparison  '), selected, 40, -20);
+  assert.deepEqual(coordinates(moved), [[326, 0], [60, 0], [330, 200]]);
+  assert.ok(saveWorkspace(storage, 'one', moved));
+  const restored = readWorkspace(storage, 'one');
+  assert.deepEqual(restored.groups, [{ id: 0, title: 'First comparison', members: [...selected] }]);
+  assert.equal(restored.nextGroupId, 1);
+  assert.equal(removeGroup(restored, 0).panes.length, 3);
+  assert.deepEqual(closePane(restored, '42/buck').groups, []);
+  assert.deepEqual(closePane(restored, 'copy-0').groups, restored.groups);
 });

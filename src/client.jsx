@@ -14,7 +14,7 @@ import { TikzFigure } from './tikz.jsx';
 import { parseLab } from './lab.mjs';
 import { RevisionComparison, RevisionSummary } from './comparison.jsx';
 import { Workspace } from './workspace.jsx';
-import { closePane, openPane, readWorkspace, saveWorkspace, setObjectValue } from './workspace.mjs';
+import { arrangePanes, closePane, createGroup, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from './workspace.mjs';
 import canvasCss from './canvas.css';
 
 const slot = 'conversation.view';
@@ -35,6 +35,9 @@ const dictionaries = {
     workspace: 'Workspace', hideWorkspace: 'Hide workspace', emptyWorkspace: 'Open an object from the conversation.',
     zoomOut: 'Zoom out', zoomIn: 'Zoom in', resetView: 'Reset workspace view', locatePane: 'Locate object',
     fitPanes: 'Fit objects', movePane: 'Drag, or use arrow keys to move', closePane: 'Close object',
+    organize: 'Organize objects', workspaceObjects: 'Workspace objects', fitSelection: 'Fit selection', clearSelection: 'Clear selection',
+    alignLeft: 'Align left', alignTop: 'Align top', arrangeRow: 'Arrange in a row', arrangeColumn: 'Arrange in a column',
+    groupName: 'Group name', saveGroup: 'Save group', savedGroups: 'Saved groups', removeGroup: 'Remove group',
     open: 'Open beside text', compare: 'Copy for comparison', comparison: 'Comparison', source: 'Back to source',
     original: 'Original', revision: 'Revision', applyVersion: 'Apply version', undoVersion: 'Undo version', applied: 'Current version',
     showComparison: 'Compare versions', hideComparison: 'Hide comparison',
@@ -67,6 +70,9 @@ const dictionaries = {
     workspace: '工作区', hideWorkspace: '隐藏工作区', emptyWorkspace: '从正文展开一个对象。',
     zoomOut: '缩小', zoomIn: '放大', resetView: '重置画布视角', locatePane: '定位对象',
     fitPanes: '查看全部对象', movePane: '拖动或用方向键移动', closePane: '关闭对象',
+    organize: '整理对象', workspaceObjects: '工作区对象', fitSelection: '查看所选对象', clearSelection: '取消多选',
+    alignLeft: '左对齐', alignTop: '顶端对齐', arrangeRow: '排成一行', arrangeColumn: '排成一列',
+    groupName: '分组名称', saveGroup: '保存分组', savedGroups: '已保存的分组', removeGroup: '移除分组',
     open: '在旁边展开', compare: '复制为对照', comparison: '对照', source: '返回原文',
     original: '原版', revision: '修改版', applyVersion: '应用此版本', undoVersion: '撤销应用', applied: '当前版本',
     showComparison: '查看版本对比', hideComparison: '收起版本对比',
@@ -452,12 +458,13 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
         </MarkdownDelegateProvider>}
     </article>)}
     </div>
-    {open && <Workspace panes={paneItems} camera={state.camera} {...{ words }}
+    {open && <Workspace panes={paneItems} camera={state.camera} groups={state.groups} {...{ words }}
       hide={() => setOpen(false)}
       updateCamera={camera => setState(current => ({ ...current, camera }))}
-      movePane={(id, dx, dy) => setState(current => ({ ...current,
-        panes: current.panes.map(pane => pane.id === id ? { ...pane, x: pane.x + dx, y: pane.y + dy } : pane),
-      }))}
+      move={(ids, dx, dy) => setState(current => movePanes(current, ids, dx, dy))}
+      arrange={(ids, arrangement, sizes) => setState(current => arrangePanes(current, ids, arrangement, sizes))}
+      addGroup={(ids, title) => setState(current => createGroup(current, ids, title))}
+      deleteGroup={id => setState(current => removeGroup(current, id))}
       closePane={id => setState(current => closePane(current, id))}
       renderPane={pane => {
         const version = versions.get(pane.version ?? versionFor(pane.object));

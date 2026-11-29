@@ -8,9 +8,9 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![A course-card design form adds selected values to the DSH composer, where the reader can send them with a question](docs/media/flowcanvas-native-forms.gif)
+![Selecting, arranging, moving, and restoring a group of related objects in DSH Canvas](docs/media/flowcanvas-workspace-groups.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using the fixed [design brief example](examples/design-brief.md). Also available are demos of [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
+Recorded in DSH Web 0.2.2-rc.5 using the fixed [workspace example](examples/workspace.md). Also available are demos of [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
 
 ## What you can do
 
@@ -21,15 +21,15 @@ Recorded in DSH Web 0.2.2-rc.5 using the fixed [design brief example](examples/d
 - **Compare and revise TeX drawings.** Keep a figure beside the explanation, propose a new version in a later reply, and compare both before applying the candidate.
 - **Point to what you mean.** Select a waveform point or an element in an HTML preview. DSH's composer receives a removable reference with the object, its version, and the selected state.
 - **Review changes in context.** Compare an HTML element's base and candidate at the same width, then apply, undo, or copy a preview into the workspace.
-- **Arrange and revisit.** Open objects alongside the conversation, pan or zoom the workspace, and return to the original passage. Layout and controls are saved locally per session.
+- **Arrange and revisit.** Open objects beside the conversation. Align several objects, move them together, or save a named group to find them again. Layout, groups, and controls are saved locally per session.
 
 ## Quick start
 
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.7.0/dsh-stem-canvas-0.7.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.7.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.8.0/dsh-stem-canvas-0.8.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.8.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -59,6 +59,10 @@ Use one figure per `tikz` fence. A `tikzpicture` can be used directly. When the 
 The host uses [Node-TikZJax](https://github.com/prinsss/node-tikzjax) to compile e-TeX with bundled packages and fonts. Each figure has a 12 KiB source limit and an eight-second compile limit. SVG downloads include glyph outlines and work offline. Tested packages include TikZ, CircuitikZ, PGFPlots, `tikz-cd`, Chemfig, and `tikz-3dplot`. External images, custom fonts, CJK text inside the figure, and arbitrary document classes are outside this release's support. Use Markdown captions for CJK text.
 
 Use a `type: "tikz"` visual in `stem-sheet` to put a diagram beside a short passage on wide screens. In Canvas, `renderer: "tikz"` gives a diagram an address and versions. Quote the current figure to pass its address, version, and TeX source to the Agent. A candidate can be applied once its preview has rendered. Undo restores the earlier version in Canvas and in any live workspace panes.
+
+## Organize the workspace
+
+Open objects next to the text and select them under **Organize objects**. Align their edges, arrange them in a row or column, or move the selection by dragging a selected title or pressing an arrow key with that title focused. Save the selection under a group name. Activating the name later selects the members and brings them into view. Removing a group keeps its objects in the workspace.
 
 ## Development
 

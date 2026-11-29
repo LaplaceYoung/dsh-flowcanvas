@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.7.0/dsh-stem-canvas-0.7.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.7.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.8.0/dsh-stem-canvas-0.8.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.8.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -29,6 +29,8 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.7.0.tgz"
 - [课程卡片修改样例](../examples/course-card-revision.md) 可以在同一宽度比较基版与候选，并检查断点以外的效果。样例假定初始对象地址为 `42/course-card`。用于实际会话时，从输入栏引用取出地址和版本。
 
 「在旁边展开」与正文共享值。「复制到工作区」保留预览当前的参数，用于独立对照。拖动空白处平移，拖动对象标题或按方向键移动。工作区按会话保存在当前设备。较早的对象可能需要先加载历史。
+
+在「整理对象」中勾选多个对象，可以对齐边缘、排成一行或一列。拖动一个已选中的标题，或聚焦标题后按方向键，可以一起移动。保存命名分组后，点击组名即可重新选中成员并定位。移除分组会保留对象。[观看 DSH Web 固定回复实录](media/flowcanvas-workspace-groups.gif)
 
 ## 让 Agent 生成内容
 

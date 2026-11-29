@@ -3,12 +3,16 @@ import { z } from 'zod';
 const address = z.string().regex(/^\d{1,16}\/[a-z][a-z0-9-]{0,47}$/);
 const values = z.record(z.string().regex(/^(?:[a-z][a-z0-9-]{0,35}|@preview-width)$/), z.union([z.boolean(), z.number().finite()]));
 const position = { x: z.number().finite(), y: z.number().finite() };
+export const workspaceMinZoom = .15;
+const groupTitle = z.string().trim().min(1).max(60);
 const stateSchema = z.object({
   active: z.record(address, address),
   values: z.record(z.string(), values),
   panes: z.array(z.object({ id: z.string(), object: address, version: address.optional(), ...position })),
-  camera: z.object({ ...position, zoom: z.number().min(.4).max(1.5) }),
+  camera: z.object({ ...position, zoom: z.number().min(workspaceMinZoom).max(1.5) }),
   nextId: z.number().int().nonnegative(),
+  groups: z.array(z.object({ id: z.number().int().nonnegative(), title: groupTitle, members: z.array(z.string()).min(2) })).default([]),
+  nextGroupId: z.number().int().nonnegative().default(0),
 });
 
 export const home = { x: 0, y: 0, zoom: 1 };
@@ -19,7 +23,7 @@ function storageKey(sessionId) {
 
 export function readWorkspace(storage, sessionId) {
   try { return stateSchema.parse(JSON.parse(storage().getItem(storageKey(sessionId)))); }
-  catch { return { active: {}, values: {}, panes: [], camera: home, nextId: 0 }; }
+  catch { return { active: {}, values: {}, panes: [], camera: home, nextId: 0, groups: [], nextGroupId: 0 }; }
 }
 
 export function saveWorkspace(storage, sessionId, state) {
@@ -51,10 +55,53 @@ export function closePane(state, id) {
   if (!pane) return state;
   const values = { ...state.values };
   if (pane.version) delete values[id];
-  return { ...state, values, panes: state.panes.filter(panel => panel.id !== id) };
+  const groups = state.groups.map(group => ({ ...group, members: group.members.filter(member => member !== id) }))
+    .filter(group => group.members.length >= 2);
+  return { ...state, values, groups, panes: state.panes.filter(panel => panel.id !== id) };
 }
 
 export function setObjectValue(state, id, name, value) {
   if (state.values[id]?.[name] === value) return state;
   return { ...state, values: { ...state.values, [id]: { ...state.values[id], [name]: value } } };
+}
+
+export function movePanes(state, ids, dx, dy) {
+  if (!dx && !dy) return state;
+  return { ...state, panes: state.panes.map(pane => ids.has(pane.id)
+    ? { ...pane, x: pane.x + dx, y: pane.y + dy }
+    : pane) };
+}
+
+export function arrangePanes(state, ids, arrangement, sizes) {
+  const selected = state.panes.filter(pane => ids.has(pane.id));
+  if (selected.length < 2) return state;
+  const x = Math.min(...selected.map(pane => pane.x));
+  const y = Math.min(...selected.map(pane => pane.y));
+  const positions = new Map();
+  if (arrangement === 'align-left' || arrangement === 'align-top') {
+    for (const pane of selected) positions.set(pane.id, arrangement === 'align-left' ? { x } : { y });
+  } else {
+    const row = arrangement === 'row';
+    const axis = row ? 'x' : 'y';
+    let offset = row ? x : y;
+    selected.sort((a, b) => a[axis] - b[axis]);
+    for (const pane of selected) {
+      positions.set(pane.id, row ? { x: offset, y } : { x, y: offset });
+      const size = sizes.get(pane.id);
+      offset += (row ? size.width : size.height) + 16;
+    }
+  }
+  return { ...state, panes: state.panes.map(pane => positions.has(pane.id) ? { ...pane, ...positions.get(pane.id) } : pane) };
+}
+
+export function createGroup(state, ids, title) {
+  const name = groupTitle.safeParse(title);
+  const members = state.panes.filter(pane => ids.has(pane.id)).map(pane => pane.id);
+  if (!name.success || members.length < 2) return state;
+  const group = { id: state.nextGroupId, title: name.data, members };
+  return { ...state, groups: [...state.groups, group], nextGroupId: group.id + 1 };
+}
+
+export function removeGroup(state, id) {
+  return { ...state, groups: state.groups.filter(group => group.id !== id) };
 }
