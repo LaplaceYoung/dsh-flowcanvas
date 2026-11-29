@@ -551,7 +551,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     {objects.size > 0 && <ObjectDirectory {...{ objects, jump, words }} panes={paneItems} showPane={locateObject} />}
     {rows.length > 0 && <MessageSearch rows={rows} jump={seq => navigate(rowAnchor(seq), seq)} words={words} />}
     {!rows.length && <p>{words.empty}</p>}
-    {rows.length > 0 && <button className="stem-canvas-older" type="button"
+    {rows.length > readingBatch && <button className="stem-canvas-older" type="button"
       onClick={() => navigate(rowAnchor(rows.at(-1).seq), rows.at(-1).seq)}>{words.latestMessages}</button>}
     {ranges.flatMap(({ start, end }, index) => {
       const previousEnd = ranges[index - 1]?.end ?? 0;
