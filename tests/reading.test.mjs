@@ -26,7 +26,12 @@ test('message search finds excerpts in both earlier and recently mounted replies
   rows[1].text = 'Earlier long response. '.repeat(6) + 'Find\nthis value: 2.2 µF.';
   rows[99].text = 'find this in the recent message';
   assert.deepEqual(searchReading(rows, 'FIND THIS').map(match => match.row.seq), [99, 1]);
-  assert.match(searchReading(rows, 'µF')[0].excerpt, /^….*2.2 µF\.$/);
+  const [match] = searchReading(rows, 'µF');
+  assert.match(match.before, /^….*2.2 $/);
+  assert.equal(match.matched, 'µF');
+  assert.equal(match.after, '.');
+  assert.equal(searchReading(rows, '  find   this  ')[1].matched, 'Find this');
+  assert.equal(searchReading(rows, '2.2')[0].matched, '2.2');
   assert.equal(searchReading(rows, 'Lab note').length, 60);
   assert.deepEqual(searchReading(rows, '   '), []);
 });

@@ -11,10 +11,10 @@ export function MessageSearch({ rows, jump, words }) {
       <input type="search" value={query} maxLength={120} onChange={event => setQuery(event.currentTarget.value)} />
     </label>
     {matches.length > 0 ? <ul className="stem-canvas-actions">
-      {matches.map(({ row, excerpt }) => <li key={row.id}>
+      {matches.map(({ row, before, matched, after }) => <li key={row.id}>
         <button type="button" onClick={() => jump(row.seq)}>
           <span className="stem-canvas-note">{row.role === 'user' ? words.user : words.assistant}</span>
-          <span>{excerpt}</span>
+          <span>{before}<mark>{matched}</mark>{after}</span>
         </button>
       </li>)}
     </ul> : query.trim() && <p className="stem-canvas-note" role="status">{words.noMessagesMatched}</p>}
