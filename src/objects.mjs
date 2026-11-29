@@ -1,15 +1,18 @@
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { z } from 'zod';
 import { parseFigure } from './stem/spec.mjs';
+import { validTikzSource } from './tikz-protocol.mjs';
 
 const key = z.string().regex(/^[a-z][a-z0-9-]{0,47}$/);
 const address = z.string().regex(/^\d{1,16}\/[a-z][a-z0-9-]{0,47}$/);
 const title = z.string().trim().min(1).max(100);
 const base = { schema: z.literal(1), key };
+const tikzSource = z.string().trim().min(1).refine(validTikzSource, 'TeX source exceeds 12 KiB');
 const create = z.object({
   ...base, op: z.literal('create'), title, summary: z.string().trim().min(1).max(300),
 }).and(z.discriminatedUnion('renderer', [
   z.object({ renderer: z.literal('power'), props: z.object({}).passthrough() }),
+  z.object({ renderer: z.literal('tikz'), props: z.object({ source: tikzSource }) }),
   z.object({ renderer: z.literal('html'), props: z.object({
     body: z.string().min(1).max(18_000),
     height: z.number().int().min(100).max(480).default(220),
@@ -18,10 +21,10 @@ const create = z.object({
 ]));
 const revise = z.object({
   ...base, op: z.literal('revise'), object: address, base: address, target: key,
-  change: z.object({
+  change: z.union([z.object({ source: tikzSource }).strict(), z.object({
     maxWidthPx: z.number().int().min(240).max(900),
     paddingBlockPx: z.number().int().min(0).max(32),
-  }).strict(),
+  }).strict()]),
 });
 
 export const objectFence = 'canvas-object';
@@ -80,11 +83,19 @@ export function indexObjects(rows, cache = new WeakMap()) {
         errors.set(id, 'missingBase');
         continue;
       }
-      if (prior.object !== spec.object || prior.renderer !== 'html' || !Object.hasOwn(prior.props.targets, spec.target)) {
+      if (prior.object !== spec.object) {
         errors.set(id, 'badTarget');
         continue;
       }
-      versions.set(id, { ...prior, id, base: prior.id, target: spec.target, changes: [...prior.changes, { target: spec.target, ...spec.change }] });
+      const replacement = Object.hasOwn(spec.change, 'source');
+      const next = { ...prior, id, base: prior.id, target: spec.target };
+      if (replacement && prior.renderer === 'tikz' && spec.target === 'figure') {
+        versions.set(id, { ...next, props: { source: spec.change.source } });
+      } else if (!replacement && prior.renderer === 'html' && Object.hasOwn(prior.props.targets, spec.target)) {
+        versions.set(id, { ...next, changes: [...prior.changes, { target: spec.target, ...spec.change }] });
+      } else {
+        errors.set(id, 'badTarget');
+      }
     }
   }
   return { versions, errors };

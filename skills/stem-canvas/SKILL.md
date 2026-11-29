@@ -55,3 +55,11 @@ Use a top-level `tikz` fence for a TeX diagram. Put it immediately after the par
 ```
 
 Use `\usepackage{pgfplots}` for `axis` or `semilogxaxis`. A plain `tikzpicture` with no package preamble can omit the document wrapper. Keep source below 12 KiB. Use coordinates and formulas written directly in the fence.
+
+Use `{"type":"tikz","alt":"…","source":"…"}` as a visual in `stem-sheet` when a compact TeX illustration belongs next to a short passage. Use `canvas-object` with `"renderer":"tikz"` and `"props":{"source":"…"}` when the figure should have an address, be opened in the workspace, or be revised. Both forms use JSON strings with doubled TeX backslashes and escaped line breaks. Testable package examples include `tikz-cd`, `chemfig`, and `tikz-3dplot`.
+
+To revise a quoted TeX object, use the quoted Address and Version and set `"target":"figure"`. Include the complete replacement source in `change.source`. Tell the reader what the new version highlights.
+
+```canvas-object
+{"schema":1,"op":"revise","key":"highlight-axes","object":"42/axes","base":"42/axes","target":"figure","change":{"source":"\\begin{tikzpicture}\\draw[blue,->] (0,0)--(2,0) node[right] {$x$};\\end{tikzpicture}"}}
+```

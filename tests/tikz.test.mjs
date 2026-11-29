@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { registerTikz } from '../src/tikz-host.mjs';
+import { applyVersion, currentVersion, indexObjects, objectQuote, parseObject, undoVersion } from '../src/objects.mjs';
+import { parseSheet } from '../src/sheet.mjs';
+
+const fence = String.fromCharCode(96).repeat(3);
+const readExample = async name => readFile(new URL('../examples/' + name + '.md', import.meta.url), 'utf8');
+const fencedBlocks = markdown => markdown.split(fence).filter((value, index) => index % 2);
 
 function setup(t) {
   let route;
@@ -18,8 +24,7 @@ function setup(t) {
 
 test('TikZ, CircuitikZ and PGFPlots compile to self-contained vector figures', async t => {
   const render = setup(t);
-  const example = await readFile(new URL('../examples/tikz-figures.md', import.meta.url), 'utf8');
-  const blocks = example.split('```').filter((value, index) => index % 2).map(value => value.slice(4));
+  const blocks = fencedBlocks(await readExample('tikz-figures')).map(value => value.slice(4));
   assert.equal(blocks.length, 2);
   const basic = String.raw`\begin{tikzpicture}\draw[->] (0,0) -- (3,1) node[right] {$V_{in}$};\end{tikzpicture}`;
   for (const [index, source] of [basic, ...blocks].entries()) {
@@ -35,6 +40,40 @@ test('TikZ, CircuitikZ and PGFPlots compile to self-contained vector figures', a
       assert.ok(variable, 'PGFPlots keeps the original blue in light mode');
       assert.match(result.svg, new RegExp(variable + ':#[a-f0-9]{6}'));
     }
+  }
+});
+
+test('TeX sheet and Canvas examples compile, preserve versions, and quote their source', async t => {
+  const render = setup(t);
+  const original = await readExample('tex-canvas');
+  const replacement = await readExample('tex-canvas-revision');
+  const [sheet, object, spatial] = fencedBlocks(original);
+  const figure = parseSheet(sheet.slice('stem-sheet'.length)).blocks[0].visual;
+  assert.equal(figure.type, 'tikz');
+  assert.match(figure.alt, /commuting square/);
+  const base = parseObject(object.slice('canvas-object'.length));
+  assert.equal(base.renderer, 'tikz');
+  const candidate = parseObject(fencedBlocks(replacement)[0].slice('canvas-object'.length));
+  const mismatch = { ...candidate, key: 'bad-target', target: 'missing' };
+  const { versions, errors } = indexObjects([
+    { role: 'assistant', seq: 42, text: original },
+    { role: 'assistant', seq: 43, text: replacement },
+    { role: 'assistant', seq: 44, text: fence + 'canvas-object\n' + JSON.stringify(mismatch) + '\n' + fence },
+  ]);
+  assert.equal(errors.get('44/bad-target'), 'badTarget');
+  const id = '42/ethanol';
+  const state = applyVersion(versions, { active: {} }, '43/emphasize-hydroxyl');
+  const selected = versions.get(currentVersion(versions, state, id));
+  assert.equal(selected.object, id);
+  assert.equal(selected.props.source, candidate.change.source);
+  assert.equal(versions.get(id).props.source, base.props.source);
+  assert.equal(currentVersion(versions, undoVersion(versions, state, id), id), id);
+  assert.match(objectQuote(selected, 'figure', 'TeX figure', { 'TeX source': selected.props.source }).text, /Version: 43\/emphasize-hydroxyl/);
+  for (const source of [figure.source, base.props.source, selected.props.source, spatial.slice(4)]) {
+    const result = await render(source);
+    const { svg, error } = await result.json();
+    assert.equal(result.status, 200, error);
+    assert.match(svg, /<path\b/);
   }
 });
 

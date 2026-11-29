@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { FenceCodeBlock } from '@deepseek-ai/dsh-client-ui-primitives';
 import { tikzPath } from './tikz-protocol.mjs';
 
-export function TikzFigure({ code, words, labels, inputActions }) {
+export function TikzFigure({ code, description, words, labels, inputActions, onReference, onReady }) {
   const frame = useRef(null);
   const [visible, setVisible] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [render, setRender] = useState(null);
   const [notice, setNotice] = useState('');
-  const alt = code.match(/^%\s*alt:\s*(.+)/im)?.[1].trim().slice(0, 180) || words.tikzFigure;
+  const alt = description || code.match(/^%\s*alt:\s*(.+)/im)?.[1].trim().slice(0, 180) || words.tikzFigure;
   useEffect(() => {
     if (!globalThis.IntersectionObserver) {
       setVisible(true);
@@ -59,7 +59,7 @@ export function TikzFigure({ code, words, labels, inputActions }) {
     setNotice(inserted ? words.drafted : words.tryAgain);
   }
   return <figure ref={frame} className="stem-figure stem-tikz">
-    {render?.url && <img src={render.url} alt={alt} decoding="async" />}
+    {render?.url && <img src={render.url} alt={alt} decoding="async" onLoad={onReady} />}
     {!render && <p className="stem-canvas-note" role="status">{words.tikzCompiling}</p>}
     {render && !render.url && <>
       <p role="status">{words.tikzError}{render.error ? ' · ' + render.error : ''}</p>
@@ -69,7 +69,7 @@ export function TikzFigure({ code, words, labels, inputActions }) {
     </>}
     <div className="stem-canvas-actions">
       {render?.url && <a href={render.url} download="figure.svg">{words.tikzDownload}</a>}
-      {render?.url && inputActions && <button type="button" onClick={referenceFigure}>{words.ask}</button>}
+      {render?.url && (inputActions || onReference) && <button type="button" onClick={onReference ?? referenceFigure}>{words.ask}</button>}
     </div>
     {notice && <p className="stem-canvas-note" role="status">{notice}</p>}
     <details className="stem-source" open={render && !render.url ? true : undefined}>

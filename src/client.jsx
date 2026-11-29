@@ -49,6 +49,7 @@ const dictionaries = {
     labPlotDomain: 'The result is undefined for part of this sweep.',
     tikzFigure: 'TeX figure', tikzCompiling: 'Preparing the TeX figure…', tikzSource: 'TeX source',
     tikzError: 'Could not render the TeX figure.', tikzRetry: 'Try again', tikzDownload: 'Download SVG',
+    tikzRevision: 'Replacement TeX source', tikzApplyHint: 'Open the comparison and wait for the candidate figure to render before applying it.',
   },
   zh: {
     tab: '画布', user: '你', empty: '发送消息开始。', older: '加载更早的消息',
@@ -78,6 +79,7 @@ const dictionaries = {
     labPlotDomain: '扫描范围内有些取值的结果未定义。',
     tikzFigure: 'TeX 图形', tikzCompiling: '正在准备 TeX 图形…', tikzSource: 'TeX 源码',
     tikzError: '无法渲染 TeX 图形。', tikzRetry: '重试', tikzDownload: '下载 SVG',
+    tikzRevision: '替换 TeX 源码', tikzApplyHint: '展开对比，等候选图形渲染成功后再应用。',
   },
 };
 
@@ -161,6 +163,11 @@ function ObjectPreview({ version, values, onValue, inputActions, words, labels }
     <PowerLab spec={version.props} {...{ values, onValue, words, labels }} onSelect={inputActions ? select : undefined} />
     {notice && <p className="stem-canvas-note" role="status">{notice}</p>}
   </>;
+  if (version.renderer === 'tikz') return <>
+    <TikzFigure code={version.props.source} description={version.summary} {...{ labels, words }}
+      onReference={inputActions ? () => select('figure', words.tikzFigure, { 'TeX source': version.props.source }) : undefined} />
+    {notice && <p className="stem-canvas-note" role="status">{notice}</p>}
+  </>;
   function selectHtml(target, label, context) {
     const previewWidth = (width ?? Math.round(container.current?.clientWidth ?? 0)) + ' px';
     select(target, label + ' · ' + previewWidth, { 'Preview width': previewWidth, ...context });
@@ -221,6 +228,8 @@ function Sheet({ code, labels, words, inputActions }) {
     if (block.type === 'html') return <Widget key={key} {...block} />;
     if (block.type === 'table') return <DataTable key={key} {...block} />;
     if (block.type === 'lab') return <Lab key={key} spec={block} words={words} />;
+    if (block.type === 'tikz') return <TikzFigure key={key + block.source} code={block.source} description={block.alt}
+      {...{ labels, words, inputActions }} />;
     return <PowerLab key={key} spec={block.setup} {...{ labels, words, inputActions }} />;
   };
   function renderBlock(block, index) {
@@ -344,15 +353,17 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       const active = versionFor(declared.object);
       return <section className="stem-canvas-object" id={anchor(id)} tabIndex={-1}>
         <RevisionSummary version={declared} words={words} />
-        <RevisionComparison version={declared} base={versions.get(declared.base)}
-          initialValues={state.values[declared.object]} words={words}
+        <RevisionComparison key={declared.id} version={declared} base={versions.get(declared.base)}
+          initialValues={state.values[declared.object]} {...{ words, labels }}
           copyToWorkspace={(versionId, snapshot) => showPane(declared.object, versionId, snapshot)}>
-          <button type="button" onClick={() => jump(declared.object)}>{words.source}</button>
-          {active === declared.base && <button type="button"
+          {canApply => <><button type="button" onClick={() => jump(declared.object)}>{words.source}</button>
+          {active === declared.base && <button type="button" disabled={!canApply}
             onClick={() => {
               setState(current => applyVersion(versions, current, id));
               document.getElementById(anchor(id))?.focus({ preventScroll: true });
             }}>{words.applyVersion}</button>}
+          {active === declared.base && !canApply && <span className="stem-canvas-note">{words.tikzApplyHint}</span>}
+          </>}
         </RevisionComparison>
         <p className="stem-canvas-note" role="status">
           {active === id ? words.applied : active === declared.base ? '' : words.stale}

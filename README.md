@@ -8,15 +8,16 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![A CircuitikZ circuit and PGFPlots curve appear directly in DSH, with expandable source and dark-mode support](docs/media/flowcanvas-tikz.gif)
+![Comparing a Chemfig revision, applying it to the text and workspace, then undoing it in DSH Canvas](docs/media/flowcanvas-tex-versions.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using fixed [TeX example replies](examples/tikz-figures.md). See the [RC lab demo](docs/media/flowcanvas-rc-lab.gif) for interactive calculations or the [PWM layout demo](docs/media/flowcanvas-demo.gif) for tables and expandable derivations.
+Recorded in DSH Web 0.2.2-rc.5 using the fixed [TeX workspace examples](examples/tex-canvas.md). See the [inline TeX demo](docs/media/flowcanvas-tikz.gif) for dark mode, the [RC lab demo](docs/media/flowcanvas-rc-lab.gif) for interactive calculations, or the [PWM layout demo](docs/media/flowcanvas-demo.gif) for tables and expandable derivations.
 
 ## What you can do
 
 - **Learn in place.** Change a Buck or Boost duty cycle and see the formulas, circuit, and plots in the reply. Compare a few values in a table or expand a derivation when you need it.
 - **Generate an experiment.** Describe inputs, linked calculations, and a parameter sweep. FlowCanvas renders native controls and updates the values and chart in place.
 - **Render a TeX figure.** Write TikZ, CircuitikZ, or PGFPlots in a `tikz` fence. The DSH host compiles it to SVG and places it below the relevant paragraph.
+- **Compare and revise TeX drawings.** Keep a figure beside the explanation, propose a new version in a later reply, and compare both before applying the candidate.
 - **Point to what you mean.** Select a waveform point or an element in an HTML preview. DSH's composer receives a removable reference with the object, its version, and the selected state.
 - **Review changes in context.** Compare an HTML element's base and candidate at the same width, then apply, undo, or copy a preview into the workspace.
 - **Arrange and revisit.** Open objects alongside the conversation, pan or zoom the workspace, and return to the original passage. Layout and controls are saved locally per session.
@@ -26,8 +27,8 @@ Recorded in DSH Web 0.2.2-rc.5 using fixed [TeX example replies](examples/tikz-f
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.5.0/dsh-stem-canvas-0.5.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.5.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.6.0/dsh-stem-canvas-0.6.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.6.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -42,6 +43,7 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 | --- | --- |
 | [RC low-pass lab](examples/rc-lab.md) | Sweep resistance, pick a capacitor, and see the computed cutoff and full response update. |
 | [RC schematic and gain plot](examples/tikz-figures.md) | Compile a CircuitikZ circuit and PGFPlots curve in the same answer, view the source, and download either SVG. |
+| [TeX in the workspace](examples/tex-canvas.md) · [candidate](examples/tex-canvas-revision.md) | Read a commuting diagram alongside prose, open a Chemfig object in the workspace, and compare a candidate that highlights the hydroxyl group. Replace the example address with the address in your own Canvas quote. |
 | [PWM reading layout](examples/reading-layout.md) | Scan the explanation, adjust the slider, then expand the derivation. On narrow panes the explanation comes first. |
 | [Buck and course card](examples/workspace.md) | Select the inductor-current peak or use the course card at a 360 px preview width. |
 | [Course-card revision](examples/course-card-revision.md) | Compare vertical padding inside and outside the breakpoint. The sample uses `42/course-card`; substitute the address and version from your own reference. |
@@ -52,7 +54,9 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 
 Use one figure per `tikz` fence. A `tikzpicture` can be used directly. When the figure needs a package, add a preamble and a document body as in the [TeX examples](examples/tikz-figures.md). The compiler supplies the standalone document class. Add a first-line `% alt:` description for screen readers.
 
-The host uses [Node-TikZJax](https://github.com/prinsss/node-tikzjax) to compile e-TeX with bundled packages and fonts. Each figure has a 12 KiB source limit and an eight-second compile limit. SVG downloads include glyph outlines and work offline. The renderer uses the bundled TeX files and supports TikZ, CircuitikZ, and PGFPlots. External images, custom fonts, CJK text inside the figure, and arbitrary document classes are outside this release's support. Use Markdown captions for CJK text.
+The host uses [Node-TikZJax](https://github.com/prinsss/node-tikzjax) to compile e-TeX with bundled packages and fonts. Each figure has a 12 KiB source limit and an eight-second compile limit. SVG downloads include glyph outlines and work offline. Tested packages include TikZ, CircuitikZ, PGFPlots, `tikz-cd`, Chemfig, and `tikz-3dplot`. External images, custom fonts, CJK text inside the figure, and arbitrary document classes are outside this release's support. Use Markdown captions for CJK text.
+
+Use a `type: "tikz"` visual in `stem-sheet` to put a diagram beside a short passage on wide screens. In Canvas, `renderer: "tikz"` gives a diagram an address and versions. Quote the current figure to pass its address, version, and TeX source to the Agent. A candidate can be applied once its preview has rendered. Undo restores the earlier version in Canvas and in any live workspace panes.
 
 ## Development
 
@@ -65,6 +69,6 @@ npm run build
 npm pack --pack-destination dist
 ```
 
-The plugin registers a conversation view and Markdown fence renderers. It uses DSH's Markdown renderer, theme tokens, and composer. HTML previews run in a sandboxed iframe. The current revision schema supports vertical padding at a configurable width breakpoint.
+The plugin registers a conversation view and Markdown fence renderers. It uses DSH's Markdown renderer, theme tokens, and composer. HTML previews run in a sandboxed iframe. HTML revisions can update vertical padding at a configurable width breakpoint. TeX revisions replace the source of a figure.
 
 Design notes cover [reading layouts and inline content](research/正文排版与行内内容.md) and [object version comparison](research/对象级版本比较.md). When reporting a rendering issue, include the DSH version, theme, window width, and a small example reply.
