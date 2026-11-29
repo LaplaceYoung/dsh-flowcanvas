@@ -17,6 +17,7 @@ import { Workspace } from './workspace.jsx';
 import { ObjectDirectory, RevisionDiff, VersionHistory } from './history.jsx';
 import { groupVersions } from './history.mjs';
 import { earlierReading, readingBatch, splitReading } from './reading.mjs';
+import { MessageSearch } from './reading.jsx';
 import { Progress } from './progress.jsx';
 import { progressFence } from './progress.mjs';
 import { SurfaceFence } from './surface.jsx';
@@ -33,6 +34,7 @@ const dictionaries = {
   en: {
     tab: 'Canvas', user: 'You', empty: 'Send a message to start.', older: 'Load earlier messages',
     showEarlier: 'Show {count} earlier loaded messages',
+    findMessages: 'Find in messages', searchLoaded: 'Search loaded messages', assistant: 'Assistant', noMessagesMatched: 'No matching messages.',
     copy: 'Copy', copied: 'Copied', footnotes: 'Footnotes', duty: 'Duty cycle', cursor: 'Cursor',
     time: 'Time (µs)', schematic: 'Circuit', pwm: 'PWM', current: 'Inductor current',
     ask: 'Ask about this figure', drafted: 'Added to your draft.', tryAgain: 'Click the composer and try again.',
@@ -83,6 +85,7 @@ const dictionaries = {
   zh: {
     tab: '画布', user: '你', empty: '发送消息开始。', older: '加载更早的消息',
     showEarlier: '展开较早的 {count} 条已加载消息',
+    findMessages: '查找消息', searchLoaded: '搜索已加载消息', assistant: '助手', noMessagesMatched: '没有匹配的消息。',
     copy: '复制', copied: '已复制', footnotes: '脚注', duty: '占空比', cursor: '游标',
     time: '时间（µs）', schematic: '电路', pwm: 'PWM', current: '电感电流',
     ask: '针对这张图追问', drafted: '已加入输入栏草稿。', tryAgain: '点击输入栏后重试。',
@@ -411,19 +414,19 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   });
   const anchor = id => prefix + 'object-' + id;
   const rowAnchor = seq => prefix + 'message-' + seq;
-  function jump(id) {
-    const source = document.getElementById(anchor(id));
+  function navigate(id, seq) {
+    const source = document.getElementById(id);
     if (source) {
       source.focus({ preventScroll: true });
       source.scrollIntoView({ block: 'center', inline: 'nearest' });
       return;
     }
-    const seq = Number(id.split('/')[0]);
     if (hidden && seq < visible[0].seq) {
-      pendingScroll.current = anchor(id);
+      pendingScroll.current = id;
       setReadFrom(seq);
     }
   }
+  const jump = id => navigate(anchor(id), Number(id.split('/')[0]));
   function revealEarlier() {
     const seq = earlierReading(rows, hidden);
     pendingScroll.current = rowAnchor(seq);
@@ -542,6 +545,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     {loadError && <p role="status">{loadError}</p>}
     {storageFailed && <p role="status">{words.unavailableStorage}</p>}
     {objects.size > 0 && <ObjectDirectory {...{ objects, jump, words }} panes={paneItems} showPane={locateObject} />}
+    {rows.length > 0 && <MessageSearch rows={rows} jump={seq => navigate(rowAnchor(seq), seq)} words={words} />}
     {!rows.length && <p>{words.empty}</p>}
     {hidden > 0 && <button className="stem-canvas-older" type="button" onClick={revealEarlier}>
       {words.showEarlier.replace('{count}', Math.min(hidden, readingBatch))}

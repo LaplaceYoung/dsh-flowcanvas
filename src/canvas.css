@@ -145,6 +145,9 @@
 .stem-object-directory ul { list-style: none; padding: 0; max-height: 19rem; overflow: auto; }
 .stem-object-directory li + li { margin-block-start: 8px; }
 .stem-object-directory code { font-size: .88em; color: var(--dsw-alias-label-secondary, currentColor); }
+.stem-message-search ul { display: block; }
+.stem-message-search button { display: grid; gap: 3px; text-align: start; overflow-wrap: anywhere; max-width: 100%; }
+.stem-message-search button .stem-canvas-note { margin: 0; }
 .stem-version-history ol { margin-block: 6px; padding-inline-start: 0; }
 .stem-revision-diff { min-width: 0; }
 .stem-progress { min-width: 0; margin-block: 12px; overflow-wrap: anywhere; }
