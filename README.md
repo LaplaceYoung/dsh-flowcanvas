@@ -8,9 +8,9 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![The RC sweep progresses from 60 percent to completion inside the DSH reply](docs/media/flowcanvas-ag-ui-progress.gif)
+![An A2UI slider and two buttons draft different course-card requests in DSH](docs/media/flowcanvas-a2ui.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using a fixed [streamed reply](examples/ag-ui-progress.md). See also [version history](docs/media/flowcanvas-version-history.gif), [workspace groups](docs/media/flowcanvas-workspace-groups.gif), [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
+Recorded in DSH Web 0.2.2-rc.5 using a fixed [course-card reply](examples/a2ui-course-card.md). See also [streamed run progress](docs/media/flowcanvas-ag-ui-progress.gif), [version history](docs/media/flowcanvas-version-history.gif), [workspace groups](docs/media/flowcanvas-workspace-groups.gif), [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
 
 ## What you can do
 

@@ -22,7 +22,7 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.11.0.tgz"
 - [RC 低通实验样例](../examples/rc-lab.md) 让读者调整电阻和电容，实时看时间常数、截止频率与扫描曲线。
 - [RC 扫描进度样例](../examples/ag-ui-progress.md) 在正文展示运行阶段、状态和百分比。回复流式更新，重开会话后从已保存的事件还原显示。
 - [课程卡片表单](../examples/design-brief.md) 可以只带宽度和密度做对比，也可以补齐使用场景再请求生成原型。操作将当时的选项和值加入草稿，用户确认后自行发送。
-- [A2UI 课程卡片](../examples/a2ui-course-card.md) 共享一个分数滑块，可分别请求完整或紧凑版。点击按钮时，当时的分数和版式进入原生草稿。
+- [A2UI 课程卡片](../examples/a2ui-course-card.md) 共享一个分数滑块，可分别请求完整或紧凑版。点击按钮时，当时的分数和版式进入原生草稿。[观看 DSH Web 固定回复实录](media/flowcanvas-a2ui.gif)
 - [TeX 图形样例](../examples/tikz-figures.md) 在正文中编译 CircuitikZ 原理图和 PGFPlots 曲线，支持查看源码和下载 SVG。
 - [TeX 画布样例](../examples/tex-canvas.md)把交换图和说明并排，并将分子结构展开到工作区。用[候选样例](../examples/tex-canvas-revision.md)比较羟基高亮效果，应用后可撤销。把示例地址换成实际会话中引用的地址。
 - [PWM 排版样例](../examples/reading-layout.md) 把说明、交互控件、数据表和可展开推导串在一段回答里。图文可以在宽屏并排，窄屏从解释读到控件。
