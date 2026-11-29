@@ -19,6 +19,8 @@ When the user references an existing element and asks to make its vertical paddi
 
 Use the addresses in the user's reference. For other kinds of design revisions, provide a new HTML preview for comparison and describe the affected area.
 
+When a workspace connection is quoted, read its name and the `from` and `to` entries. Each entry identifies an object address and the version shown when the reference was drafted. Use both endpoints to answer the relationship the user asks about. To give the user two separate figures to connect, write two `canvas-object` fences after their respective explanations, as in [the RC circuit and gain example](../../examples/workspace-connections.md).
+
 Use `stem-sheet` when the reader needs an inline layout without object identity. Put `blocks` in reading order. Add a `title` when the sheet starts a distinct section, or omit it when a heading in surrounding prose already names the topic.
 
 - `{"type":"markdown","text":"…"}` for explanations, equations, tables and Markdown images.

@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.11.0/dsh-stem-canvas-0.11.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.11.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.12.0/dsh-stem-canvas-0.12.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.12.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -24,6 +24,7 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.11.0.tgz"
 - [课程卡片表单](../examples/design-brief.md) 可以只带宽度和密度做对比，也可以补齐使用场景再请求生成原型。操作将当时的选项和值加入草稿，用户确认后自行发送。
 - [A2UI 课程卡片](../examples/a2ui-course-card.md) 共享一个分数滑块，可分别请求完整或紧凑版。点击按钮时，当时的分数和版式进入原生草稿。[观看 DSH Web 固定回复实录](media/flowcanvas-a2ui.gif)
 - [TeX 图形样例](../examples/tikz-figures.md) 在正文中编译 CircuitikZ 原理图和 PGFPlots 曲线，支持查看源码和下载 SVG。
+- [RC 工作区连接](../examples/workspace-connections.md) 把电路图和增益曲线连起来，再回到任一原文或一次引用两张图。
 - [TeX 画布样例](../examples/tex-canvas.md)把交换图和说明并排，并将分子结构展开到工作区。用[候选样例](../examples/tex-canvas-revision.md)比较羟基高亮效果，应用后可撤销。把示例地址换成实际会话中引用的地址。
 - [PWM 排版样例](../examples/reading-layout.md) 把说明、交互控件、数据表和可展开推导串在一段回答里。图文可以在宽屏并排，窄屏从解释读到控件。
 - [Buck 与课程卡片样例](../examples/workspace.md) 可以点选电感电流拐点或界面按钮。输入栏收到可移除的引用，发送时带上对象版本和点选时的状态。
@@ -33,6 +34,8 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.11.0.tgz"
 「在旁边展开」与正文共享值。「复制到工作区」保留预览当前的参数，用于独立对照。拖动空白处平移，拖动对象标题或按方向键移动。工作区按会话保存在当前设备。较早的对象可能需要先加载历史。
 
 在「整理对象」中勾选多个对象，可以对齐边缘、排成一行或一列。拖动一个已选中的标题，或聚焦标题后按方向键，可以一起移动。保存命名分组后，点击组名即可重新选中成员并定位。移除分组会保留对象。[观看 DSH Web 固定回复实录](media/flowcanvas-workspace-groups.gif)
+
+要连接两个对象，先在「整理对象」中选中它们，再打开「连接」，确认方向并命名。点击连接名可以一起定位两端。「起点原文」和「终点原文」跳到工作区当前显示的版本。「引用连接」把名称、两端地址和版本一起加到草稿。重开会话可从当前设备恢复连接。[观看 DSH Web 固定回复实录](media/flowcanvas-connections.gif)
 
 在「会话对象目录」中，按标题或地址筛选已加载的对象，再跳到正文或定位工作区。对象下的「版本历史」可跳到各个候选，并下载包含当前版本、已加载候选和源码或设置的 JSON。候选回复中的「查看具体改动」会显示 TeX 源码或 HTML 设置的差异。[观看 DSH Web 固定回复实录](media/flowcanvas-version-history.gif)
 

@@ -8,9 +8,9 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![An A2UI slider and two buttons draft different course-card requests in DSH](docs/media/flowcanvas-a2ui.gif)
+![A named arrow connects an RC circuit to its gain plot in the DSH workspace](docs/media/flowcanvas-connections.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using a fixed [course-card reply](examples/a2ui-course-card.md). See also [streamed run progress](docs/media/flowcanvas-ag-ui-progress.gif), [version history](docs/media/flowcanvas-version-history.gif), [workspace groups](docs/media/flowcanvas-workspace-groups.gif), [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
+Recorded in DSH Web 0.2.2-rc.5 using a fixed [RC circuit and gain reply](examples/workspace-connections.md). See also [A2UI components](docs/media/flowcanvas-a2ui.gif), [streamed run progress](docs/media/flowcanvas-ag-ui-progress.gif), [version history](docs/media/flowcanvas-version-history.gif), [workspace groups](docs/media/flowcanvas-workspace-groups.gif), [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
 
 ## What you can do
 
@@ -23,6 +23,7 @@ Recorded in DSH Web 0.2.2-rc.5 using a fixed [course-card reply](examples/a2ui-c
 - **Point to what you mean.** Select a waveform point or an element in an HTML preview. DSH's composer receives a removable reference with the object, its version, and the selected state.
 - **Review changes in context.** Compare an HTML element's base and candidate at the same width, then apply, undo, or copy a preview into the workspace.
 - **Arrange and revisit.** Open objects beside the conversation. Align several objects, move them together, or save a named group to find them again. Layout, groups, and controls are saved locally per session.
+- **Connect related objects.** Draw a named arrow between two workspace panes. Follow either end back to its explanation, or draft a follow-up that refers to both versions.
 - **Follow an object's history.** Find it by title or address, jump between the source and the workspace, inspect exact changes, and download its version record.
 - **Follow a run as it updates.** Show the current stage, status, and measured progress beside the explanation. Reopening the conversation replays the event record.
 
@@ -31,8 +32,8 @@ Recorded in DSH Web 0.2.2-rc.5 using a fixed [course-card reply](examples/a2ui-c
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.11.0/dsh-stem-canvas-0.11.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.11.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.12.0/dsh-stem-canvas-0.12.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.12.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -50,6 +51,7 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 | [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
 | [A2UI course card](examples/a2ui-course-card.md) | Set the score and draft either a full or compact card using the same slider. |
 | [RC schematic and gain plot](examples/tikz-figures.md) | Compile a CircuitikZ circuit and PGFPlots curve in the same answer, view the source, and download either SVG. |
+| [Connect an RC circuit to its gain plot](examples/workspace-connections.md) | Link two figures, go back to either message, and include both versions in a follow-up. |
 | [TeX in the workspace](examples/tex-canvas.md) · [candidate](examples/tex-canvas-revision.md) | Read a commuting diagram alongside prose, open a Chemfig object in the workspace, and compare a candidate that highlights the hydroxyl group. Replace the example address with the address in your own Canvas quote. |
 | [PWM reading layout](examples/reading-layout.md) | Scan the explanation, adjust the slider, then expand the derivation. On narrow panes the explanation comes first. |
 | [Buck and course card](examples/workspace.md) | Select the inductor-current peak or use the course card at a 360 px preview width. |
@@ -70,6 +72,8 @@ Use a `type: "tikz"` visual in `stem-sheet` to put a diagram beside a short pass
 Open objects next to the text and select them under **Organize objects**. Align their edges, arrange them in a row or column, or move the selection by dragging a selected title or pressing an arrow key with that title focused. Save the selection under a group name. Activating the name later selects the members and brings them into view. Removing a group keeps its objects in the workspace.
 
 The **Objects in this conversation** directory searches loaded messages. Jump to the source or locate its live pane. Open **Version history** at the object to visit each candidate or download JSON containing the current version, the loaded candidates, their bases, and their source or settings. In a candidate reply, **Show exact changes** displays the TeX source or HTML settings that changed.
+
+To connect two panes, select them in **Organize objects** and open **Connections**. Check the direction, name the connection, and select **Connect objects**. Select the connection name to fit both panes. Use **Source message** and **Target message** to revisit the versions shown in those panes. **Reference connection** adds the connection name and both addresses and versions to the composer. Connections are restored locally with the workspace.
 
 ## Inline run progress
 
