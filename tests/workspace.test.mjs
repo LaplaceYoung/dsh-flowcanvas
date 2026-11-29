@@ -5,6 +5,7 @@ import { applyVersion, currentVersion, indexObjects, objectQuote, undoVersion } 
 import { closePane, openPane, readWorkspace, saveWorkspace, setObjectValue } from '../src/workspace.mjs';
 
 const fixture = await readFile(new URL('../examples/workspace.md', import.meta.url), 'utf8');
+const revisionFixture = await readFile(new URL('../examples/course-card-revision.md', import.meta.url), 'utf8');
 const row = (seq, text, extra) => ({ role: 'assistant', seq, text, ...extra });
 const fence = spec => '\n```canvas-object\n' + JSON.stringify(spec) + '\n```\n';
 const revision = (key, base, target = 'primary-action') => fence({
@@ -56,6 +57,22 @@ test('edits wait for an explicit apply, preserve the base and reject stale updat
   assert.equal(indexObjects(rows.slice(1)).errors.get('52/compact'), 'missingBase');
 });
 
+test('the comparison example resolves its declared base, target and breakpoint after another revision is applied', () => {
+  const { versions } = indexObjects([
+    row(42, fixture),
+    row(52, revision('alternate', '42/course-card')),
+    row(54, revisionFixture),
+  ]);
+  const state = applyVersion(versions, readWorkspace(testStorage(), 'one'), '52/alternate');
+  const candidate = versions.get('54/compact-button');
+  const base = versions.get(candidate.base);
+  assert.equal(currentVersion(versions, state, candidate.object), '52/alternate');
+  assert.equal(base.id, '42/course-card');
+  assert.equal(candidate.props.targets[candidate.target], '继续学习按钮');
+  assert.deepEqual(candidate.changes.at(-1), { target: 'primary-action', maxWidthPx: 380, paddingBlockPx: 6 });
+  assert.equal(applyVersion(versions, state, candidate.id), state);
+});
+
 test('a native quote includes a frozen target address, version and operating point', () => {
   const { versions } = indexObjects([row(42, fixture)]);
   const context = { 'Duty cycle': '60%', 'Switch-off time': '6 µs' };
@@ -80,4 +97,17 @@ test('expansion shares live state, copies preserve their own state and restore b
   assert.equal(readWorkspace(storage, 'one').values[comparison.id].duty, .6);
   assert.deepEqual(readWorkspace(storage, 'two').panes, []);
   assert.equal(closePane(changed, comparison.id).values[comparison.id], undefined);
+});
+
+test('a comparison copied to the workspace keeps its experimental state and width', () => {
+  const storage = testStorage();
+  const state = setObjectValue(readWorkspace(storage, 'one'), '42/course-card', 'started', false);
+  const snapshot = { started: true, '@preview-width': 381 };
+  const copied = openPane(state, '42/course-card', '54/compact-button', snapshot);
+  snapshot.started = false;
+  const copy = copied.panes.at(-1);
+  assert.equal(copy.version, '54/compact-button');
+  assert.deepEqual(copied.values['42/course-card'], { started: false });
+  assert.ok(saveWorkspace(storage, 'one', copied));
+  assert.deepEqual(readWorkspace(storage, 'one').values[copy.id], { started: true, '@preview-width': 381 });
 });

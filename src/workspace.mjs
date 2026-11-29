@@ -27,7 +27,7 @@ export function saveWorkspace(storage, sessionId, state) {
   catch { return false; }
 }
 
-export function openPane(state, object, version) {
+export function openPane(state, object, version, snapshot = state.values[object]) {
   const existing = !version && state.panes.find(pane => pane.id === object);
   if (existing) {
     return { ...state, camera: { ...state.camera,
@@ -38,7 +38,7 @@ export function openPane(state, object, version) {
   const previous = state.panes.at(-1);
   const x = previous ? previous.x + 436 : 12;
   const y = previous?.y ?? 12;
-  const values = version ? { ...state.values, [id]: { ...state.values[object] } } : state.values;
+  const values = version ? { ...state.values, [id]: { ...snapshot } } : state.values;
   return {
     ...state, values, nextId: version ? state.nextId + 1 : state.nextId,
     panes: [...state.panes, { id, object, version, x, y }],

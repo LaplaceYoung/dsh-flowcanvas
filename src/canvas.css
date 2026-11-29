@@ -61,6 +61,17 @@
 .stem-canvas-preview, .stem-canvas-sheet .stem-scroll { overflow-x: auto; min-width: 0; }
 .stem-canvas-preview .stem-scroll { overflow-x: auto; }
 .stem-canvas-preview .stem-canvas-widget { max-width: none; }
+.stem-canvas-comparison { container: stem-comparison / inline-size; margin-block: 12px; min-width: 0; }
+.stem-canvas-comparison-width { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stem-canvas-comparison-width select { font: inherit; color: inherit; }
+.stem-canvas-comparison-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 18px; margin-block-start: 10px; }
+.stem-canvas-comparison-preview { min-width: 0; overflow-wrap: anywhere; }
+.stem-canvas-comparison-preview h4 { margin-block: 0 6px; }
+.stem-canvas-comparison-preview .stem-scroll { overflow-x: auto; }
+.stem-canvas-comparison-preview .stem-canvas-widget { max-width: none; }
+@container stem-comparison (min-width: 748px) {
+  .stem-canvas-comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .stem-select-point { fill: transparent; stroke: currentColor; stroke-width: 1.5; cursor: pointer; }
 .stem-select-point:is(:hover, :focus) { fill: color-mix(in srgb, currentColor 20%, transparent); stroke-width: 3; outline: none; }
 .stem-workspace { position: sticky; top: 8px; min-width: 0; }

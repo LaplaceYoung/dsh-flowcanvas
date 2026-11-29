@@ -1,6 +1,6 @@
 {
   "name": "dsh-stem-canvas",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "FlowCanvas is a text-first conversation canvas for DeepSeek Harness",
   "repository": "github:LaplaceYoung/dsh-flowcanvas",
   "type": "module",
@@ -19,6 +19,7 @@
     "cordis.patch.yml",
     "skills",
     "examples",
+    "research/对象级版本比较.md",
     "THIRD_PARTY_NOTICES.md"
   ],
   "dsh": {

@@ -116,7 +116,7 @@ export function Widget({ title, body, height, changes = noChanges, targets = noT
   values = noValues, selecting = false, width, onValue, onSelect, onCancel }) {
   const ref = useRef(null);
   const id = useId();
-  const channel = onSelect ? id : null;
+  const channel = onValue || onSelect ? id : null;
   const srcDoc = useMemo(() => widgetDocument(body, channel, changes), [body, channel, changes]);
   const sync = () => {
     if (!channel) return;
@@ -129,12 +129,12 @@ export function Widget({ title, body, height, changes = noChanges, targets = noT
       const data = event.data;
       if (event.source !== ref.current?.contentWindow || event.origin !== 'null' || data?.channel !== channel) return;
       if (data.type === 'value' && typeof data.name === 'string' && validName.test(data.name) && validValue(data.value)) {
-        onValue(data.name, data.value);
+        onValue?.(data.name, data.value);
       } else if (selecting && data.type === 'target' && typeof data.target === 'string' && Object.hasOwn(targets, data.target)) {
         const context = Array.isArray(data.state) ? Object.fromEntries(data.state.slice(0, 8)
           .filter(entry => Array.isArray(entry) && typeof entry[0] === 'string' && validName.test(entry[0]) && validValue(entry[1]))) : {};
-        onSelect(data.target, targets[data.target], context);
-      } else if (selecting && data.type === 'cancel') onCancel();
+        onSelect?.(data.target, targets[data.target], context);
+      } else if (selecting && data.type === 'cancel') onCancel?.();
     }
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);

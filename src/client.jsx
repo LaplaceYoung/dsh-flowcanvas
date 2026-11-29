@@ -7,6 +7,7 @@ import figureCss from './stem/style.css';
 import { conversationRows, parseSheet } from './sheet.mjs';
 import { applyVersion, currentVersion, indexObjects, objectFence, objectQuote, parseObject, undoVersion } from './objects.mjs';
 import { Widget } from './widget.jsx';
+import { RevisionComparison, RevisionSummary } from './comparison.jsx';
 import { Workspace } from './workspace.jsx';
 import { closePane, openPane, readWorkspace, saveWorkspace, setObjectValue } from './workspace.mjs';
 import canvasCss from './canvas.css';
@@ -31,7 +32,11 @@ const dictionaries = {
     fitPanes: 'Fit objects', movePane: 'Drag, or use arrow keys to move', closePane: 'Close object',
     open: 'Open beside text', compare: 'Copy for comparison', comparison: 'Comparison', source: 'Back to source',
     original: 'Original', revision: 'Revision', applyVersion: 'Apply version', undoVersion: 'Undo version', applied: 'Current version',
-    stale: 'This candidate is based on an earlier version. Open it to compare.',
+    showComparison: 'Compare versions', hideComparison: 'Hide comparison',
+    baseVersion: 'Base version', candidateVersion: 'Candidate', previewWidth: 'Preview width',
+    copyToWorkspace: 'Copy to workspace',
+    maxWidth: 'Applies at widths up to', verticalPadding: 'Vertical padding',
+    stale: 'This candidate is based on a different version from the one currently applied.',
     duplicate: 'Two canvas objects use the same key in this answer.',
     missingBase: 'Load the source message to resolve this version.',
     badTarget: 'This revision does not match a supported element in its base version.',
@@ -52,7 +57,11 @@ const dictionaries = {
     fitPanes: '查看全部对象', movePane: '拖动或用方向键移动', closePane: '关闭对象',
     open: '在旁边展开', compare: '复制为对照', comparison: '对照', source: '返回原文',
     original: '原版', revision: '修改版', applyVersion: '应用此版本', undoVersion: '撤销应用', applied: '当前版本',
-    stale: '此候选基于较早的版本，可以展开对照。',
+    showComparison: '查看版本对比', hideComparison: '收起版本对比',
+    baseVersion: '基版', candidateVersion: '候选版', previewWidth: '预览宽度',
+    copyToWorkspace: '复制到工作区',
+    maxWidth: '最大生效宽度', verticalPadding: '上下内边距',
+    stale: '此候选的基版与当前应用的版本不同。',
     duplicate: '这条回答中有两个画布对象使用同一个键。',
     missingBase: '请加载包含基版的原文。',
     badTarget: '修改目标与基版中的可编辑元素不匹配。',
@@ -129,8 +138,8 @@ function ObjectPreview({ version, values, onValue, inputActions, words, labels }
   const [selecting, setSelecting] = useState(false);
   const [notice, setNotice] = useState('');
   const [localWidth, setLocalWidth] = useState(null);
-  const fixedWidth = onValue ? values?.['@preview-width'] === 360 : localWidth === 360;
-  const width = fixedWidth ? 360 : null;
+  const configuredWidth = onValue ? values?.['@preview-width'] : localWidth;
+  const width = Number.isInteger(configuredWidth) && configuredWidth >= 240 && configuredWidth <= 901 ? configuredWidth : null;
   function select(target, label, context) {
     const quote = objectQuote(version, target, label, context);
     const inserted = inputActions.insertQuote(quote.text, quote.summary);
@@ -249,20 +258,8 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       if (aside && getComputedStyle(aside).position === 'static') aside.scrollIntoView({ block: 'start', inline: 'nearest' });
     });
   }
-  function showPane(object, version) {
-    setState(current => openPane(current, object, version));
-    revealWorkspace();
-  }
-  function compareVersions(version) {
-    const availableWidth = frame.current?.clientWidth ?? 0;
-    const stageWidth = availableWidth > 820 ? (availableWidth - 76) / 2 : availableWidth - 44;
-    setState(current => {
-      const next = openPane(openPane(current, version.object, version.base), version.object, version.id);
-      const [first, second] = next.panes.slice(-2);
-      const zoom = Math.min(1, Math.max(.4, (stageWidth - 24) / 856));
-      const atMobileWidth = setObjectValue(setObjectValue(next, first.id, '@preview-width', 360), second.id, '@preview-width', 360);
-      return { ...atMobileWidth, camera: { x: 12 - first.x * zoom, y: 12 - first.y * zoom, zoom } };
-    });
+  function showPane(object, version, snapshot) {
+    setState(current => openPane(current, object, version, snapshot));
     revealWorkspace();
   }
   function preview(version, valueKey) {
@@ -284,14 +281,20 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     if (declared.base) {
       const active = versionFor(declared.object);
       return <section className="stem-canvas-object" id={anchor(id)} tabIndex={-1}>
-        <p>{words.revision} · {declared.title} · {declared.props.targets[declared.target]}</p>
-        <div className="stem-canvas-actions">
-          <button type="button" onClick={() => compareVersions(declared)}>{words.compare}</button>
+        <RevisionSummary version={declared} words={words} />
+        <RevisionComparison version={declared} base={versions.get(declared.base)}
+          initialValues={state.values[declared.object]} words={words}
+          copyToWorkspace={(versionId, snapshot) => showPane(declared.object, versionId, snapshot)}>
           <button type="button" onClick={() => jump(declared.object)}>{words.source}</button>
           {active === declared.base && <button type="button"
-            onClick={() => setState(current => applyVersion(versions, current, id))}>{words.applyVersion}</button>}
-        </div>
-        {active !== declared.base && <p className="stem-canvas-note">{active === id ? words.applied : words.stale}</p>}
+            onClick={() => {
+              setState(current => applyVersion(versions, current, id));
+              document.getElementById(anchor(id))?.focus({ preventScroll: true });
+            }}>{words.applyVersion}</button>}
+        </RevisionComparison>
+        <p className="stem-canvas-note" role="status">
+          {active === id ? words.applied : active === declared.base ? '' : words.stale}
+        </p>
       </section>;
     }
     const version = versions.get(versionFor(id));
@@ -304,7 +307,10 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
         <button type="button" onClick={() => showPane(id, version.id)}>{words.compare}</button>
         {version.base && <>
           <button type="button" onClick={() => jump(version.id)}>{words.revision}</button>
-          <button type="button" onClick={() => setState(current => undoVersion(versions, current, id))}>{words.undoVersion}</button>
+          <button type="button" onClick={() => {
+            setState(current => undoVersion(versions, current, id));
+            document.getElementById(anchor(id))?.focus({ preventScroll: true });
+          }}>{words.undoVersion}</button>
         </>}
       </div>
     </section>;
@@ -354,6 +360,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
           {version ? preview(version, pane.id) : <p role="status">{words.missingObject}</p>}
           {version && <div className="stem-canvas-actions">
             <button type="button" onClick={() => jump(pane.object)}>{words.source}</button>
+            {version.base && <button type="button" onClick={() => jump(version.id)}>{words.revision}</button>}
           </div>}
         </div>;
       }} />}
