@@ -34,6 +34,7 @@ const dictionaries = {
   en: {
     tab: 'Canvas', user: 'You', empty: 'Send a message to start.', older: 'Load earlier messages',
     showEarlier: 'Show {count} earlier loaded messages',
+    latestMessages: 'Go to latest message',
     findMessages: 'Find in messages', searchLoaded: 'Search loaded messages', assistant: 'Assistant', noMessagesMatched: 'No matching messages.',
     copy: 'Copy', copied: 'Copied', footnotes: 'Footnotes', duty: 'Duty cycle', cursor: 'Cursor',
     time: 'Time (µs)', schematic: 'Circuit', pwm: 'PWM', current: 'Inductor current',
@@ -85,6 +86,7 @@ const dictionaries = {
   zh: {
     tab: '画布', user: '你', empty: '发送消息开始。', older: '加载更早的消息',
     showEarlier: '展开较早的 {count} 条已加载消息',
+    latestMessages: '跳到最新消息',
     findMessages: '查找消息', searchLoaded: '搜索已加载消息', assistant: '助手', noMessagesMatched: '没有匹配的消息。',
     copy: '复制', copied: '已复制', footnotes: '脚注', duty: '占空比', cursor: '游标',
     time: '时间（µs）', schematic: '电路', pwm: 'PWM', current: '电感电流',
@@ -389,11 +391,12 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [readFrom, setReadFrom] = useState(null);
+  const [historical, setHistorical] = useState(null);
   const pendingScroll = useRef(null);
-  const { hidden, visible } = useMemo(() => splitReading(rows, readFrom), [rows, readFrom]);
+  const ranges = useMemo(() => splitReading(rows, readFrom, historical), [rows, readFrom, historical]);
   useEffect(() => {
-    if (readFrom === null && visible.length) setReadFrom(visible[0].seq);
-  }, [readFrom, visible]);
+    if (readFrom === null && rows.length) setReadFrom(rows[Math.max(0, rows.length - readingBatch)].seq);
+  }, [readFrom, rows]);
   useLayoutEffect(() => {
     if (!pendingScroll.current) return;
     const item = document.getElementById(pendingScroll.current);
@@ -401,7 +404,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     pendingScroll.current = null;
     item.focus({ preventScroll: true });
     item.scrollIntoView({ block: 'center', inline: 'nearest' });
-  }, [readFrom]);
+  }, [ranges]);
   useEffect(() => { setStorageFailed(!saveWorkspace(browserStorage, sessionId, state)); }, [state, sessionId]);
   const versionFor = object => currentVersion(versions, state, object);
   const paneItems = state.panes.map(pane => {
@@ -421,16 +424,17 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       source.scrollIntoView({ block: 'center', inline: 'nearest' });
       return;
     }
-    if (hidden && seq < visible[0].seq) {
+    if (rows.some(row => row.seq === seq)) {
       pendingScroll.current = id;
-      setReadFrom(seq);
+      setHistorical(seq);
     }
   }
   const jump = id => navigate(anchor(id), Number(id.split('/')[0]));
-  function revealEarlier() {
-    const seq = earlierReading(rows, hidden);
+  function revealEarlier(start, previousEnd, recentRange, count) {
+    const seq = earlierReading(rows, start, previousEnd, count);
     pendingScroll.current = rowAnchor(seq);
-    setReadFrom(seq);
+    if (recentRange) setReadFrom(seq);
+    else setHistorical(seq);
   }
   function revealWorkspace(focusId) {
     setOpen(true);
@@ -547,16 +551,27 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     {objects.size > 0 && <ObjectDirectory {...{ objects, jump, words }} panes={paneItems} showPane={locateObject} />}
     {rows.length > 0 && <MessageSearch rows={rows} jump={seq => navigate(rowAnchor(seq), seq)} words={words} />}
     {!rows.length && <p>{words.empty}</p>}
-    {hidden > 0 && <button className="stem-canvas-older" type="button" onClick={revealEarlier}>
-      {words.showEarlier.replace('{count}', Math.min(hidden, readingBatch))}
-    </button>}
-    {visible.map(row => <article key={row.id} id={rowAnchor(row.seq)} tabIndex={-1} data-stem-role={row.role}>
-      {row.role === 'user'
-        ? <><span className="stem-canvas-author">{words.user}</span><MarkdownText text={row.text} labels={labels} omitHtml /></>
-        : <MarkdownDelegateProvider renderCode={fence => renderCode(fence, row)}>
-          <MarkdownText text={row.text} streaming={row.streaming} labels={labels} omitHtml />
-        </MarkdownDelegateProvider>}
-    </article>)}
+    {rows.length > 0 && <button className="stem-canvas-older" type="button"
+      onClick={() => navigate(rowAnchor(rows.at(-1).seq), rows.at(-1).seq)}>{words.latestMessages}</button>}
+    {ranges.flatMap(({ start, end }, index) => {
+      const previousEnd = ranges[index - 1]?.end ?? 0;
+      const recentRange = index === ranges.length - 1;
+      const gap = start - previousEnd;
+      const count = Math.min(gap, recentRange ? readingBatch : readingBatch / 2);
+      return [
+        gap > 0 && <button className="stem-canvas-older" type="button" key={'gap-' + index}
+          onClick={() => revealEarlier(start, previousEnd, recentRange, count)}>
+          {words.showEarlier.replace('{count}', count)}
+        </button>,
+        ...rows.slice(start, end).map(row => <article key={row.id} id={rowAnchor(row.seq)} tabIndex={-1} data-stem-role={row.role}>
+          {row.role === 'user'
+            ? <><span className="stem-canvas-author">{words.user}</span><MarkdownText text={row.text} labels={labels} omitHtml /></>
+            : <MarkdownDelegateProvider renderCode={fence => renderCode(fence, row)}>
+              <MarkdownText text={row.text} streaming={row.streaming} labels={labels} omitHtml />
+            </MarkdownDelegateProvider>}
+        </article>),
+      ];
+    })}
     </div>
     {open && <Workspace panes={paneItems} camera={state.camera} groups={state.groups} links={state.links}
       focusedId={focusedPane} setFocusedId={setFocusedPane} {...{ words }}
