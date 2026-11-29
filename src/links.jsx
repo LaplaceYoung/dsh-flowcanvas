@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from 'react';
 
-export function Links({ positions, links, pending, select, fit, addLink, deleteLink, words }) {
+export function Links({ positions, links, pending, select, fit, addLink, deleteLink, referenceLink, words }) {
   const [title, setTitle] = useState('');
+  const [notice, setNotice] = useState('');
   const input = useRef(null);
   const summary = useRef(null);
   const [from, to] = pending;
@@ -29,6 +30,8 @@ export function Links({ positions, links, pending, select, fit, addLink, deleteL
           select(connected);
           fit(connected);
         }}>{link.title}</button>
+        {referenceLink && <button type="button" aria-label={words.referenceConnection + ' · ' + link.title}
+          onClick={() => setNotice(referenceLink(link))}>{words.referenceConnection}</button>}
         <button type="button" aria-label={words.removeConnection + ' · ' + link.title} onClick={() => {
           deleteLink(link.id);
           summary.current.focus();
@@ -36,6 +39,7 @@ export function Links({ positions, links, pending, select, fit, addLink, deleteL
       </div>
       <span className="stem-canvas-note">{positions.get(link.from).label} → {positions.get(link.to).label}</span>
     </li>)}</ul>}
+    {notice && <p className="stem-canvas-note" role="status">{notice}</p>}
   </details>;
 }
 

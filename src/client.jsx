@@ -20,7 +20,7 @@ import { Progress } from './progress.jsx';
 import { progressFence } from './progress.mjs';
 import { SurfaceFence } from './surface.jsx';
 import { surfaceFence } from './surface.mjs';
-import { arrangePanes, closePane, createGroup, createLink, movePanes, openPane, readWorkspace, removeGroup, removeLink, saveWorkspace, setObjectValue } from './workspace.mjs';
+import { arrangePanes, closePane, createGroup, createLink, linkQuote, movePanes, openPane, readWorkspace, removeGroup, removeLink, saveWorkspace, setObjectValue } from './workspace.mjs';
 import canvasCss from './canvas.css';
 
 const slot = 'conversation.view';
@@ -46,7 +46,7 @@ const dictionaries = {
     groupName: 'Group name', saveGroup: 'Save group', savedGroups: 'Saved groups', removeGroup: 'Remove group',
     connections: 'Connections', connectionLabel: 'Connection label', removeConnection: 'Remove connection',
     selectPair: 'Select exactly two objects under Organize objects. The first one is the source.',
-    connectObjects: 'Connect objects',
+    connectObjects: 'Connect objects', referenceConnection: 'Reference connection',
     objectDirectory: 'Objects in this conversation', filterObjects: 'Filter by title or address', noMatchingObjects: 'No matching objects.',
     versionHistory: 'Version history', downloadHistory: 'Download version record (JSON)',
     showChanges: 'Show exact changes', hideChanges: 'Hide exact changes', identicalChanges: 'There are no changes.',
@@ -94,7 +94,7 @@ const dictionaries = {
     groupName: '分组名称', saveGroup: '保存分组', savedGroups: '已保存的分组', removeGroup: '移除分组',
     connections: '连接', connectionLabel: '连接名称', removeConnection: '移除连接',
     selectPair: '在「整理对象」中依次选中两个对象。第一个是起点。',
-    connectObjects: '连接对象',
+    connectObjects: '连接对象', referenceConnection: '引用连接',
     objectDirectory: '会话对象目录', filterObjects: '按标题或地址筛选', noMatchingObjects: '没有匹配的对象',
     versionHistory: '版本历史', downloadHistory: '下载版本记录（JSON）',
     showChanges: '查看具体改动', hideChanges: '收起具体改动', identicalChanges: '内容相同',
@@ -527,6 +527,15 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       addGroup={(ids, title) => setState(current => createGroup(current, ids, title))}
       addLink={(from, to, title) => setState(current => createLink(current, from, to, title))}
       deleteLink={id => setState(current => removeLink(current, id))}
+      referenceLink={inputActions && (link => {
+        const endpoints = [link.from, link.to].map(id => {
+          const pane = state.panes.find(entry => entry.id === id);
+          return versions.get(pane.version ?? versionFor(pane.object));
+        });
+        if (endpoints.some(endpoint => !endpoint)) return words.missingObject;
+        const quote = linkQuote(link, ...endpoints, words.referenceConnection);
+        return inputActions.insertQuote(quote.text, quote.summary) ? words.drafted : words.tryAgain;
+      })}
       deleteGroup={id => setState(current => removeGroup(current, id))}
       closePane={id => setState(current => closePane(current, id))}
       renderPane={pane => {

@@ -125,3 +125,11 @@ export function createLink(state, from, to, title) {
 export function removeLink(state, id) {
   return { ...state, links: state.links.filter(link => link.id !== id) };
 }
+
+export function linkQuote(link, source, target, label) {
+  const endpoint = version => ({ address: version.object, version: version.id, title: version.title });
+  return {
+    text: JSON.stringify({ connection: link.title, from: endpoint(source), to: endpoint(target) }, null, 2),
+    summary: { label, title: link.title, body: source.title + ' → ' + target.title },
+  };
+}

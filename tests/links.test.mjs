@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { closePane, createLink, openPane, readWorkspace, removeLink, saveWorkspace } from '../src/workspace.mjs';
+import { closePane, createLink, linkQuote, openPane, readWorkspace, removeLink, saveWorkspace } from '../src/workspace.mjs';
 
 test('directed links keep their endpoints across reload and clean up after a pane closes', () => {
   const disk = new Map();
@@ -20,4 +20,15 @@ test('directed links keep their endpoints across reload and clean up after a pan
   assert.equal(removed.links.length, 1);
   assert.equal(removed.panes.length, 2);
   assert.deepEqual(closePane(removed, 'copy-0').links, []);
+});
+
+test('a connection reference includes both underlying addresses and the endpoint versions', () => {
+  const source = { object: '42/course', id: '43/candidate', title: 'Course card' };
+  const target = { object: '42/buck', id: '42/buck', title: 'Buck' };
+  const quote = linkQuote({ title: 'Contrast' }, source, target, 'Connection');
+  assert.deepEqual(JSON.parse(quote.text), {
+    connection: 'Contrast',
+    from: { address: '42/course', version: '43/candidate', title: 'Course card' },
+    to: { address: '42/buck', version: '42/buck', title: 'Buck' },
+  });
 });
