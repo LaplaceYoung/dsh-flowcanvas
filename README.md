@@ -8,9 +8,9 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![DSH Web showing an inline PWM explanation, a duty-cycle control, a table of values, and an expandable explanation](docs/media/flowcanvas-demo.gif)
+![Changing resistance and capacitance in an inline RC lab updates the time constant, cutoff frequency, and plot](docs/media/flowcanvas-rc-lab.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using the fixed [PWM example reply](examples/reading-layout.md).
+Recorded in DSH Web 0.2.2-rc.5 using the fixed [RC lab example reply](examples/rc-lab.md). See the [inline PWM layout demo](docs/media/flowcanvas-demo.gif) for tables and expandable derivations.
 
 ## What you can do
 
