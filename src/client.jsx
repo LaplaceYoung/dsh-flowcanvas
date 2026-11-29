@@ -18,6 +18,8 @@ import { ObjectDirectory, RevisionDiff, VersionHistory } from './history.jsx';
 import { groupVersions } from './history.mjs';
 import { Progress } from './progress.jsx';
 import { progressFence } from './progress.mjs';
+import { SurfaceFence } from './surface.jsx';
+import { surfaceFence } from './surface.mjs';
 import { arrangePanes, closePane, createGroup, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from './workspace.mjs';
 import canvasCss from './canvas.css';
 
@@ -50,6 +52,8 @@ const dictionaries = {
     progressStatus: { pending: 'Waiting for events', running: 'In progress', finished: 'Completed', paused: 'Paused', failed: 'Failed', incomplete: 'No completion event' },
     progressLimit: 'Event record exceeds the display limit.', progressError: 'Unsupported or invalid event on line',
     stepDone: 'Done', stepRunning: 'In progress', stepIncomplete: 'Incomplete',
+    surfaceAction: 'Surface action', surfaceError: 'This component layout could not be displayed.',
+    surfaceMissingValue: 'This action needs a value that is missing.',
     open: 'Open beside text', compare: 'Copy for comparison', comparison: 'Comparison', source: 'Back to source',
     original: 'Original', revision: 'Revision', applyVersion: 'Apply version', undoVersion: 'Undo version', applied: 'Current version',
     showComparison: 'Compare versions', hideComparison: 'Hide comparison',
@@ -93,6 +97,8 @@ const dictionaries = {
     progressStatus: { pending: '等待事件', running: '进行中', finished: '已完成', paused: '已暂停', failed: '失败', incomplete: '缺少结束事件' },
     progressLimit: '事件记录超出显示上限', progressError: '无效或不受支持的事件，行号',
     stepDone: '已完成', stepRunning: '进行中', stepIncomplete: '未完成',
+    surfaceAction: '组件操作', surfaceError: '无法显示这组组件。',
+    surfaceMissingValue: '此操作所需的值缺失。',
     open: '在旁边展开', compare: '复制为对照', comparison: '对照', source: '返回原文',
     original: '原版', revision: '修改版', applyVersion: '应用此版本', undoVersion: '撤销应用', applied: '当前版本',
     showComparison: '查看版本对比', hideComparison: '收起版本对比',
@@ -342,6 +348,12 @@ function InlineProgress({ code, streaming, useStemLocale }) {
   return <div className="stem-canvas-inline"><Progress {...{ code, streaming, words }} labels={labelsFor(words)} /></div>;
 }
 
+function InlineSurface({ code, streaming, useStemLocale, inputActions }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  return streaming ? <p role="status">{words.pending}</p>
+    : <div className="stem-canvas-inline"><SurfaceFence {...{ code, inputActions, words }} labels={labelsFor(words)} /></div>;
+}
+
 const browserStorage = () => window.localStorage;
 
 function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, sessionId }) {
@@ -457,6 +469,9 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   function renderCode(fence, row) {
     if (fence.lang === 'math' && !fence.streaming) return <FenceMathBlock code={fence.code} />;
     if (fence.lang === progressFence) return <Progress {...fence} {...{ labels, words }} />;
+    if (fence.lang === surfaceFence) return fence.streaming
+      ? <p role="status">{words.pending}</p>
+      : <SurfaceFence code={fence.code} {...{ inputActions, labels, words }} />;
     if (fence.lang === objectFence) return renderObject(fence, row);
     if (fence.lang === 'tikz') return fence.streaming
       ? <p role="status">{words.tikzCompiling}</p>
@@ -561,6 +576,10 @@ export function apply(ctx) {
     name: fenceSlot, key: progressFence, id: 'stem-canvas/progress',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineProgress));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: surfaceFence, id: 'stem-canvas/surface',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineSurface));
   ctx.slots.inject(slot, () => ctx.slots.register({
     name: slot, id: 'stem-canvas', order: 7, locale: 'stem-canvas', label: () => t('tab'),
     inject: sessionId => {

@@ -160,6 +160,22 @@
 .stem-progress ul { margin-block: 6px; padding-inline-start: 1.3em; }
 .stem-progress summary { cursor: pointer; width: fit-content; }
 .stem-progress summary:focus-visible { outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px; }
+.stem-surface { min-width: 0; container-type: inline-size; overflow-wrap: anywhere; }
+.stem-surface p { margin-block: 0; }
+.stem-surface-row, .stem-surface-column { display: flex; gap: 8px 12px; }
+.stem-surface-row { flex-wrap: wrap; }
+.stem-surface-column { flex-direction: column; }
+.stem-surface-card { border: 1px solid var(--dsw-alias-border-l1, currentColor); border-radius: 8px; padding: 10px 12px; }
+.stem-surface-slider { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 32px; }
+.stem-surface-slider input { min-width: 0; max-width: 100%; accent-color: var(--dsw-alias-link, currentColor); }
+.stem-surface-slider input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.stem-surface-action button { min-height: 32px; max-width: 100%; overflow-wrap: anywhere; }
+.stem-surface-action .stem-surface-button-primary { color: var(--dsw-alias-link, currentColor); font-weight: 500; }
+.stem-surface-action .stem-surface-button-borderless { border-color: transparent; }
+.stem-surface-action button:disabled { color: var(--dsw-alias-label-secondary, currentColor); }
+@container (max-width: 420px) {
+  .stem-surface-row { flex-direction: column; align-items: flex-start; }
+}
 @media (pointer: coarse) {
   .stem-object-directory input { font-size: max(16px, 1em); }
 }

@@ -51,6 +51,8 @@ Use 1–8 fields with unique lowercase IDs and 1–3 actions. A `choice` needs `
 
 Use `ag-ui-progress` for progress events observed during real work, or for a clearly labeled replay. Emit one JSON object per line. Start with `RUN_STARTED` and finish with `RUN_FINISHED` using the same `threadId` and `runId`, or `RUN_ERROR` with a `message`. Pair `STEP_STARTED` and `STEP_FINISHED` by unique `stepName`. Use `STATE_SNAPSHOT` to replace the display state with optional `title`, `detail`, and `percent` (0–100). Use `STATE_DELTA` with a JSON Patch array for changes to those three fields. Keep prose before or after the fence and stay within 100 lines.
 
+Use `a2ui` when a reply needs a custom native arrangement of text, sliders, and actions. Use [the course-card example](../../examples/a2ui-course-card.md) as a template. Write one A2UI 1.0 message per line, with `createSurface` first. Give each surface a `root` component and at most 40 components. Use Text, Row, Column, Card, Slider, and Button. Bind controls and action values to flat keys with `{"@path":"/points"}`. Give each button a Text child and an `action.event` with a name and the context values relevant to that choice. The user reviews and sends a draft reference. Continue from that reference's `action.name` and `action.context`.
+
 Use a top-level `tikz` fence for a TeX diagram. Put it immediately after the paragraph that explains what to look for. Use one figure per fence. Add a short first-line `% alt:` description. The host supplies the standalone class. Keep TeX macros and labels in the figure and write longer or CJK explanations in Markdown.
 
 ```tikz

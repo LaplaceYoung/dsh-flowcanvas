@@ -17,6 +17,7 @@ Recorded in DSH Web 0.2.2-rc.5 using a fixed [streamed reply](examples/ag-ui-pro
 - **Learn in place.** Change a Buck or Boost duty cycle and see the formulas, circuit, and plots in the reply. Compare a few values in a table or expand a derivation when you need it.
 - **Generate an experiment.** Describe inputs, linked calculations, and a parameter sweep. FlowCanvas renders native controls and updates the values and chart in place.
 - **Answer with a form.** Fill in settings or choices and add the values relevant to a follow-up directly to the draft.
+- **Use generated interface components.** Lay out text, sliders, and buttons with the supported A2UI Basic Catalog subset. Each button can draft a different request using the current values.
 - **Render a TeX figure.** Write TikZ, CircuitikZ, or PGFPlots in a `tikz` fence. The DSH host compiles it to SVG and places it below the relevant paragraph.
 - **Compare and revise TeX drawings.** Keep a figure beside the explanation, propose a new version in a later reply, and compare both before applying the candidate.
 - **Point to what you mean.** Select a waveform point or an element in an HTML preview. DSH's composer receives a removable reference with the object, its version, and the selected state.
@@ -30,8 +31,8 @@ Recorded in DSH Web 0.2.2-rc.5 using a fixed [streamed reply](examples/ag-ui-pro
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.10.0/dsh-stem-canvas-0.10.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.10.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.11.0/dsh-stem-canvas-0.11.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.11.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -47,6 +48,7 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 | [RC low-pass lab](examples/rc-lab.md) | Sweep resistance, pick a capacitor, and see the computed cutoff and full response update. |
 | [RC sweep progress](examples/ag-ui-progress.md) | Follow the stage checklist and percentage as AG-UI events arrive, then reopen the transcript to see the final state. |
 | [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
+| [A2UI course card](examples/a2ui-course-card.md) | Set the score and draft either a full or compact card using the same slider. |
 | [RC schematic and gain plot](examples/tikz-figures.md) | Compile a CircuitikZ circuit and PGFPlots curve in the same answer, view the source, and download either SVG. |
 | [TeX in the workspace](examples/tex-canvas.md) · [candidate](examples/tex-canvas-revision.md) | Read a commuting diagram alongside prose, open a Chemfig object in the workspace, and compare a candidate that highlights the hydroxyl group. Replace the example address with the address in your own Canvas quote. |
 | [PWM reading layout](examples/reading-layout.md) | Scan the explanation, adjust the slider, then expand the derivation. On narrow panes the explanation comes first. |
@@ -74,6 +76,10 @@ The **Objects in this conversation** directory searches loaded messages. Jump to
 An `ag-ui-progress` fence displays a run from newline-delimited [AG-UI events](https://docs.ag-ui.com/concepts/events) carried in the DSH reply. It handles run and step boundaries, state snapshots, and JSON Patch deltas for the progress title, detail, and percentage. DSH Chat and Canvas show valid events as the reply streams. Reopening a saved reply rebuilds the display from its text. The fence accepts up to 100 lines and 24,000 characters.
 
 For a live update, the producer must emit events from actual work. The example is a fixed replay. The integration uses DSH's message transport.
+
+## Generated components with A2UI
+
+An `a2ui` fence carries a short sequence of [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) JSON messages. A settled reply renders the resulting surfaces in Chat and Canvas. Use Text, Row, Column, Card, Slider, and Button with a flat data model. Buttons resolve their declared context into a removable DSH draft reference. Review the reference and send it from the composer. Unsupported components or bindings leave the source readable.
 
 ## Development
 
