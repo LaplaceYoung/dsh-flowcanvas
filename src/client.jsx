@@ -530,7 +530,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       referenceLink={inputActions && (link => {
         const endpoints = [link.from, link.to].map(id => {
           const pane = state.panes.find(entry => entry.id === id);
-          return versions.get(pane.version ?? versionFor(pane.object));
+          return pane && versions.get(pane.version ?? versionFor(pane.object));
         });
         if (endpoints.some(endpoint => !endpoint)) return words.missingObject;
         const quote = linkQuote(link, ...endpoints, words.referenceConnection);
