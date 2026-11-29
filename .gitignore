@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+.env
+.env.*
+.dsh/
+.DS_Store

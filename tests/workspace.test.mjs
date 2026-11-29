@@ -1,0 +1,83 @@
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { applyVersion, currentVersion, indexObjects, objectQuote, undoVersion } from '../src/objects.mjs';
+import { closePane, openPane, readWorkspace, saveWorkspace, setObjectValue } from '../src/workspace.mjs';
+
+const fixture = await readFile(new URL('../examples/workspace.md', import.meta.url), 'utf8');
+const row = (seq, text, extra) => ({ role: 'assistant', seq, text, ...extra });
+const fence = spec => '\n```canvas-object\n' + JSON.stringify(spec) + '\n```\n';
+const revision = (key, base, target = 'primary-action') => fence({
+  schema: 1, op: 'revise', key, object: '42/course-card', base, target,
+  change: { maxWidthPx: 380, paddingBlockPx: 6 },
+});
+function testStorage() {
+  const items = new Map();
+  return () => ({ getItem: key => items.get(key) ?? null, setItem: (key, value) => items.set(key, value) });
+}
+
+test('addresses come from settled top-level fences and include their message sequence', () => {
+  const { versions } = indexObjects([
+    row(30, fixture, { streaming: true }),
+    row(31, fixture, { role: 'user' }),
+    row(32, '````markdown\n' + fixture + '\n````'),
+    row(42, fixture),
+    row(43, fixture.split('```').at(-2).replace(/^canvas-object/, '```canvas-object')),
+    row(47, fixture),
+  ]);
+  assert.deepEqual([...versions.keys()], ['42/buck', '42/course-card', '47/buck', '47/course-card']);
+});
+
+test('duplicate keys and invalid revision targets cannot create ambiguous versions', () => {
+  const { versions, errors } = indexObjects([
+    row(31, fixture + '\n' + fixture),
+    row(42, fixture),
+    row(52, revision('unknown-target', '42/course-card', 'unlisted')),
+    row(55, revision('missing-base', '6/course-card')),
+  ]);
+  assert.deepEqual([...versions.keys()], ['42/buck', '42/course-card']);
+  assert.equal(errors.get('31/course-card'), 'duplicate');
+  assert.equal(errors.get('52/unknown-target'), 'badTarget');
+  assert.equal(errors.get('55/missing-base'), 'missingBase');
+});
+
+test('edits wait for an explicit apply, preserve the base and reject stale updates', () => {
+  const rows = [row(42, fixture), row(52, revision('compact', '42/course-card')),
+    row(54, revision('alternate', '42/course-card')), row(56, revision('chained', '52/compact'))];
+  const { versions } = indexObjects(rows);
+  const state = readWorkspace(testStorage(), 'one');
+  const changed = applyVersion(versions, state, '52/compact');
+  assert.equal(currentVersion(versions, changed, '42/course-card'), '52/compact');
+  assert.equal(applyVersion(versions, changed, '54/alternate'), changed);
+  assert.equal(versions.get('42/course-card').changes.length, 0);
+  assert.deepEqual(versions.get('52/compact').changes, [{ target: 'primary-action', maxWidthPx: 380, paddingBlockPx: 6 }]);
+  const chained = applyVersion(versions, changed, '56/chained');
+  assert.equal(currentVersion(versions, undoVersion(versions, chained, '42/course-card'), '42/course-card'), '52/compact');
+  assert.equal(indexObjects(rows.slice(1)).errors.get('52/compact'), 'missingBase');
+});
+
+test('a native quote includes a frozen target address, version and operating point', () => {
+  const { versions } = indexObjects([row(42, fixture)]);
+  const context = { 'Duty cycle': '60%', 'Switch-off time': '6 µs' };
+  const quote = objectQuote(versions.get('42/buck'), 'inductor-current/switch-off', '关断拐点 · 60%', context);
+  context['Duty cycle'] = '70%';
+  assert.equal(quote.summary.label, 'Buck 变换器 · 关断拐点 · 60%');
+  assert.match(quote.text, /Version: 42\/buck\nTarget: inductor-current\/switch-off/);
+  assert.match(quote.text, /Duty cycle: 60%\nSwitch-off time: 6 µs/);
+});
+
+test('expansion shares live state, copies preserve their own state and restore by session', () => {
+  const storage = testStorage();
+  const original = setObjectValue(readWorkspace(storage, 'one'), '42/buck', 'duty', .6);
+  const expanded = openPane(original, '42/buck');
+  assert.deepEqual(openPane(expanded, '42/buck').panes, expanded.panes);
+  const copied = openPane(expanded, '42/buck', '42/buck');
+  const comparison = copied.panes.at(-1);
+  const changed = setObjectValue(copied, '42/buck', 'duty', .7);
+  assert.equal(changed.values[comparison.id].duty, .6);
+  assert.equal(changed.values[expanded.panes[0].id].duty, .7);
+  assert.ok(saveWorkspace(storage, 'one', changed));
+  assert.equal(readWorkspace(storage, 'one').values[comparison.id].duty, .6);
+  assert.deepEqual(readWorkspace(storage, 'two').panes, []);
+  assert.equal(closePane(changed, comparison.id).values[comparison.id], undefined);
+});

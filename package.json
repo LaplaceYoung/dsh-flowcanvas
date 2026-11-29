@@ -1,0 +1,47 @@
+{
+  "name": "dsh-stem-canvas",
+  "version": "0.2.0",
+  "description": "FlowCanvas is a text-first conversation canvas for DeepSeek Harness",
+  "repository": "github:LaplaceYoung/dsh-flowcanvas",
+  "type": "module",
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "exports": {
+    ".": "./src/host.mjs",
+    "./client": "./dist/client.js"
+  },
+  "files": [
+    "dist/client.js",
+    "dist/THIRD_PARTY_LICENSES.txt",
+    "src/host.mjs",
+    "README.md",
+    "cordis.patch.yml",
+    "skills",
+    "examples",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "dompurify": "3.5.0",
+    "esbuild": "0.25.12",
+    "mdast-util-from-markdown": "2.0.2",
+    "zod": "4.6.7"
+  }
+}
