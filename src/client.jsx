@@ -8,6 +8,7 @@ import { conversationRows, parseSheet } from './sheet.mjs';
 import { applyVersion, currentVersion, indexObjects, objectFence, objectQuote, parseObject, undoVersion } from './objects.mjs';
 import { Widget } from './widget.jsx';
 import { Lab } from './lab.jsx';
+import { TikzFigure } from './tikz.jsx';
 import { parseLab } from './lab.mjs';
 import { RevisionComparison, RevisionSummary } from './comparison.jsx';
 import { Workspace } from './workspace.jsx';
@@ -46,6 +47,8 @@ const dictionaries = {
     unavailableStorage: 'Workspace changes could not be saved on this device.',
     resetLab: 'Reset inputs', undefinedLab: 'Undefined', labOperatingPoint: 'Current input',
     labPlotDomain: 'The result is undefined for part of this sweep.',
+    tikzFigure: 'TeX figure', tikzCompiling: 'Preparing the TeX figure…', tikzSource: 'TeX source',
+    tikzError: 'Could not render the TeX figure.', tikzRetry: 'Try again', tikzDownload: 'Download SVG',
   },
   zh: {
     tab: '画布', user: '你', empty: '发送消息开始。', older: '加载更早的消息',
@@ -73,6 +76,8 @@ const dictionaries = {
     unavailableStorage: '此设备未能保存工作区变更。',
     resetLab: '重置参数', undefinedLab: '未定义', labOperatingPoint: '当前输入',
     labPlotDomain: '扫描范围内有些取值的结果未定义。',
+    tikzFigure: 'TeX 图形', tikzCompiling: '正在准备 TeX 图形…', tikzSource: 'TeX 源码',
+    tikzError: '无法渲染 TeX 图形。', tikzRetry: '重试', tikzDownload: '下载 SVG',
   },
 };
 
@@ -254,6 +259,12 @@ function InlineLab({ code, streaming, useStemLocale }) {
   return <div className="stem-canvas-inline"><LabFence code={code} words={words} labels={labelsFor(words)} /></div>;
 }
 
+function InlineTikz({ code, streaming, useStemLocale, inputActions }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  return streaming ? <p role="status">{words.tikzCompiling}</p>
+    : <TikzFigure key={code} code={code} words={words} labels={labelsFor(words)} inputActions={inputActions} />;
+}
+
 function InlineObject({ code, streaming, useStemLocale }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   const labels = labelsFor(words);
@@ -369,6 +380,9 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   function renderCode(fence, row) {
     if (fence.lang === 'math' && !fence.streaming) return <FenceMathBlock code={fence.code} />;
     if (fence.lang === objectFence) return renderObject(fence, row);
+    if (fence.lang === 'tikz') return fence.streaming
+      ? <p role="status">{words.tikzCompiling}</p>
+      : <TikzFigure key={fence.code} code={fence.code} {...{ labels, words, inputActions }} />;
     if (fence.lang === 'stem-lab') return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <LabFence code={fence.code} {...{ labels, words }} />;
@@ -447,6 +461,10 @@ export function apply(ctx) {
     name: fenceSlot, key: 'stem-lab', id: 'stem-canvas/lab',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineLab));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: 'tikz', id: 'stem-canvas/tikz',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineTikz));
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
     name: fenceSlot, key: objectFence, id: 'stem-canvas/object',
     inject: () => ({ hooks: { stemLocale: locale } }),

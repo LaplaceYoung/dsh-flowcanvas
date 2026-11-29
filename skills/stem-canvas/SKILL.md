@@ -1,6 +1,6 @@
 ---
 name: stem-canvas
-description: Place an interactive experiment or HTML preview next to the relevant DSH explanation, or revise an element the user referenced.
+description: Embed a TeX figure, interactive experiment, or HTML preview in a DSH reply, or revise a referenced element.
 ---
 
 Write the answer in Markdown. Put each interactive object immediately after the paragraph that introduces it. Use a closed, top-level `canvas-object` JSON fence. Give each object in the reply a unique lowercase `key`, a short title, and a readable summary.
@@ -40,3 +40,18 @@ Use `stem-lab` for calculations driven by controls. It uses native controls and 
 - `range` requires `min`, `max`, `step`, and a step-aligned `initial`. `choice` needs `options` with a label and unique numeric value plus a matching numeric `initial`. A `toggle` has a Boolean `initial` and contributes 0 or 1 to formulas.
 - Formulas take finite numbers, input IDs, or IDs of earlier results. Binary operations are `add`, `subtract`, `multiply`, `divide`, `power`, `minimum`, and `maximum`. Unary operations are `sqrt`, `exp`, `log10`, `sin`, `cos`, and `abs`. Angles are in radians. Add `"hidden":true` to intermediate results.
 - An optional `plot` sweeps one range input across its bounds while holding other inputs at their current values. Keep the result defined across that range. Use up to eight controls and sixteen results.
+
+Use a top-level `tikz` fence for a TeX diagram. Put it immediately after the paragraph that explains what to look for. Use one figure per fence. Add a short first-line `% alt:` description. The host supplies the standalone class. Keep TeX macros and labels in the figure and write longer or CJK explanations in Markdown.
+
+```tikz
+% alt: The output is measured across the capacitor in the RC filter.
+\usepackage{circuitikz}
+\begin{document}
+\begin{circuitikz}
+\draw (0,0) to[sV,l=$V_{in}$] (0,2) to[R,l=$R$] (3,2)
+  to[C,l=$C$] (3,0) -- (0,0);
+\end{circuitikz}
+\end{document}
+```
+
+Use `\usepackage{pgfplots}` for `axis` or `semilogxaxis`. A plain `tikzpicture` with no package preamble can omit the document wrapper. Keep source below 12 KiB. Use coordinates and formulas written directly in the fence.

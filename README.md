@@ -8,14 +8,15 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![Changing resistance and capacitance in an inline RC lab updates the time constant, cutoff frequency, and plot](docs/media/flowcanvas-rc-lab.gif)
+![A CircuitikZ circuit and PGFPlots curve appear directly in DSH, with expandable source and dark-mode support](docs/media/flowcanvas-tikz.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using the fixed [RC lab example reply](examples/rc-lab.md). See the [inline PWM layout demo](docs/media/flowcanvas-demo.gif) for tables and expandable derivations.
+Recorded in DSH Web 0.2.2-rc.5 using fixed [TeX example replies](examples/tikz-figures.md). See the [RC lab demo](docs/media/flowcanvas-rc-lab.gif) for interactive calculations or the [PWM layout demo](docs/media/flowcanvas-demo.gif) for tables and expandable derivations.
 
 ## What you can do
 
 - **Learn in place.** Change a Buck or Boost duty cycle and see the formulas, circuit, and plots in the reply. Compare a few values in a table or expand a derivation when you need it.
 - **Generate an experiment.** Describe inputs, linked calculations, and a parameter sweep. FlowCanvas renders native controls and updates the values and chart in place.
+- **Render a TeX figure.** Write TikZ, CircuitikZ, or PGFPlots in a `tikz` fence. The DSH host compiles it to SVG and places it below the relevant paragraph.
 - **Point to what you mean.** Select a waveform point or an element in an HTML preview. DSH's composer receives a removable reference with the object, its version, and the selected state.
 - **Review changes in context.** Compare an HTML element's base and candidate at the same width, then apply, undo, or copy a preview into the workspace.
 - **Arrange and revisit.** Open objects alongside the conversation, pan or zoom the workspace, and return to the original passage. Layout and controls are saved locally per session.
@@ -25,8 +26,8 @@ Recorded in DSH Web 0.2.2-rc.5 using the fixed [RC lab example reply](examples/r
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.4.0/dsh-stem-canvas-0.4.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.4.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.5.0/dsh-stem-canvas-0.5.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.5.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -40,11 +41,18 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 | Example | What to try |
 | --- | --- |
 | [RC low-pass lab](examples/rc-lab.md) | Sweep resistance, pick a capacitor, and see the computed cutoff and full response update. |
+| [RC schematic and gain plot](examples/tikz-figures.md) | Compile a CircuitikZ circuit and PGFPlots curve in the same answer, view the source, and download either SVG. |
 | [PWM reading layout](examples/reading-layout.md) | Scan the explanation, adjust the slider, then expand the derivation. On narrow panes the explanation comes first. |
 | [Buck and course card](examples/workspace.md) | Select the inductor-current peak or use the course card at a 360 px preview width. |
 | [Course-card revision](examples/course-card-revision.md) | Compare vertical padding inside and outside the breakpoint. The sample uses `42/course-card`; substitute the address and version from your own reference. |
 
 `stem-sheet` defines reading layouts. `stem-lab` renders controls, calculated values, and parameter sweeps. `canvas-object` gives a figure or HTML preview an address so it can be quoted, expanded, or revised. See the [Agent guide](skills/stem-canvas/SKILL.md) for examples and schema details.
+
+## TikZ figures
+
+Use one figure per `tikz` fence. A `tikzpicture` can be used directly. When the figure needs a package, add a preamble and a document body as in the [TeX examples](examples/tikz-figures.md). The compiler supplies the standalone document class. Add a first-line `% alt:` description for screen readers.
+
+The host uses [Node-TikZJax](https://github.com/prinsss/node-tikzjax) to compile e-TeX with bundled packages and fonts. Each figure has a 12 KiB source limit and an eight-second compile limit. SVG downloads include glyph outlines and work offline. The renderer uses the bundled TeX files and supports TikZ, CircuitikZ, and PGFPlots. External images, custom fonts, CJK text inside the figure, and arbitrary document classes are outside this release's support. Use Markdown captions for CJK text.
 
 ## Development
 

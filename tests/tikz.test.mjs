@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { registerTikz } from '../src/tikz-host.mjs';
+
+function setup(t) {
+  let route;
+  const dispose = [];
+  registerTikz({
+    effect: apply => dispose.push(apply()),
+    connection: { fetch: { register: spec => { route = spec; return () => {}; } } },
+  });
+  t.after(async () => { for (const stop of dispose.reverse()) await stop(); });
+  return (source, signal) => route.fetch(new Request('http://localhost' + route.path, {
+    method: 'POST', body: source, signal, headers: { 'content-type': 'text/plain; charset=utf-8' },
+  }));
+}
+
+test('TikZ, CircuitikZ and PGFPlots compile to self-contained vector figures', async t => {
+  const render = setup(t);
+  const example = await readFile(new URL('../examples/tikz-figures.md', import.meta.url), 'utf8');
+  const blocks = example.split('```').filter((value, index) => index % 2).map(value => value.slice(4));
+  assert.equal(blocks.length, 2);
+  const basic = String.raw`\begin{tikzpicture}\draw[->] (0,0) -- (3,1) node[right] {$V_{in}$};\end{tikzpicture}`;
+  for (const [index, source] of [basic, ...blocks].entries()) {
+    const response = await render(source);
+    const result = await response.json();
+    assert.equal(response.status, 200, result.error);
+    assert.match(result.svg, /^<svg\b/);
+    assert.match(result.svg, /viewBox="-?\d/);
+    assert.match(result.svg, /<path\b/);
+    assert.doesNotMatch(result.svg, /<text|\bfont-family=|\bhref=|<image/i);
+    if (index === 2) {
+      const variable = /stroke="var\((--tex-paint-\d+),#00f\)"/.exec(result.svg)?.[1];
+      assert.ok(variable, 'PGFPlots keeps the original blue in light mode');
+      assert.match(result.svg, new RegExp(variable + ':#[a-f0-9]{6}'));
+    }
+  }
+});
+
+test('failed, oversized, and cancelled requests return appropriate diagnostics', async t => {
+  const render = setup(t);
+  const invalid = String.raw`\begin{tikzpicture}\draw (0,0) -- END;\end{tikzpicture}`;
+  const failed = await render(invalid);
+  assert.equal(failed.status, 422);
+  assert.match((await failed.json()).error, /cannot parse this coordinate/i);
+  assert.equal((await render('x'.repeat(12 * 1024 + 1))).status, 400);
+  const controller = new AbortController();
+  const cancelled = render(invalid, controller.signal);
+  controller.abort();
+  assert.equal((await cancelled).status, 499);
+});
