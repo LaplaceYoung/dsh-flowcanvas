@@ -23,8 +23,10 @@ Recorded in DSH Web 0.2.2-rc.5 using the fixed [PWM example reply](examples/read
 
 You need [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) and Node.js 24.9 or newer to build the plugin.
 
+Build the 0.3.0 preview from its public branch:
+
 ```sh
-git clone https://github.com/LaplaceYoung/dsh-flowcanvas.git
+git clone --branch devin/1795969157-inline-version-comparison https://github.com/LaplaceYoung/dsh-flowcanvas.git
 cd dsh-flowcanvas
 npm ci
 npm pack --pack-destination dist

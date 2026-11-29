@@ -4,10 +4,10 @@
 
 ## 安装
 
-需要 DSH 0.2.2-rc.5 和 Node.js 24.9 或更新版本。
+需要 DSH 0.2.2-rc.5 和 Node.js 24.9 或更新版本。以下命令从公开分支构建 0.3.0 预览版。
 
 ```sh
-git clone https://github.com/LaplaceYoung/dsh-flowcanvas.git
+git clone --branch devin/1795969157-inline-version-comparison https://github.com/LaplaceYoung/dsh-flowcanvas.git
 cd dsh-flowcanvas
 npm ci
 npm pack --pack-destination dist
