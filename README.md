@@ -8,9 +8,9 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![Finding a figure in the object directory, reviewing a TeX revision, and downloading its version history in DSH Canvas](docs/media/flowcanvas-version-history.gif)
+![The RC sweep progresses from 60 percent to completion inside the DSH reply](docs/media/flowcanvas-ag-ui-progress.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using fixed [TeX workspace replies](examples/tex-canvas.md). See also [workspace groups](docs/media/flowcanvas-workspace-groups.gif), [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
+Recorded in DSH Web 0.2.2-rc.5 using a fixed [streamed reply](examples/ag-ui-progress.md). See also [version history](docs/media/flowcanvas-version-history.gif), [workspace groups](docs/media/flowcanvas-workspace-groups.gif), [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
 
 ## What you can do
 
@@ -23,14 +23,15 @@ Recorded in DSH Web 0.2.2-rc.5 using fixed [TeX workspace replies](examples/tex-
 - **Review changes in context.** Compare an HTML element's base and candidate at the same width, then apply, undo, or copy a preview into the workspace.
 - **Arrange and revisit.** Open objects beside the conversation. Align several objects, move them together, or save a named group to find them again. Layout, groups, and controls are saved locally per session.
 - **Follow an object's history.** Find it by title or address, jump between the source and the workspace, inspect exact changes, and download its version record.
+- **Follow a run as it updates.** Show the current stage, status, and measured progress beside the explanation. Reopening the conversation replays the event record.
 
 ## Quick start
 
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.9.0/dsh-stem-canvas-0.9.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.9.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.10.0/dsh-stem-canvas-0.10.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.10.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -44,6 +45,7 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 | Example | What to try |
 | --- | --- |
 | [RC low-pass lab](examples/rc-lab.md) | Sweep resistance, pick a capacitor, and see the computed cutoff and full response update. |
+| [RC sweep progress](examples/ag-ui-progress.md) | Follow the stage checklist and percentage as AG-UI events arrive, then reopen the transcript to see the final state. |
 | [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
 | [RC schematic and gain plot](examples/tikz-figures.md) | Compile a CircuitikZ circuit and PGFPlots curve in the same answer, view the source, and download either SVG. |
 | [TeX in the workspace](examples/tex-canvas.md) · [candidate](examples/tex-canvas-revision.md) | Read a commuting diagram alongside prose, open a Chemfig object in the workspace, and compare a candidate that highlights the hydroxyl group. Replace the example address with the address in your own Canvas quote. |
@@ -66,6 +68,12 @@ Use a `type: "tikz"` visual in `stem-sheet` to put a diagram beside a short pass
 Open objects next to the text and select them under **Organize objects**. Align their edges, arrange them in a row or column, or move the selection by dragging a selected title or pressing an arrow key with that title focused. Save the selection under a group name. Activating the name later selects the members and brings them into view. Removing a group keeps its objects in the workspace.
 
 The **Objects in this conversation** directory searches loaded messages. Jump to the source or locate its live pane. Open **Version history** at the object to visit each candidate or download JSON containing the current version, the loaded candidates, their bases, and their source or settings. In a candidate reply, **Show exact changes** displays the TeX source or HTML settings that changed.
+
+## Inline run progress
+
+An `ag-ui-progress` fence displays a run from newline-delimited [AG-UI events](https://docs.ag-ui.com/concepts/events) carried in the DSH reply. It handles run and step boundaries, state snapshots, and JSON Patch deltas for the progress title, detail, and percentage. DSH Chat and Canvas show valid events as the reply streams. Reopening a saved reply rebuilds the display from its text. The fence accepts up to 100 lines and 24,000 characters.
+
+For a live update, the producer must emit events from actual work. The example is a fixed replay. The integration uses DSH's message transport.
 
 ## Development
 

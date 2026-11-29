@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.9.0/dsh-stem-canvas-0.9.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.9.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.10.0/dsh-stem-canvas-0.10.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.10.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -20,6 +20,7 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.9.0.tgz"
 > 用 stem-canvas 讲解 PWM 占空比。在一小段解释旁放可调滑块，给三个工况的表，并把频率推导折叠起来。
 
 - [RC 低通实验样例](../examples/rc-lab.md) 让读者调整电阻和电容，实时看时间常数、截止频率与扫描曲线。
+- [RC 扫描进度样例](../examples/ag-ui-progress.md) 在正文展示运行阶段、状态和百分比。回复流式更新，重开会话后从已保存的事件还原显示。
 - [课程卡片表单](../examples/design-brief.md) 可以只带宽度和密度做对比，也可以补齐使用场景再请求生成原型。操作将当时的选项和值加入草稿，用户确认后自行发送。
 - [TeX 图形样例](../examples/tikz-figures.md) 在正文中编译 CircuitikZ 原理图和 PGFPlots 曲线，支持查看源码和下载 SVG。
 - [TeX 画布样例](../examples/tex-canvas.md)把交换图和说明并排，并将分子结构展开到工作区。用[候选样例](../examples/tex-canvas-revision.md)比较羟基高亮效果，应用后可撤销。把示例地址换成实际会话中引用的地址。
@@ -35,6 +36,8 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.9.0.tgz"
 在「会话对象目录」中，按标题或地址筛选已加载的对象，再跳到正文或定位工作区。对象下的「版本历史」可跳到各个候选，并下载包含当前版本、已加载候选和源码或设置的 JSON。候选回复中的「查看具体改动」会显示 TeX 源码或 HTML 设置的差异。[观看 DSH Web 固定回复实录](media/flowcanvas-version-history.gif)
 
 ## 让 Agent 生成内容
+
+用 `ag-ui-progress` 展示实际任务进度，每行写一条 AG-UI 事件。支持运行与阶段的起止、错误、状态快照，以及更新标题、简述和百分比的 JSON Patch。Chat 和画布都从 DSH 消息读取事件。用于演示时，请标明固定回放。
 
 用 `stem-form` 生成文本、数值、单选下拉框和复选框，也可用 `type: "form"` 嵌入 `stem-sheet`。每个动作声明它需要的字段，点击时验证并引用这些字段。重置表单后，已经插入草稿的引用仍保留原值。
 

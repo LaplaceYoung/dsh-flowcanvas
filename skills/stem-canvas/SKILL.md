@@ -49,6 +49,8 @@ Use `stem-form` when the reader needs to make choices before continuing the conv
 
 Use 1–8 fields with unique lowercase IDs and 1–3 actions. A `choice` needs `options` with unique string values and labels, plus a matching `initial`. A `toggle` uses a Boolean `initial`. A `text` field can be `required`; a `number` requires bounds and an initial value inside them. Use the action ID and fields from the submitted quote to continue the requested task.
 
+Use `ag-ui-progress` for progress events observed during real work, or for a clearly labeled replay. Emit one JSON object per line. Start with `RUN_STARTED` and finish with `RUN_FINISHED` using the same `threadId` and `runId`, or `RUN_ERROR` with a `message`. Pair `STEP_STARTED` and `STEP_FINISHED` by unique `stepName`. Use `STATE_SNAPSHOT` to replace the display state with optional `title`, `detail`, and `percent` (0–100). Use `STATE_DELTA` with a JSON Patch array for changes to those three fields. Keep prose before or after the fence and stay within 100 lines.
+
 Use a top-level `tikz` fence for a TeX diagram. Put it immediately after the paragraph that explains what to look for. Use one figure per fence. Add a short first-line `% alt:` description. The host supplies the standalone class. Keep TeX macros and labels in the figure and write longer or CJK explanations in Markdown.
 
 ```tikz

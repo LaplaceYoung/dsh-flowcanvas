@@ -16,6 +16,8 @@ import { RevisionComparison, RevisionSummary } from './comparison.jsx';
 import { Workspace } from './workspace.jsx';
 import { ObjectDirectory, RevisionDiff, VersionHistory } from './history.jsx';
 import { groupVersions } from './history.mjs';
+import { Progress } from './progress.jsx';
+import { progressFence } from './progress.mjs';
 import { arrangePanes, closePane, createGroup, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from './workspace.mjs';
 import canvasCss from './canvas.css';
 
@@ -44,6 +46,10 @@ const dictionaries = {
     versionHistory: 'Version history', downloadHistory: 'Download version record (JSON)',
     showChanges: 'Show exact changes', hideChanges: 'Hide exact changes', identicalChanges: 'There are no changes.',
     diffLimit: 'This change is too large to compare here. Download the version record to see both versions.',
+    progressTitle: 'Progress', progressSource: 'View event record',
+    progressStatus: { pending: 'Waiting for events', running: 'In progress', finished: 'Completed', paused: 'Paused', failed: 'Failed', incomplete: 'No completion event' },
+    progressLimit: 'Event record exceeds the display limit.', progressError: 'Unsupported or invalid event on line',
+    stepDone: 'Done', stepRunning: 'In progress', stepIncomplete: 'Incomplete',
     open: 'Open beside text', compare: 'Copy for comparison', comparison: 'Comparison', source: 'Back to source',
     original: 'Original', revision: 'Revision', applyVersion: 'Apply version', undoVersion: 'Undo version', applied: 'Current version',
     showComparison: 'Compare versions', hideComparison: 'Hide comparison',
@@ -83,6 +89,10 @@ const dictionaries = {
     versionHistory: '版本历史', downloadHistory: '下载版本记录（JSON）',
     showChanges: '查看具体改动', hideChanges: '收起具体改动', identicalChanges: '内容相同',
     diffLimit: '改动过多，无法在这里比较。下载版本记录可查看两版内容',
+    progressTitle: '进度', progressSource: '查看事件记录',
+    progressStatus: { pending: '等待事件', running: '进行中', finished: '已完成', paused: '已暂停', failed: '失败', incomplete: '缺少结束事件' },
+    progressLimit: '事件记录超出显示上限', progressError: '无效或不受支持的事件，行号',
+    stepDone: '已完成', stepRunning: '进行中', stepIncomplete: '未完成',
     open: '在旁边展开', compare: '复制为对照', comparison: '对照', source: '返回原文',
     original: '原版', revision: '修改版', applyVersion: '应用此版本', undoVersion: '撤销应用', applied: '当前版本',
     showComparison: '查看版本对比', hideComparison: '收起版本对比',
@@ -327,6 +337,11 @@ function InlineObject({ code, streaming, useStemLocale }) {
   }
 }
 
+function InlineProgress({ code, streaming, useStemLocale }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  return <div className="stem-canvas-inline"><Progress {...{ code, streaming, words }} labels={labelsFor(words)} /></div>;
+}
+
 const browserStorage = () => window.localStorage;
 
 function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, sessionId }) {
@@ -441,6 +456,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   }
   function renderCode(fence, row) {
     if (fence.lang === 'math' && !fence.streaming) return <FenceMathBlock code={fence.code} />;
+    if (fence.lang === progressFence) return <Progress {...fence} {...{ labels, words }} />;
     if (fence.lang === objectFence) return renderObject(fence, row);
     if (fence.lang === 'tikz') return fence.streaming
       ? <p role="status">{words.tikzCompiling}</p>
@@ -541,6 +557,10 @@ export function apply(ctx) {
     name: fenceSlot, key: objectFence, id: 'stem-canvas/object',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineObject));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: progressFence, id: 'stem-canvas/progress',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineProgress));
   ctx.slots.inject(slot, () => ctx.slots.register({
     name: slot, id: 'stem-canvas', order: 7, locale: 'stem-canvas', label: () => t('tab'),
     inject: sessionId => {
