@@ -8,6 +8,8 @@ import { conversationRows, parseSheet } from './sheet.mjs';
 import { applyVersion, currentVersion, indexObjects, objectFence, objectQuote, parseObject, undoVersion } from './objects.mjs';
 import { Widget } from './widget.jsx';
 import { Lab } from './lab.jsx';
+import { Form } from './form.jsx';
+import { parseForm } from './form.mjs';
 import { TikzFigure } from './tikz.jsx';
 import { parseLab } from './lab.mjs';
 import { RevisionComparison, RevisionSummary } from './comparison.jsx';
@@ -47,6 +49,8 @@ const dictionaries = {
     unavailableStorage: 'Workspace changes could not be saved on this device.',
     resetLab: 'Reset inputs', undefinedLab: 'Undefined', labOperatingPoint: 'Current input',
     labPlotDomain: 'The result is undefined for part of this sweep.',
+    formLabel: 'Form', formHint: 'Actions add the form values to your draft.',
+    formInvalid: 'Check the required fields and allowed ranges.',
     tikzFigure: 'TeX figure', tikzCompiling: 'Preparing the TeX figure…', tikzSource: 'TeX source',
     tikzError: 'Could not render the TeX figure.', tikzRetry: 'Try again', tikzDownload: 'Download SVG',
     tikzRevision: 'Replacement TeX source', tikzApplyHint: 'Open the comparison and wait for the candidate figure to render before applying it.',
@@ -78,6 +82,7 @@ const dictionaries = {
     resetLab: '重置参数', undefinedLab: '未定义', labOperatingPoint: '当前输入',
     labPlotDomain: '扫描范围内有些取值的结果未定义。',
     tikzFigure: 'TeX 图形', tikzCompiling: '正在准备 TeX 图形…', tikzSource: 'TeX 源码',
+    formLabel: '表单', formHint: '操作会将表单值加入草稿', formInvalid: '请检查必填项和数值范围',
     tikzError: '无法渲染 TeX 图形。', tikzRetry: '重试', tikzDownload: '下载 SVG',
     tikzRevision: '替换 TeX 源码', tikzApplyHint: '展开对比，等候选图形渲染成功后再应用。',
   },
@@ -214,6 +219,17 @@ function LabFence({ code, words, labels }) {
   </>;
 }
 
+function FormFence({ code, words, labels, inputActions }) {
+  const result = useMemo(() => {
+    try { return { spec: parseForm(code) }; }
+    catch (error) { return { error: error.message }; }
+  }, [code]);
+  return result.spec ? <Form key={code} spec={result.spec} {...{ words, inputActions }} /> : <>
+    <p role="status">{words.error} · {result.error}</p>
+    <FenceCodeBlock lang="json" code={code} labels={labels.code} diff={false} />
+  </>;
+}
+
 function Sheet({ code, labels, words, inputActions }) {
   const result = useMemo(() => {
     try { return { sheet: parseSheet(code) }; }
@@ -228,6 +244,7 @@ function Sheet({ code, labels, words, inputActions }) {
     if (block.type === 'html') return <Widget key={key} {...block} />;
     if (block.type === 'table') return <DataTable key={key} {...block} />;
     if (block.type === 'lab') return <Lab key={key} spec={block} words={words} />;
+    if (block.type === 'form') return <Form key={key} spec={block} {...{ words, inputActions }} />;
     if (block.type === 'tikz') return <TikzFigure key={key + block.source} code={block.source} description={block.alt}
       {...{ labels, words, inputActions }} />;
     return <PowerLab key={key} spec={block.setup} {...{ labels, words, inputActions }} />;
@@ -266,6 +283,12 @@ function InlineLab({ code, streaming, useStemLocale }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   if (streaming) return <p role="status">{words.pending}</p>;
   return <div className="stem-canvas-inline"><LabFence code={code} words={words} labels={labelsFor(words)} /></div>;
+}
+
+function InlineForm({ code, streaming, useStemLocale, inputActions }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  if (streaming) return <p role="status">{words.pending}</p>;
+  return <div className="stem-canvas-inline"><FormFence code={code} labels={labelsFor(words)} {...{ words, inputActions }} /></div>;
 }
 
 function InlineTikz({ code, streaming, useStemLocale, inputActions }) {
@@ -397,6 +420,9 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     if (fence.lang === 'stem-lab') return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <LabFence code={fence.code} {...{ labels, words }} />;
+    if (fence.lang === 'stem-form') return fence.streaming
+      ? <p role="status">{words.pending}</p>
+      : <FormFence code={fence.code} {...{ labels, words, inputActions }} />;
     if (fence.lang !== 'stem-sheet') return <FenceCodeBlock {...fence} labels={labels.code} diff={fence.lang === 'diff'} />;
     if (fence.streaming) return <p role="status">{words.pending}</p>;
     return <Sheet code={fence.code} {...{ labels, words, inputActions }} />;
@@ -472,6 +498,10 @@ export function apply(ctx) {
     name: fenceSlot, key: 'stem-lab', id: 'stem-canvas/lab',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineLab));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: 'stem-form', id: 'stem-canvas/form',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineForm));
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
     name: fenceSlot, key: 'tikz', id: 'stem-canvas/tikz',
     inject: () => ({ hooks: { stemLocale: locale } }),

@@ -1,6 +1,6 @@
 ---
 name: stem-canvas
-description: Embed a TeX figure, interactive experiment, or HTML preview in a DSH reply, or revise a referenced element.
+description: Embed a TeX figure, experiment, form, or HTML preview in a DSH reply, or revise a referenced element.
 ---
 
 Write the answer in Markdown. Put each interactive object immediately after the paragraph that introduces it. Use a closed, top-level `canvas-object` JSON fence. Give each object in the reply a unique lowercase `key`, a short title, and a readable summary.
@@ -22,7 +22,7 @@ Use the addresses in the user's reference. For other kinds of design revisions, 
 Use `stem-sheet` when the reader needs an inline layout without object identity. Put `blocks` in reading order. Add a `title` when the sheet starts a distinct section, or omit it when a heading in surrounding prose already names the topic.
 
 - `{"type":"markdown","text":"…"}` for explanations, equations, tables and Markdown images.
-- `{"type":"pair","position":"end","text":"…","visual":block}` for one short Markdown explanation and one compact `html`, `table`, `lab`, or `power` block. Use `"position":"start"` when the visual is already established and should sit to the left on a wide layout. Keep the introduction readable on its own. On a narrow layout the prose comes first and the visual follows.
+- `{"type":"pair","position":"end","text":"…","visual":block}` for one short Markdown explanation and one compact visual. Use `"position":"start"` when the visual is already established and should sit to the left on a wide layout. Keep the introduction readable on its own. On a narrow layout the prose comes first and the visual follows.
 - `{"type":"table","caption":"Measured response","columns":["Time (ms)","Output (V)"],"rows":[[0,0],[1,3.16]]}` for a small set of values the reader needs to compare now. Each row must have one cell per column. Use 2–6 columns and up to 12 rows.
 - `{"type":"disclosure","label":"Derive the time constant","blocks":[block]}` for an optional derivation, assumption, or longer example. Give the label a specific task or question. Keep prerequisites and the conclusion in visible prose.
 - `{"type":"grid","columns":[[block],[block]]}` for two or three related columns. Read the left column first. Columns stack on narrow panes.
@@ -40,6 +40,14 @@ Use `stem-lab` for calculations driven by controls. It uses native controls and 
 - `range` requires `min`, `max`, `step`, and a step-aligned `initial`. `choice` needs `options` with a label and unique numeric value plus a matching numeric `initial`. A `toggle` has a Boolean `initial` and contributes 0 or 1 to formulas.
 - Formulas take finite numbers, input IDs, or IDs of earlier results. Binary operations are `add`, `subtract`, `multiply`, `divide`, `power`, `minimum`, and `maximum`. Unary operations are `sqrt`, `exp`, `log10`, `sin`, `cos`, and `abs`. Angles are in radians. Add `"hidden":true` to intermediate results.
 - An optional `plot` sweeps one range input across its bounds while holding other inputs at their current values. Keep the result defined across that range. Use up to eight controls and sixteen results.
+
+Use `stem-form` when the reader needs to make choices before continuing the conversation. Each action validates and adds its declared fields to the user's draft as a snapshot. Use a specific action label such as “Compare density”. A sheet can include the same object by adding `"type":"form"`.
+
+```stem-form
+{"id":"course-card","title":"Course card","fields":[{"type":"number","id":"width","label":"Preview width","unit":"px","min":280,"max":1440,"initial":390},{"type":"text","id":"page","label":"Page context","required":true}],"actions":[{"id":"draft","label":"Draft this prototype","fields":["width","page"]}]}
+```
+
+Use 1–8 fields with unique lowercase IDs and 1–3 actions. A `choice` needs `options` with unique string values and labels, plus a matching `initial`. A `toggle` uses a Boolean `initial`. A `text` field can be `required`; a `number` requires bounds and an initial value inside them. Use the action ID and fields from the submitted quote to continue the requested task.
 
 Use a top-level `tikz` fence for a TeX diagram. Put it immediately after the paragraph that explains what to look for. Use one figure per fence. Add a short first-line `% alt:` description. The host supplies the standalone class. Keep TeX macros and labels in the figure and write longer or CJK explanations in Markdown.
 

@@ -8,14 +8,15 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![Comparing a Chemfig revision, applying it to the text and workspace, then undoing it in DSH Canvas](docs/media/flowcanvas-tex-versions.gif)
+![A course-card design form adds selected values to the DSH composer, where the reader can send them with a question](docs/media/flowcanvas-native-forms.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using the fixed [TeX workspace examples](examples/tex-canvas.md). See the [inline TeX demo](docs/media/flowcanvas-tikz.gif) for dark mode, the [RC lab demo](docs/media/flowcanvas-rc-lab.gif) for interactive calculations, or the [PWM layout demo](docs/media/flowcanvas-demo.gif) for tables and expandable derivations.
+Recorded in DSH Web 0.2.2-rc.5 using the fixed [design brief example](examples/design-brief.md). Also available are demos of [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
 
 ## What you can do
 
 - **Learn in place.** Change a Buck or Boost duty cycle and see the formulas, circuit, and plots in the reply. Compare a few values in a table or expand a derivation when you need it.
 - **Generate an experiment.** Describe inputs, linked calculations, and a parameter sweep. FlowCanvas renders native controls and updates the values and chart in place.
+- **Answer with a form.** Fill in settings or choices and add the values relevant to a follow-up directly to the draft.
 - **Render a TeX figure.** Write TikZ, CircuitikZ, or PGFPlots in a `tikz` fence. The DSH host compiles it to SVG and places it below the relevant paragraph.
 - **Compare and revise TeX drawings.** Keep a figure beside the explanation, propose a new version in a later reply, and compare both before applying the candidate.
 - **Point to what you mean.** Select a waveform point or an element in an HTML preview. DSH's composer receives a removable reference with the object, its version, and the selected state.
@@ -27,8 +28,8 @@ Recorded in DSH Web 0.2.2-rc.5 using the fixed [TeX workspace examples](examples
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.6.0/dsh-stem-canvas-0.6.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.6.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.7.0/dsh-stem-canvas-0.7.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.7.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -42,13 +43,14 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 | Example | What to try |
 | --- | --- |
 | [RC low-pass lab](examples/rc-lab.md) | Sweep resistance, pick a capacitor, and see the computed cutoff and full response update. |
+| [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
 | [RC schematic and gain plot](examples/tikz-figures.md) | Compile a CircuitikZ circuit and PGFPlots curve in the same answer, view the source, and download either SVG. |
 | [TeX in the workspace](examples/tex-canvas.md) · [candidate](examples/tex-canvas-revision.md) | Read a commuting diagram alongside prose, open a Chemfig object in the workspace, and compare a candidate that highlights the hydroxyl group. Replace the example address with the address in your own Canvas quote. |
 | [PWM reading layout](examples/reading-layout.md) | Scan the explanation, adjust the slider, then expand the derivation. On narrow panes the explanation comes first. |
 | [Buck and course card](examples/workspace.md) | Select the inductor-current peak or use the course card at a 360 px preview width. |
 | [Course-card revision](examples/course-card-revision.md) | Compare vertical padding inside and outside the breakpoint. The sample uses `42/course-card`; substitute the address and version from your own reference. |
 
-`stem-sheet` defines reading layouts. `stem-lab` renders controls, calculated values, and parameter sweeps. `canvas-object` gives a figure or HTML preview an address so it can be quoted, expanded, or revised. See the [Agent guide](skills/stem-canvas/SKILL.md) for examples and schema details.
+`stem-sheet` defines reading layouts. `stem-lab` renders controls, calculated values, and parameter sweeps. `stem-form` renders text, bounded number, choice, and checkbox fields. Each action validates its own fields and adds a snapshot of them to the DSH composer. Review the draft, add any follow-up, and send it when you are ready. `canvas-object` gives a figure or HTML preview an address so it can be quoted, expanded, or revised. See the [Agent guide](skills/stem-canvas/SKILL.md) for examples and schema details.
 
 ## TikZ figures
 
