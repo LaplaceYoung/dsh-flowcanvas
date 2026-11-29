@@ -225,6 +225,11 @@
 }
 .stem-workspace-pan:active, .stem-workspace-handle:active { cursor: grabbing; }
 .stem-workspace-world { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; }
+.stem-workspace-connections {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+  color: var(--dsw-alias-link, currentColor); fill: none; stroke: currentColor; stroke-width: 2;
+}
+.stem-workspace-connections marker { fill: currentColor; stroke: none; }
 .stem-workspace-pane {
   position: absolute; inset: 0 auto auto 0; width: min(420px, calc(100cqw - 24px)); box-sizing: border-box;
   color: inherit; background: var(--dsw-alias-background-primary, light-dark(#fff, #202023));

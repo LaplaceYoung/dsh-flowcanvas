@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { home, workspaceMinZoom } from './workspace.mjs';
+import { ConnectionLines, Links } from './links.jsx';
 
 function Organize({ panes, groups, selection, choose, fit, arrange, addGroup, deleteGroup, words }) {
   const [title, setTitle] = useState('');
@@ -61,17 +62,21 @@ function Organize({ panes, groups, selection, choose, fit, arrange, addGroup, de
   </details>;
 }
 
-export function Workspace({ panes, camera, groups, focusedId, setFocusedId, words, updateCamera, move, arrange, addGroup, deleteGroup, closePane, renderPane, hide }) {
+export function Workspace({ panes, camera, groups, links, focusedId, setFocusedId, words, updateCamera, move, arrange, addGroup, deleteGroup, addLink, deleteLink, closePane, renderPane, hide }) {
   const area = useRef(null);
   const world = useRef(null);
   const drag = useRef(null);
   const [offset, setOffset] = useState(null);
   const [selectedIds, setSelectedIds] = useState(new Set());
-  const selection = new Set(panes.filter(pane => selectedIds.has(pane.id)).map(pane => pane.id));
+  const positions = new Map(panes.map(pane => [pane.id, pane]));
+  const selection = new Set([...selectedIds].filter(id => positions.has(id)));
+  const visibleLinks = links.filter(link => positions.has(link.from) && positions.has(link.to));
   const focused = panes.find(pane => pane.id === focusedId) ?? panes.at(-1);
   const shownCamera = offset?.camera ? {
     ...camera, x: camera.x + offset.x, y: camera.y + offset.y,
   } : camera;
+  const movedPositions = offset && !offset.camera ? new Map(panes.map(pane => [pane.id, offset.members.has(pane.id)
+    ? { ...pane, x: pane.x + offset.x / camera.zoom, y: pane.y + offset.y / camera.zoom } : pane])) : positions;
   function start(event, id) {
     if (event.button !== 0 || !event.isPrimary) return;
     if (id) setFocusedId(id);
@@ -108,7 +113,7 @@ export function Workspace({ panes, camera, groups, focusedId, setFocusedId, word
     updateCamera({ ...camera, x: 12 - pane.x * camera.zoom, y: 12 - pane.y * camera.zoom });
   }
   function measure() {
-    return new Map(Array.from(world.current.children, element => [element.dataset.paneId, {
+    return new Map(Array.from(world.current.querySelectorAll(':scope > [data-pane-id]'), element => [element.dataset.paneId, {
       width: element.offsetWidth, height: element.offsetHeight,
     }]));
   }
@@ -151,16 +156,17 @@ export function Workspace({ panes, camera, groups, focusedId, setFocusedId, word
         choose={setSelectedIds} fit={(ids = selection) => fit(ids)}
         arrange={arrangement => arrange(selection, arrangement, measure())}
         addGroup={title => addGroup(selection, title)} />}
+      {panes.length > 1 && <Links {...{ positions, fit, addLink, deleteLink, words }} links={visibleLinks}
+        pending={[...selection]} select={setSelectedIds} />}
     </div>
     <div className="stem-workspace-viewport" ref={area}>
       <div className="stem-workspace-pan" onPointerDown={event => start(event)} {...dragActions} />
       {!panes.length && <p className="stem-workspace-empty">{words.emptyWorkspace}</p>}
       <div ref={world} className="stem-workspace-world" style={{ transform: 'translate(' + shownCamera.x + 'px,' +
         shownCamera.y + 'px) scale(' + shownCamera.zoom + ')' }}>
+        {visibleLinks.length > 0 && <ConnectionLines links={visibleLinks} positions={movedPositions} />}
         {panes.map(pane => {
-          const moving = offset?.members.has(pane.id);
-          const x = pane.x + (moving ? offset.x / camera.zoom : 0);
-          const y = pane.y + (moving ? offset.y / camera.zoom : 0);
+          const { x, y } = movedPositions.get(pane.id);
           return <section key={pane.id} aria-label={pane.label} className="stem-workspace-pane" data-pane-id={pane.id}
             data-selected={selection.has(pane.id) || undefined}
             style={{ transform: 'translate(' + x + 'px,' + y + 'px)', zIndex: focused?.id === pane.id ? 1 : undefined }}>

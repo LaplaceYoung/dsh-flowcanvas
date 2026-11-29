@@ -13,6 +13,13 @@ const stateSchema = z.object({
   nextId: z.number().int().nonnegative(),
   groups: z.array(z.object({ id: z.number().int().nonnegative(), title: groupTitle, members: z.array(z.string()).min(2) })).default([]),
   nextGroupId: z.number().int().nonnegative().default(0),
+  links: z.array(z.object({
+    id: z.number().int().nonnegative(),
+    title: groupTitle,
+    from: z.string(),
+    to: z.string(),
+  })).default([]),
+  nextLinkId: z.number().int().nonnegative().default(0),
 });
 
 export const home = { x: 0, y: 0, zoom: 1 };
@@ -23,7 +30,7 @@ function storageKey(sessionId) {
 
 export function readWorkspace(storage, sessionId) {
   try { return stateSchema.parse(JSON.parse(storage().getItem(storageKey(sessionId)))); }
-  catch { return { active: {}, values: {}, panes: [], camera: home, nextId: 0, groups: [], nextGroupId: 0 }; }
+  catch { return { active: {}, values: {}, panes: [], camera: home, nextId: 0, groups: [], nextGroupId: 0, links: [], nextLinkId: 0 }; }
 }
 
 export function saveWorkspace(storage, sessionId, state) {
@@ -57,7 +64,8 @@ export function closePane(state, id) {
   if (pane.version) delete values[id];
   const groups = state.groups.map(group => ({ ...group, members: group.members.filter(member => member !== id) }))
     .filter(group => group.members.length >= 2);
-  return { ...state, values, groups, panes: state.panes.filter(panel => panel.id !== id) };
+  const links = state.links.filter(link => link.from !== id && link.to !== id);
+  return { ...state, values, groups, links, panes: state.panes.filter(panel => panel.id !== id) };
 }
 
 export function setObjectValue(state, id, name, value) {
@@ -104,4 +112,16 @@ export function createGroup(state, ids, title) {
 
 export function removeGroup(state, id) {
   return { ...state, groups: state.groups.filter(group => group.id !== id) };
+}
+
+export function createLink(state, from, to, title) {
+  const label = groupTitle.safeParse(title);
+  if (!label.success || from === to || !state.panes.some(pane => pane.id === from) || !state.panes.some(pane => pane.id === to)
+    || state.links.some(link => link.from === from && link.to === to)) return state;
+  const id = state.nextLinkId;
+  return { ...state, links: [...state.links, { id, from, to, title: label.data }], nextLinkId: id + 1 };
+}
+
+export function removeLink(state, id) {
+  return { ...state, links: state.links.filter(link => link.id !== id) };
 }

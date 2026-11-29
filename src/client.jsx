@@ -20,7 +20,7 @@ import { Progress } from './progress.jsx';
 import { progressFence } from './progress.mjs';
 import { SurfaceFence } from './surface.jsx';
 import { surfaceFence } from './surface.mjs';
-import { arrangePanes, closePane, createGroup, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from './workspace.mjs';
+import { arrangePanes, closePane, createGroup, createLink, movePanes, openPane, readWorkspace, removeGroup, removeLink, saveWorkspace, setObjectValue } from './workspace.mjs';
 import canvasCss from './canvas.css';
 
 const slot = 'conversation.view';
@@ -44,6 +44,9 @@ const dictionaries = {
     organize: 'Organize objects', workspaceObjects: 'Workspace objects', fitSelection: 'Fit selection', clearSelection: 'Clear selection',
     alignLeft: 'Align left', alignTop: 'Align top', arrangeRow: 'Arrange in a row', arrangeColumn: 'Arrange in a column',
     groupName: 'Group name', saveGroup: 'Save group', savedGroups: 'Saved groups', removeGroup: 'Remove group',
+    connections: 'Connections', connectionLabel: 'Connection label', removeConnection: 'Remove connection',
+    selectPair: 'Select exactly two objects under Organize objects. The first one is the source.',
+    connectObjects: 'Connect objects',
     objectDirectory: 'Objects in this conversation', filterObjects: 'Filter by title or address', noMatchingObjects: 'No matching objects.',
     versionHistory: 'Version history', downloadHistory: 'Download version record (JSON)',
     showChanges: 'Show exact changes', hideChanges: 'Hide exact changes', identicalChanges: 'There are no changes.',
@@ -89,6 +92,9 @@ const dictionaries = {
     organize: '整理对象', workspaceObjects: '工作区对象', fitSelection: '查看所选对象', clearSelection: '取消多选',
     alignLeft: '左对齐', alignTop: '顶端对齐', arrangeRow: '排成一行', arrangeColumn: '排成一列',
     groupName: '分组名称', saveGroup: '保存分组', savedGroups: '已保存的分组', removeGroup: '移除分组',
+    connections: '连接', connectionLabel: '连接名称', removeConnection: '移除连接',
+    selectPair: '在「整理对象」中依次选中两个对象。第一个是起点。',
+    connectObjects: '连接对象',
     objectDirectory: '会话对象目录', filterObjects: '按标题或地址筛选', noMatchingObjects: '没有匹配的对象',
     versionHistory: '版本历史', downloadHistory: '下载版本记录（JSON）',
     showChanges: '查看具体改动', hideChanges: '收起具体改动', identicalChanges: '内容相同',
@@ -512,13 +518,15 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
         </MarkdownDelegateProvider>}
     </article>)}
     </div>
-    {open && <Workspace panes={paneItems} camera={state.camera} groups={state.groups}
+    {open && <Workspace panes={paneItems} camera={state.camera} groups={state.groups} links={state.links}
       focusedId={focusedPane} setFocusedId={setFocusedPane} {...{ words }}
       hide={() => setOpen(false)}
       updateCamera={camera => setState(current => ({ ...current, camera }))}
       move={(ids, dx, dy) => setState(current => movePanes(current, ids, dx, dy))}
       arrange={(ids, arrangement, sizes) => setState(current => arrangePanes(current, ids, arrangement, sizes))}
       addGroup={(ids, title) => setState(current => createGroup(current, ids, title))}
+      addLink={(from, to, title) => setState(current => createLink(current, from, to, title))}
+      deleteLink={id => setState(current => removeLink(current, id))}
       deleteGroup={id => setState(current => removeGroup(current, id))}
       closePane={id => setState(current => closePane(current, id))}
       renderPane={pane => {
