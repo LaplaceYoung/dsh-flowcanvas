@@ -62,7 +62,7 @@ function Organize({ panes, groups, selection, choose, fit, arrange, addGroup, de
   </details>;
 }
 
-export function Workspace({ panes, camera, groups, links, focusedId, setFocusedId, words, updateCamera, move, arrange, addGroup, deleteGroup, addLink, deleteLink, referenceLink, closePane, renderPane, hide }) {
+export function Workspace({ panes, camera, groups, links, focusedId, setFocusedId, words, updateCamera, move, arrange, addGroup, deleteGroup, addLink, deleteLink, referenceLink, openLinkEndpoint, closePane, renderPane, hide }) {
   const area = useRef(null);
   const world = useRef(null);
   const drag = useRef(null);
@@ -156,7 +156,7 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
         choose={setSelectedIds} fit={(ids = selection) => fit(ids)}
         arrange={arrangement => arrange(selection, arrangement, measure())}
         addGroup={title => addGroup(selection, title)} />}
-      {panes.length > 1 && <Links {...{ positions, fit, addLink, deleteLink, referenceLink, words }} links={visibleLinks}
+      {panes.length > 1 && <Links {...{ positions, fit, addLink, deleteLink, referenceLink, openLinkEndpoint, words }} links={visibleLinks}
         pending={[...selection]} select={setSelectedIds} />}
     </div>
     <div className="stem-workspace-viewport" ref={area}>

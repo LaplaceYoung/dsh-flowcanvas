@@ -47,6 +47,7 @@ const dictionaries = {
     connections: 'Connections', connectionLabel: 'Connection label', removeConnection: 'Remove connection',
     selectPair: 'Select exactly two objects under Organize objects. The first one is the source.',
     connectObjects: 'Connect objects', referenceConnection: 'Reference connection', reverseConnection: 'Reverse direction',
+    connectionSource: 'Source message', connectionTarget: 'Target message',
     objectDirectory: 'Objects in this conversation', filterObjects: 'Filter by title or address', noMatchingObjects: 'No matching objects.',
     versionHistory: 'Version history', downloadHistory: 'Download version record (JSON)',
     showChanges: 'Show exact changes', hideChanges: 'Hide exact changes', identicalChanges: 'There are no changes.',
@@ -95,6 +96,7 @@ const dictionaries = {
     connections: '连接', connectionLabel: '连接名称', removeConnection: '移除连接',
     selectPair: '在「整理对象」中依次选中两个对象。第一个是起点。',
     connectObjects: '连接对象', referenceConnection: '引用连接', reverseConnection: '交换方向',
+    connectionSource: '起点原文', connectionTarget: '终点原文',
     objectDirectory: '会话对象目录', filterObjects: '按标题或地址筛选', noMatchingObjects: '没有匹配的对象',
     versionHistory: '版本历史', downloadHistory: '下载版本记录（JSON）',
     showChanges: '查看具体改动', hideChanges: '收起具体改动', identicalChanges: '内容相同',
@@ -388,7 +390,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       ? [version?.title ?? pane.object, version?.base ? words.revision : words.original,
         words.comparison + ' ' + (Number(pane.id.slice(5)) + 1)].join(' · ')
       : version?.title ?? pane.object;
-    return { ...pane, label };
+    return { ...pane, label, viewVersion: version?.id };
   });
   const anchor = id => prefix + 'object-' + id;
   function jump(id) {
@@ -527,11 +529,12 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       addGroup={(ids, title) => setState(current => createGroup(current, ids, title))}
       addLink={(from, to, title) => setState(current => createLink(current, from, to, title))}
       deleteLink={id => setState(current => removeLink(current, id))}
+      openLinkEndpoint={id => {
+        const version = paneItems.find(pane => pane.id === id)?.viewVersion;
+        if (version) jump(version);
+      }}
       referenceLink={inputActions && (link => {
-        const endpoints = [link.from, link.to].map(id => {
-          const pane = state.panes.find(entry => entry.id === id);
-          return pane && versions.get(pane.version ?? versionFor(pane.object));
-        });
+        const endpoints = [link.from, link.to].map(id => versions.get(paneItems.find(pane => pane.id === id)?.viewVersion));
         if (endpoints.some(endpoint => !endpoint)) return words.missingObject;
         const quote = linkQuote(link, ...endpoints, words.referenceConnection);
         return inputActions.insertQuote(quote.text, quote.summary) ? words.drafted : words.tryAgain;

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 
-export function Links({ positions, links, pending, select, fit, addLink, deleteLink, referenceLink, words }) {
+export function Links({ positions, links, pending, select, fit, addLink, deleteLink, referenceLink, openLinkEndpoint, words }) {
   const [title, setTitle] = useState('');
   const [notice, setNotice] = useState('');
   const [reversePair, setReversePair] = useState(null);
@@ -40,7 +40,12 @@ export function Links({ positions, links, pending, select, fit, addLink, deleteL
           summary.current.focus();
         }}>{words.removeConnection}</button>
       </div>
-      <span className="stem-canvas-note">{positions.get(link.from).label} → {positions.get(link.to).label}</span>
+      <div className="stem-canvas-actions">
+        <button type="button" onClick={() => openLinkEndpoint(link.from)}
+          disabled={!positions.get(link.from).viewVersion}>{words.connectionSource} · {positions.get(link.from).label}</button>
+        <button type="button" onClick={() => openLinkEndpoint(link.to)}
+          disabled={!positions.get(link.to).viewVersion}>{words.connectionTarget} · {positions.get(link.to).label}</button>
+      </div>
     </li>)}</ul>}
     {notice && <p className="stem-canvas-note" role="status">{notice}</p>}
   </details>;
