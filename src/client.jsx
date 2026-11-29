@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FenceCodeBlock, FenceMathBlock, MarkdownDelegateProvider, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
 import { Circuit, converterCircuit } from './stem/circuit.jsx';
 import { Plot } from './stem/plot.jsx';
@@ -16,6 +16,7 @@ import { RevisionComparison, RevisionSummary } from './comparison.jsx';
 import { Workspace } from './workspace.jsx';
 import { ObjectDirectory, RevisionDiff, VersionHistory } from './history.jsx';
 import { groupVersions } from './history.mjs';
+import { earlierReading, readingBatch, splitReading } from './reading.mjs';
 import { Progress } from './progress.jsx';
 import { progressFence } from './progress.mjs';
 import { SurfaceFence } from './surface.jsx';
@@ -31,6 +32,7 @@ export const inject = ['slots', 'sessions', 'locale'];
 const dictionaries = {
   en: {
     tab: 'Canvas', user: 'You', empty: 'Send a message to start.', older: 'Load earlier messages',
+    showEarlier: 'Show {count} earlier loaded messages',
     copy: 'Copy', copied: 'Copied', footnotes: 'Footnotes', duty: 'Duty cycle', cursor: 'Cursor',
     time: 'Time (µs)', schematic: 'Circuit', pwm: 'PWM', current: 'Inductor current',
     ask: 'Ask about this figure', drafted: 'Added to your draft.', tryAgain: 'Click the composer and try again.',
@@ -80,6 +82,7 @@ const dictionaries = {
   },
   zh: {
     tab: '画布', user: '你', empty: '发送消息开始。', older: '加载更早的消息',
+    showEarlier: '展开较早的 {count} 条已加载消息',
     copy: '复制', copied: '已复制', footnotes: '脚注', duty: '占空比', cursor: '游标',
     time: '时间（µs）', schematic: '电路', pwm: 'PWM', current: '电感电流',
     ask: '针对这张图追问', drafted: '已加入输入栏草稿。', tryAgain: '点击输入栏后重试。',
@@ -382,6 +385,20 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   const prefix = useId();
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [readFrom, setReadFrom] = useState(null);
+  const pendingScroll = useRef(null);
+  const { hidden, visible } = useMemo(() => splitReading(rows, readFrom), [rows, readFrom]);
+  useEffect(() => {
+    if (readFrom === null && visible.length) setReadFrom(visible[0].seq);
+  }, [readFrom, visible]);
+  useLayoutEffect(() => {
+    if (!pendingScroll.current) return;
+    const item = document.getElementById(pendingScroll.current);
+    if (!item) return;
+    pendingScroll.current = null;
+    item.focus({ preventScroll: true });
+    item.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }, [readFrom]);
   useEffect(() => { setStorageFailed(!saveWorkspace(browserStorage, sessionId, state)); }, [state, sessionId]);
   const versionFor = object => currentVersion(versions, state, object);
   const paneItems = state.panes.map(pane => {
@@ -393,10 +410,24 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     return { ...pane, label, viewVersion: version?.id };
   });
   const anchor = id => prefix + 'object-' + id;
+  const rowAnchor = seq => prefix + 'message-' + seq;
   function jump(id) {
     const source = document.getElementById(anchor(id));
-    source?.focus({ preventScroll: true });
-    source?.scrollIntoView({ block: 'center', inline: 'nearest' });
+    if (source) {
+      source.focus({ preventScroll: true });
+      source.scrollIntoView({ block: 'center', inline: 'nearest' });
+      return;
+    }
+    const seq = Number(id.split('/')[0]);
+    if (hidden && seq < visible[0].seq) {
+      pendingScroll.current = anchor(id);
+      setReadFrom(seq);
+    }
+  }
+  function revealEarlier() {
+    const seq = earlierReading(rows, hidden);
+    pendingScroll.current = rowAnchor(seq);
+    setReadFrom(seq);
   }
   function revealWorkspace(focusId) {
     setOpen(true);
@@ -512,7 +543,10 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     {storageFailed && <p role="status">{words.unavailableStorage}</p>}
     {objects.size > 0 && <ObjectDirectory {...{ objects, jump, words }} panes={paneItems} showPane={locateObject} />}
     {!rows.length && <p>{words.empty}</p>}
-    {rows.map(row => <article key={row.id} data-stem-role={row.role}>
+    {hidden > 0 && <button className="stem-canvas-older" type="button" onClick={revealEarlier}>
+      {words.showEarlier.replace('{count}', Math.min(hidden, readingBatch))}
+    </button>}
+    {visible.map(row => <article key={row.id} id={rowAnchor(row.seq)} tabIndex={-1} data-stem-role={row.role}>
       {row.role === 'user'
         ? <><span className="stem-canvas-author">{words.user}</span><MarkdownText text={row.text} labels={labels} omitHtml /></>
         : <MarkdownDelegateProvider renderCode={fence => renderCode(fence, row)}>
