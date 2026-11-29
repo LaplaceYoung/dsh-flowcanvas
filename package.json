@@ -1,6 +1,6 @@
 {
   "name": "dsh-stem-canvas",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "FlowCanvas is a text-first conversation canvas for DeepSeek Harness",
   "repository": "github:LaplaceYoung/dsh-flowcanvas",
   "type": "module",
@@ -43,6 +43,7 @@
     "prepack": "npm run build"
   },
   "devDependencies": {
+    "diff": "8.0.4",
     "dompurify": "3.5.0",
     "esbuild": "0.25.12",
     "mdast-util-from-markdown": "2.0.2",

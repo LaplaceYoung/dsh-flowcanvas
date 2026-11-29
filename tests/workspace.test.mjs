@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { applyPatch } from 'diff';
 import { applyVersion, currentVersion, indexObjects, objectQuote, undoVersion } from '../src/objects.mjs';
+import { exportHistory, formatRevisionDiff, groupVersions } from '../src/history.mjs';
 import { arrangePanes, closePane, createGroup, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from '../src/workspace.mjs';
 
 const fixture = await readFile(new URL('../examples/workspace.md', import.meta.url), 'utf8');
@@ -147,4 +149,22 @@ test('a saved group and its arrangement restore alongside preexisting workspace 
   assert.equal(removeGroup(restored, 0).panes.length, 3);
   assert.deepEqual(closePane(restored, '42/buck').groups, []);
   assert.deepEqual(closePane(restored, 'copy-0').groups, restored.groups);
+});
+
+test('version records group related candidates and preserve the selected branch and exact source edits', async () => {
+  const original = await readFile(new URL('../examples/tex-canvas.md', import.meta.url), 'utf8');
+  const candidate = await readFile(new URL('../examples/tex-canvas-revision.md', import.meta.url), 'utf8');
+  const { versions } = indexObjects([row(42, original + '\n' + fixture), row(43, candidate), row(44, candidate)]);
+  const objects = groupVersions(versions);
+  assert.equal(objects.size, 3);
+  const history = objects.get('42/ethanol');
+  const [base, first, second] = history;
+  assert.deepEqual(history.map(version => version.id), ['42/ethanol', '43/emphasize-hydroxyl', '44/emphasize-hydroxyl']);
+  const diff = formatRevisionDiff(base, first);
+  assert.equal(applyPatch(base.props.source + '\n', diff), first.props.source + '\n');
+  assert.equal(formatRevisionDiff(first, second), '');
+  const record = JSON.parse(exportHistory(history, first.id));
+  assert.equal(record.current, first.id);
+  assert.deepEqual(record.versions, history);
+  assert.equal(record.versions[2].base, base.id);
 });

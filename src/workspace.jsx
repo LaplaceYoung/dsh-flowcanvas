@@ -61,12 +61,11 @@ function Organize({ panes, groups, selection, choose, fit, arrange, addGroup, de
   </details>;
 }
 
-export function Workspace({ panes, camera, groups, words, updateCamera, move, arrange, addGroup, deleteGroup, closePane, renderPane, hide }) {
+export function Workspace({ panes, camera, groups, focusedId, setFocusedId, words, updateCamera, move, arrange, addGroup, deleteGroup, closePane, renderPane, hide }) {
   const area = useRef(null);
   const world = useRef(null);
   const drag = useRef(null);
   const [offset, setOffset] = useState(null);
-  const [focusedId, setFocusedId] = useState('');
   const [selectedIds, setSelectedIds] = useState(new Set());
   const selection = new Set(panes.filter(pane => selectedIds.has(pane.id)).map(pane => pane.id));
   const focused = panes.find(pane => pane.id === focusedId) ?? panes.at(-1);

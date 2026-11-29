@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.8.0/dsh-stem-canvas-0.8.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.8.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.9.0/dsh-stem-canvas-0.9.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.9.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -31,6 +31,8 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.8.0.tgz"
 「在旁边展开」与正文共享值。「复制到工作区」保留预览当前的参数，用于独立对照。拖动空白处平移，拖动对象标题或按方向键移动。工作区按会话保存在当前设备。较早的对象可能需要先加载历史。
 
 在「整理对象」中勾选多个对象，可以对齐边缘、排成一行或一列。拖动一个已选中的标题，或聚焦标题后按方向键，可以一起移动。保存命名分组后，点击组名即可重新选中成员并定位。移除分组会保留对象。[观看 DSH Web 固定回复实录](media/flowcanvas-workspace-groups.gif)
+
+在「会话对象目录」中，按标题或地址筛选已加载的对象，再跳到正文或定位工作区。对象下的「版本历史」可跳到各个候选，并下载包含当前版本、已加载候选和源码或设置的 JSON。候选回复中的「查看具体改动」会显示 TeX 源码或 HTML 设置的差异。[观看 DSH Web 固定回复实录](media/flowcanvas-version-history.gif)
 
 ## 让 Agent 生成内容
 

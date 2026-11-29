@@ -8,9 +8,9 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![Selecting, arranging, moving, and restoring a group of related objects in DSH Canvas](docs/media/flowcanvas-workspace-groups.gif)
+![Finding a figure in the object directory, reviewing a TeX revision, and downloading its version history in DSH Canvas](docs/media/flowcanvas-version-history.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using the fixed [workspace example](examples/workspace.md). Also available are demos of [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
+Recorded in DSH Web 0.2.2-rc.5 using fixed [TeX workspace replies](examples/tex-canvas.md). See also [workspace groups](docs/media/flowcanvas-workspace-groups.gif), [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
 
 ## What you can do
 
@@ -22,14 +22,15 @@ Recorded in DSH Web 0.2.2-rc.5 using the fixed [workspace example](examples/work
 - **Point to what you mean.** Select a waveform point or an element in an HTML preview. DSH's composer receives a removable reference with the object, its version, and the selected state.
 - **Review changes in context.** Compare an HTML element's base and candidate at the same width, then apply, undo, or copy a preview into the workspace.
 - **Arrange and revisit.** Open objects beside the conversation. Align several objects, move them together, or save a named group to find them again. Layout, groups, and controls are saved locally per session.
+- **Follow an object's history.** Find it by title or address, jump between the source and the workspace, inspect exact changes, and download its version record.
 
 ## Quick start
 
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.8.0/dsh-stem-canvas-0.8.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.8.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.9.0/dsh-stem-canvas-0.9.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.9.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -63,6 +64,8 @@ Use a `type: "tikz"` visual in `stem-sheet` to put a diagram beside a short pass
 ## Organize the workspace
 
 Open objects next to the text and select them under **Organize objects**. Align their edges, arrange them in a row or column, or move the selection by dragging a selected title or pressing an arrow key with that title focused. Save the selection under a group name. Activating the name later selects the members and brings them into view. Removing a group keeps its objects in the workspace.
+
+The **Objects in this conversation** directory searches loaded messages. Jump to the source or locate its live pane. Open **Version history** at the object to visit each candidate or download JSON containing the current version, the loaded candidates, their bases, and their source or settings. In a candidate reply, **Show exact changes** displays the TeX source or HTML settings that changed.
 
 ## Development
 

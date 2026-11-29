@@ -14,6 +14,8 @@ import { TikzFigure } from './tikz.jsx';
 import { parseLab } from './lab.mjs';
 import { RevisionComparison, RevisionSummary } from './comparison.jsx';
 import { Workspace } from './workspace.jsx';
+import { ObjectDirectory, RevisionDiff, VersionHistory } from './history.jsx';
+import { groupVersions } from './history.mjs';
 import { arrangePanes, closePane, createGroup, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from './workspace.mjs';
 import canvasCss from './canvas.css';
 
@@ -38,6 +40,10 @@ const dictionaries = {
     organize: 'Organize objects', workspaceObjects: 'Workspace objects', fitSelection: 'Fit selection', clearSelection: 'Clear selection',
     alignLeft: 'Align left', alignTop: 'Align top', arrangeRow: 'Arrange in a row', arrangeColumn: 'Arrange in a column',
     groupName: 'Group name', saveGroup: 'Save group', savedGroups: 'Saved groups', removeGroup: 'Remove group',
+    objectDirectory: 'Objects in this conversation', filterObjects: 'Filter by title or address', noMatchingObjects: 'No matching objects.',
+    versionHistory: 'Version history', downloadHistory: 'Download version record (JSON)',
+    showChanges: 'Show exact changes', hideChanges: 'Hide exact changes', identicalChanges: 'There are no changes.',
+    diffLimit: 'This change is too large to compare here. Download the version record to see both versions.',
     open: 'Open beside text', compare: 'Copy for comparison', comparison: 'Comparison', source: 'Back to source',
     original: 'Original', revision: 'Revision', applyVersion: 'Apply version', undoVersion: 'Undo version', applied: 'Current version',
     showComparison: 'Compare versions', hideComparison: 'Hide comparison',
@@ -73,6 +79,10 @@ const dictionaries = {
     organize: '整理对象', workspaceObjects: '工作区对象', fitSelection: '查看所选对象', clearSelection: '取消多选',
     alignLeft: '左对齐', alignTop: '顶端对齐', arrangeRow: '排成一行', arrangeColumn: '排成一列',
     groupName: '分组名称', saveGroup: '保存分组', savedGroups: '已保存的分组', removeGroup: '移除分组',
+    objectDirectory: '会话对象目录', filterObjects: '按标题或地址筛选', noMatchingObjects: '没有匹配的对象',
+    versionHistory: '版本历史', downloadHistory: '下载版本记录（JSON）',
+    showChanges: '查看具体改动', hideChanges: '收起具体改动', identicalChanges: '内容相同',
+    diffLimit: '改动过多，无法在这里比较。下载版本记录可查看两版内容',
     open: '在旁边展开', compare: '复制为对照', comparison: '对照', source: '返回原文',
     original: '原版', revision: '修改版', applyVersion: '应用此版本', undoVersion: '撤销应用', applied: '当前版本',
     showComparison: '查看版本对比', hideComparison: '收起版本对比',
@@ -328,8 +338,10 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   const objectCache = useRef(new WeakMap());
   const rows = useMemo(() => conversationRows(snapshot.entries, rowCache.current), [snapshot]);
   const { versions, errors } = useMemo(() => indexObjects(rows, objectCache.current), [rows]);
+  const objects = useMemo(() => groupVersions(versions), [versions]);
   const [state, setState] = useState(() => readWorkspace(browserStorage, sessionId));
   const [open, setOpen] = useState(() => state.panes.length > 0);
+  const [focusedPane, setFocusedPane] = useState('');
   const [storageFailed, setStorageFailed] = useState(false);
   const frame = useRef(null);
   const prefix = useId();
@@ -351,16 +363,22 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     source?.focus({ preventScroll: true });
     source?.scrollIntoView({ block: 'center', inline: 'nearest' });
   }
-  function revealWorkspace() {
+  function revealWorkspace(focusId) {
     setOpen(true);
     requestAnimationFrame(() => {
       const aside = frame.current?.querySelector('aside.stem-workspace');
       if (aside && getComputedStyle(aside).position === 'static') aside.scrollIntoView({ block: 'start', inline: 'nearest' });
+      if (focusId) aside?.querySelector('[data-pane-id="' + CSS.escape(focusId) + '"] .stem-workspace-handle')?.focus({ preventScroll: true });
     });
   }
   function showPane(object, version, snapshot) {
     setState(current => openPane(current, object, version, snapshot));
     revealWorkspace();
+  }
+  function locateObject(id) {
+    setState(current => openPane(current, id));
+    setFocusedPane(id);
+    revealWorkspace(id);
   }
   function preview(version, valueKey) {
     return <ObjectPreview key={version.id} values={state.values[valueKey]}
@@ -394,6 +412,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
           {active === declared.base && !canApply && <span className="stem-canvas-note">{words.tikzApplyHint}</span>}
           </>}
         </RevisionComparison>
+        <RevisionDiff version={declared} base={versions.get(declared.base)} {...{ labels, words }} />
         <p className="stem-canvas-note" role="status">
           {active === id ? words.applied : active === declared.base ? '' : words.stale}
         </p>
@@ -405,7 +424,9 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       {version.base && <p className="stem-canvas-note">{words.applied} · {version.id}</p>}
       {preview(version, id)}
       <div className="stem-canvas-actions">
-        <button type="button" onClick={() => showPane(id)}>{words.open}</button>
+        <button type="button" onClick={() => locateObject(id)}>
+          {paneItems.some(pane => pane.id === id) ? words.locatePane : words.open}
+        </button>
         <button type="button" onClick={() => showPane(id, version.id)}>{words.compare}</button>
         {version.base && <>
           <button type="button" onClick={() => jump(version.id)}>{words.revision}</button>
@@ -415,6 +436,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
           }}>{words.undoVersion}</button>
         </>}
       </div>
+      <VersionHistory history={objects.get(id)} active={version.id} {...{ jump, words }} />
     </section>;
   }
   function renderCode(fence, row) {
@@ -444,11 +466,12 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     <div className={'stem-canvas-layout' + (open ? ' has-workspace' : '')}>
     <div className="stem-canvas-main">
     {!open && state.panes.length > 0 && <div className="stem-canvas-actions">
-      <button type="button" onClick={revealWorkspace}>{words.workspace}</button>
+      <button type="button" onClick={() => revealWorkspace()}>{words.workspace}</button>
     </div>}
     {snapshot.hasMore && <button className="stem-canvas-older" type="button" onClick={previous} disabled={loading}>{words.older}</button>}
     {loadError && <p role="status">{loadError}</p>}
     {storageFailed && <p role="status">{words.unavailableStorage}</p>}
+    {objects.size > 0 && <ObjectDirectory {...{ objects, jump, words }} panes={paneItems} showPane={locateObject} />}
     {!rows.length && <p>{words.empty}</p>}
     {rows.map(row => <article key={row.id} data-stem-role={row.role}>
       {row.role === 'user'
@@ -458,7 +481,8 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
         </MarkdownDelegateProvider>}
     </article>)}
     </div>
-    {open && <Workspace panes={paneItems} camera={state.camera} groups={state.groups} {...{ words }}
+    {open && <Workspace panes={paneItems} camera={state.camera} groups={state.groups}
+      focusedId={focusedPane} setFocusedId={setFocusedPane} {...{ words }}
       hide={() => setOpen(false)}
       updateCamera={camera => setState(current => ({ ...current, camera }))}
       move={(ids, dx, dy) => setState(current => movePanes(current, ids, dx, dy))}
