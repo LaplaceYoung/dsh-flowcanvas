@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.12.0/dsh-stem-canvas-0.12.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.12.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.13.0/dsh-stem-canvas-0.13.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.13.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -38,6 +38,12 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.12.0.tgz"
 要连接两个对象，先在「整理对象」中选中它们，再打开「连接」，确认方向并命名。点击连接名可以一起定位两端。「起点原文」和「终点原文」跳到工作区当前显示的版本。「引用连接」把名称、两端地址和版本一起加到草稿。重开会话可从当前设备恢复连接。[观看 DSH Web 固定回复实录](media/flowcanvas-connections.gif)
 
 在「会话对象目录」中，按标题或地址筛选已加载的对象，再跳到正文或定位工作区。对象下的「版本历史」可跳到各个候选，并下载包含当前版本、已加载候选和源码或设置的 JSON。候选回复中的「查看具体改动」会显示 TeX 源码或 HTML 设置的差异。[观看 DSH Web 固定回复实录](media/flowcanvas-version-history.gif)
+
+## 阅读长会话
+
+打开画布时，先显示 DSH 已加载的最近 32 条消息。可按批展开已加载的早期消息。如果 DSH 仍有更早的历史，可先用「加载较早消息」读取一页。
+
+「查找消息」可搜索已加载记录的正文、数值和 TeX 源文。点击带高亮的摘要会打开早期消息及其上下文，并把焦点移到正文。也可从会话对象目录跳到对应图表。近期消息仍可阅读，点击「跳到最新消息」可返回结尾。[观看 64 轮固定回复会话实录](media/flowcanvas-long-session.gif) · [长会话与对象关系的设计调研](../research/长会话与对象关系.md)
 
 ## 让 Agent 生成内容
 

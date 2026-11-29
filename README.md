@@ -8,9 +8,18 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![A named arrow connects an RC circuit to its gain plot in the DSH workspace](docs/media/flowcanvas-connections.gif)
+![A search in DSH Canvas highlights an older passage, jumps to it, and returns to the latest reply](docs/media/flowcanvas-long-session.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using a fixed [RC circuit and gain reply](examples/workspace-connections.md). See also [A2UI components](docs/media/flowcanvas-a2ui.gif), [streamed run progress](docs/media/flowcanvas-ag-ui-progress.gif), [version history](docs/media/flowcanvas-version-history.gif), [workspace groups](docs/media/flowcanvas-workspace-groups.gif), [native forms](docs/media/flowcanvas-native-forms.gif), [TeX version comparison](docs/media/flowcanvas-tex-versions.gif), [inline TeX in dark mode](docs/media/flowcanvas-tikz.gif), [interactive calculations](docs/media/flowcanvas-rc-lab.gif), and [tables and derivations](docs/media/flowcanvas-demo.gif).
+Recorded in DSH Web 0.2.2-rc.5 using a 64-turn conversation with fixed replies.
+
+<details>
+<summary>More DSH demos</summary>
+
+- **Read an explanation** · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif)
+- **Interact in the reply** · [A2UI components](docs/media/flowcanvas-a2ui.gif) · [Native forms](docs/media/flowcanvas-native-forms.gif) · [Streaming progress](docs/media/flowcanvas-ag-ui-progress.gif)
+- **Use the workspace** · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
+
+</details>
 
 ## What you can do
 
@@ -25,6 +34,7 @@ Recorded in DSH Web 0.2.2-rc.5 using a fixed [RC circuit and gain reply](example
 - **Arrange and revisit.** Open objects beside the conversation. Align several objects, move them together, or save a named group to find them again. Layout, groups, and controls are saved locally per session.
 - **Connect related objects.** Draw a named arrow between two workspace panes. Follow either end back to its explanation, or draft a follow-up that refers to both versions.
 - **Follow an object's history.** Find it by title or address, jump between the source and the workspace, inspect exact changes, and download its version record.
+- **Find a detail in a long conversation.** Start with the latest messages, search the loaded transcript, and jump to an earlier explanation or figure while keeping the recent messages available.
 - **Follow a run as it updates.** Show the current stage, status, and measured progress beside the explanation. Reopening the conversation replays the event record.
 
 ## Quick start
@@ -32,8 +42,8 @@ Recorded in DSH Web 0.2.2-rc.5 using a fixed [RC circuit and gain reply](example
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.12.0/dsh-stem-canvas-0.12.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.12.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.13.0/dsh-stem-canvas-0.13.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.13.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -75,6 +85,12 @@ The **Objects in this conversation** directory searches loaded messages. Jump to
 
 To connect two panes, select them in **Organize objects** and open **Connections**. Check the direction, name the connection, and select **Connect objects**. Select the connection name to fit both panes. Use **Source message** and **Target message** to revisit the versions shown in those panes. **Reference connection** adds the connection name and both addresses and versions to the composer. Connections are restored locally with the workspace.
 
+## Read long conversations
+
+Canvas opens with the latest 32 messages available from DSH. Select **Show earlier loaded messages** to expand history in batches. If DSH has more history available, **Load earlier messages** fetches another page.
+
+**Find in messages** shows matching excerpts from loaded messages, including those outside the visible range. Select an excerpt to open the surrounding messages and move focus to the match. The object directory also opens and focuses a figure's source. **Go to latest message** takes you back to the end.
+
 ## Inline run progress
 
 An `ag-ui-progress` fence displays a run from newline-delimited [AG-UI events](https://docs.ag-ui.com/concepts/events) carried in the DSH reply. It handles run and step boundaries, state snapshots, and JSON Patch deltas for the progress title, detail, and percentage. DSH Chat and Canvas show valid events as the reply streams. Reopening a saved reply rebuilds the display from its text. The fence accepts up to 100 lines and 24,000 characters.
@@ -98,4 +114,4 @@ npm pack --pack-destination dist
 
 The plugin registers a conversation view and Markdown fence renderers. It uses DSH's Markdown renderer, theme tokens, and composer. HTML previews run in a sandboxed iframe. HTML revisions can update vertical padding at a configurable width breakpoint. TeX revisions replace the source of a figure.
 
-Design notes cover [reading layouts and inline content](research/正文排版与行内内容.md) and [object version comparison](research/对象级版本比较.md). When reporting a rendering issue, include the DSH version, theme, window width, and a small example reply.
+Design notes cover [reading layouts and inline content](research/正文排版与行内内容.md), [object version comparison](research/对象级版本比较.md), and [navigation in long conversations and between figures](research/长会话与对象关系.md). When reporting a rendering issue, include the DSH version, theme, window width, and a small example reply.

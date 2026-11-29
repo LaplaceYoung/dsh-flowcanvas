@@ -33,6 +33,8 @@ Use `stem-sheet` when the reader needs an inline layout without object identity.
 
 Start each paragraph with the claim or step it explains. Introduce the variable, visual, or decision before asking the reader to use it, then place its node immediately afterward. Write prose between nodes to connect the observations. Use descriptive headings when the reader is changing tasks. Keep long waveforms and broad tables on their own rows. State what changing a control is meant to teach.
 
+Give important figures distinctive titles and include the quantity and units in the surrounding prose. The user can find those terms in the transcript and find an object by its title or address. When referring back in a later reply, use the same terms.
+
 Use `stem-lab` for calculations driven by controls. It uses native controls and a fixed set of numeric operations. It can also be a `stem-sheet` leaf by adding `"type":"lab"` to the same object. Place the equation and units in the preceding Markdown, then ask the reader to change one input.
 
 ```stem-lab
