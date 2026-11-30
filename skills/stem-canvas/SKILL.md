@@ -1,6 +1,6 @@
 ---
 name: stem-canvas
-description: Embed a TeX figure, linked data plot, experiment, form, or HTML preview in a DSH reply, or revise a referenced element.
+description: Embed a TeX figure, linked data plot, interactive topology, experiment, form, or HTML preview in a DSH reply, or revise a referenced element.
 ---
 
 Write the answer in Markdown and put each visual immediately after the paragraph that introduces it. Use a closed, top-level `canvas-object` JSON fence for a figure or preview that needs a workspace address or revisions. Give each object in the reply a unique lowercase `key`, a short title, and a readable summary.
@@ -54,6 +54,14 @@ Use a top-level `stem-plot` fence for supplied data. State the trend or question
 Use 1–3 panels and 1–3 uniquely named series per panel. Each series has up to 160 strictly increasing x coordinates, with at most 720 samples in the figure. Write a sample as `[x,y]` or `[x,y,uncertainty]`, with nonnegative symmetric uncertainty in y units. Use `"mode":"scatter"` for independent readings and the default `"line"` for a connected curve. The shared cursor selects a supplied x coordinate. A quote contains `figure`, the selected `x`, and the `panels` with values and uncertainties. A `null` value means that series has no sample at that coordinate. [Linked-panel example](../../examples/rc-measurements.md)
 
 Add `"scale":"log"` to `x` for a logarithmic horizontal axis. Supply the original positive coordinates of at least 1e-100, in the displayed unit. Put amplitude in dB and phase in degrees in separate panels for a Bode plot.
+
+Use `stem-topology` for signal flow, state transitions, or dependencies the reader should trace. Introduce the specific path in the preceding prose. Put the suggested first node first in `nodes`. Use CircuitikZ for actual component symbols and wiring.
+
+```stem-topology
+{"title":"Feedback","nodes":[{"id":"controller","label":"Controller"},{"id":"plant","label":"Plant"}],"edges":[{"from":"controller","to":"plant","label":"Command"},{"from":"plant","to":"controller","label":"Measurement","dashed":true}]}
+```
+
+Use 2–16 nodes and 1–28 edges. A node has a unique lowercase `id`, a `label` of up to 36 characters, and optional `detail`. Edges use `from` and `to` node IDs and an optional `label` of up to 24 characters. Set `"directed":false` for an undirected link or `"dashed":true` for a dashed line. Explain the meaning of dashed lines in prose or labels. The draft reference contains `node` and its `connections` in their original directions. Add `"type":"topology"` to use the graph in a `stem-sheet` leaf. [Buck feedback example](../../examples/buck-feedback.md)
 
 Use a top-level `stem-derive` fence when each mathematical step has a corresponding observation on a shared plot. Give the conclusion and the model assumptions in the preceding Markdown. The fence takes a JSON object with `title`, `plot` (the same object as in `stem-plot`), and 2–5 `steps`.
 

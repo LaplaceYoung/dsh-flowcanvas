@@ -7,11 +7,20 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.15.0/dsh-stem-canvas-0.15.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.15.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.16.0/dsh-stem-canvas-0.16.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.16.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
+
+## 在画布上审查
+
+1. 在「加入画布」中填入网站地址、当前会话的工作区文件路径，或选择某轮记录中的代码改动。「会话来源」中可以打开会话里的可交互图和生成式预览。
+2. 拖动标题摆放卡片，拖动空白处平移，用工具栏缩放和定位。宽屏可以加宽卡片。
+3. 在网页上标记位置，或选中文档、代码和 Diff 中的文字，再选择「批注或提问」。有行号的预览会保留选区和行号。
+4. 在「画布批注」中勾选要讨论的内容，一次加入 DSH 原生草稿。可以在输入栏补充总体要求，再一起发送。草稿会保留加入时的批注文本和位置。
+
+卡片布局和保存的批注按会话存放在当前浏览器。文件预览支持 Markdown、代码、纯文本、PDF 和常见图片。限制嵌入的网站可通过卡片中的链接打开原页。代码 Diff 对应选定轮次的改动快照。Office 文档仍通过 DSH 侧栏预览。[查看 DSH Web 固定回复实录](media/flowcanvas-board-comments.gif)
 
 ## 在正文里试用
 
@@ -53,6 +62,8 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.15.0.tgz"
 用 `stem-plot` 绘制折线、散点和对称误差棒。在图上点选或用键盘移动滑块，可让最多三张图一起定位到同一时刻。读数来自原始采样，缺值显示「无采样」。「查看原始数据」展开数据表，「引用此采样点」将当前坐标、读数、单位和不确定度加到 DSH 草稿。用 `type: "plot"` 可在 `stem-sheet` 中将小图放在短段落旁。
 
 波特图等频率响应可设置 `x.scale` 为 `"log"`。横坐标用实际频率和单位，游标按图上距离选择最近的原始采样。
+
+用 `stem-topology` 绘制控制框图、状态转移和依赖关系。节点支持中文，连线支持箭头、虚线和平行边。空间足够时从左往右阅读，窄屏改为纵排。点选节点或用 Tab 定位后按 Enter，即可查看相关连线。「引用此节点」把节点和连线加入草稿。用 `type: "topology"` 可把小图嵌进 `stem-sheet`。描述元件和实际接线时仍用 CircuitikZ。[Buck 电压反馈示例](../examples/buck-feedback.md)
 
 用 `ag-ui-progress` 展示实际任务进度，每行写一条 AG-UI 事件。支持运行与阶段的起止、错误、状态快照，以及更新标题、简述和百分比的 JSON Patch。Chat 和画布都从 DSH 消息读取事件。用于演示时，请标明固定回放。
 

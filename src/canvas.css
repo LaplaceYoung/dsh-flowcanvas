@@ -51,8 +51,31 @@
 .stem-canvas-table :is(th, td):first-child { padding-inline-start: 0; }
 .stem-canvas-table .is-number { white-space: nowrap; }
 .stem-canvas-disclosure { margin-block: 12px; }
-.stem-canvas-disclosure summary { cursor: pointer; font-weight: 500; padding-block: 6px; }
-.stem-canvas-disclosure summary:focus-visible { outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px; }
+.stem-disclosure-trigger {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 32px;
+  padding-block: 5px;
+  color: var(--dsw-alias-label-secondary, currentColor);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.stem-disclosure-trigger::-webkit-details-marker { display: none; }
+.stem-disclosure-trigger > span { min-width: 0; overflow-wrap: anywhere; }
+.stem-disclosure-trigger .stem-disclosure-icon {
+  flex: none;
+  align-self: flex-start;
+  margin-block-start: .23em;
+}
+.stem-disclosure-icon:dir(rtl) { transform: scaleX(-1); }
+details[open] > .stem-disclosure-trigger { color: var(--dsw-alias-label-primary, currentColor); }
+details[open] > .stem-disclosure-trigger .stem-disclosure-icon { transform: rotate(90deg); }
+.stem-disclosure-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .stem-canvas-disclosure-body { padding-block: 4px 8px; }
 .stem-data-plot {
   container: stem-data / inline-size;
@@ -139,7 +162,6 @@
 }
 .stem-data-readings dt { font-size: .88em; }
 .stem-data-readings dd { margin: 0; }
-.stem-data-plot .stem-canvas-actions button { text-decoration: underline; text-underline-offset: .2em; }
 .stem-data-source { margin-block: 4px 0; }
 .stem-data-source > .stem-canvas-table-scroll + .stem-canvas-table-scroll { margin-block-start: 10px; }
 .stem-derivation {
@@ -177,7 +199,6 @@
   margin-block: .5em;
 }
 .stem-derivation-equation .katex-display > .katex { width: max-content; text-align: start; }
-.stem-derivation-active .stem-canvas-actions button { text-decoration: underline; text-underline-offset: .2em; }
 .stem-derivation-overview { margin-block-end: 0; }
 .stem-derivation-overview ol { padding-inline-start: 24px; }
 .stem-derivation-overview li + li { margin-block-start: 14px; }
@@ -192,11 +213,6 @@
 .stem-canvas-pair-visual > :is(.stem-lab, .stem-form) { margin-block-start: 0; }
 .stem-lab-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
 .stem-lab-heading h3 { margin: 0; font: inherit; font-weight: 500; overflow-wrap: anywhere; }
-.stem-lab-heading button {
-  padding: 4px 0; color: var(--dsw-alias-link, currentColor); background: none;
-  border: 0; font: inherit; cursor: pointer;
-}
-.stem-lab-heading button:disabled { color: var(--dsw-alias-label-secondary, currentColor); cursor: default; }
 :is(.stem-lab, .stem-form) :is(button, input, select):focus-visible { outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px; }
 .stem-lab-controls {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
@@ -219,56 +235,114 @@
   border: 1px solid var(--dsw-alias-border-l1, currentColor); border-radius: 6px;
   background: transparent; color: inherit; font: inherit;
 }
-.stem-form .stem-canvas-actions button { text-decoration: underline; text-underline-offset: .2em; }
 .stem-form [role=status] { flex-basis: 100%; margin: 0; }
 .stem-figure.stem-tikz { margin-block: 12px 16px; }
 .stem-canvas-pair-visual > .stem-tikz { margin-block-start: 0; }
 .stem-tikz img { display: block; max-width: 100%; height: auto; }
-.stem-tikz a { color: var(--dsw-alias-link, currentColor); }
-.stem-tikz :is(a, summary):focus-visible {
-  outline: 2px solid var(--dsw-alias-link, currentColor);
-  outline-offset: 2px;
-}
 @media (pointer: coarse) {
   .stem-lab-field select, .stem-form-field :is(input, select) { font-size: max(16px, 1em); }
 }
 .stem-canvas-ask { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .stem-canvas-ask span { color: var(--dsw-alias-label-secondary); font-size: .88em; }
-:is(.stem-canvas, .stem-canvas-inline) :is(.stem-canvas-ask button, .stem-canvas-older) {
-  font: inherit;
-  color: var(--dsw-alias-link);
-  background: none;
-  border: none;
-  padding: 3px 0;
-  cursor: pointer;
-  text-align: start;
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-:is(.stem-canvas-ask button, .stem-canvas-older):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.stem-canvas-older:disabled { cursor: wait; opacity: .6; }
 .stem-canvas-widget { display: block; width: 100%; min-width: 0; border: 0; margin-block: 8px; }
 
 .stem-canvas { width: 100%; }
 .stem-canvas-main { min-width: 0; width: min(100%, 860px); margin-inline: auto; }
-.stem-canvas-layout.has-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 32px); align-items: start; }
+.stem-board-toolbar { display: flex; gap: 0 20px; flex-wrap: wrap; align-items: start; }
+.stem-board-toolbar > div { margin-block: 4px; }
+.stem-board-tools { min-width: 0; max-width: 100%; }
+.stem-board-content { position: relative; }
+.stem-board-sources {
+  position: absolute; z-index: 3; inset: 0 auto auto 0; box-sizing: border-box; width: min(560px, 100%);
+  max-height: 100%; overflow: auto; overscroll-behavior: contain; padding: 8px 16px 16px;
+  background: var(--dsw-alias-background-primary, Canvas);
+  border: 1px solid var(--dsw-alias-border-l1, currentColor); border-radius: 8px;
+}
+.stem-board-tools :is(input:not([type]), select, textarea), .stem-board-comment-editor textarea {
+  box-sizing: border-box; max-width: 100%; min-height: 32px; color: inherit; font: inherit; padding: 4px 8px;
+  background: var(--dsw-alias-background-primary, Canvas);
+  border: 1px solid var(--dsw-alias-border-l1, currentColor); border-radius: 6px;
+}
+.stem-board-comment-editor textarea, .stem-board-comments textarea { width: 100%; resize: vertical; }
+.stem-board-change-list, .stem-board-comments > ul {
+  list-style: none; padding: 0; margin-block: 4px; max-height: 220px; overflow: auto; overflow-wrap: anywhere;
+}
+.stem-board-comments li + li { border-top: 1px solid var(--dsw-alias-border-l1, currentColor); padding-block-start: 6px; }
+.stem-board-comments li > :is(p, blockquote) { margin: 4px 0; white-space: pre-wrap; }
+.stem-board-comments li > blockquote { border-inline-start: 2px solid var(--dsw-alias-border-l1, currentColor); padding-inline-start: 8px; }
+.stem-board-website { position: relative; }
+.stem-board-website iframe { display: block; border: 0; width: 100%; height: min(280px, 38vh); background: white; }
+.stem-board-pdf { display: block; width: 100%; height: min(400px, 48vh); border: 0; }
+.stem-board-image { display: block; max-width: 100%; height: auto; }
+.stem-board-mark-region { position: absolute; inset: 0; border: 0; background: #0002; cursor: crosshair; }
+.stem-board-pin { position: absolute; transform: translate(-50%, -50%); width: 10px; height: 10px;
+  border-radius: 50%; background: var(--dsw-alias-link, currentColor); box-shadow: 0 0 0 2px white; pointer-events: none; }
+.stem-board-code, .stem-board-diff pre { overflow: auto; font-size: 12px; line-height: 1.55; tab-size: 2; }
+.stem-board-code code, .stem-board-diff code { display: block; min-width: max-content; font: inherit; }
+.stem-board-code code > span, .stem-board-diff code > span:nth-child(-n+2) {
+  display: inline-block; min-width: 4ch; padding-inline: 5px; user-select: none;
+  color: var(--dsw-alias-label-secondary, currentColor); text-align: end;
+}
+.stem-board-diff [data-diff-op="+"] { background: light-dark(#daf4e2, #153b27); }
+.stem-board-diff [data-diff-op="-"] { background: light-dark(#ffe4e4, #55272c); }
+.stem-workspace-body [data-board-target] { outline: 2px solid currentColor; outline-offset: -2px; }
+.stem-board-comment-editor form > .stem-canvas-actions span { overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+  .stem-board-tools :is(input:not([type]), select, textarea), .stem-board-comment-editor textarea { font-size: 16px; }
+}
 .stem-canvas-object { min-width: 0; margin-block: 16px 20px; scroll-margin-block: 36px; }
 .stem-canvas-object h3 { margin: 0 0 8px; }
 .stem-canvas-object:focus { outline: 1px solid var(--dsw-alias-link, currentColor); outline-offset: 6px; }
 .stem-canvas-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-block: 5px; }
-:is(.stem-canvas, .stem-canvas-inline) .stem-canvas-actions button,
-.stem-workspace-pane-head button {
-  appearance: none; color: var(--dsw-alias-link, currentColor); cursor: pointer;
+:is(.stem-canvas, .stem-canvas-inline) :is(.stem-canvas-actions button, .stem-workspace-pane-head button,
+  .stem-canvas-ask button, .stem-canvas-older, .stem-lab-heading button) {
+  appearance: none; color: var(--dsw-alias-label-secondary, currentColor); cursor: pointer;
   border: 0; background: none; padding: 4px 0; font: inherit; text-align: start; min-height: 28px;
 }
-.stem-canvas-actions button:hover, .stem-canvas-actions button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
-.stem-canvas-actions :is(button, select):focus-visible, .stem-workspace-pane-head button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+:is(.stem-canvas, .stem-canvas-inline) :is(.stem-canvas-actions button, .stem-workspace-pane-head button,
+  .stem-canvas-ask button, .stem-canvas-older, .stem-lab-heading button):disabled {
+  color: var(--dsw-alias-label-tertiary, currentColor); cursor: default;
+}
+:is(.stem-canvas, .stem-canvas-inline) :is(.stem-canvas-actions button, .stem-workspace-pane-head button,
+  .stem-canvas-ask button, .stem-canvas-older, .stem-lab-heading button):focus-visible {
+  outline: 2px solid currentColor; outline-offset: 2px;
+}
+.stem-canvas-actions button:not(:disabled), .stem-canvas-ask button, .stem-canvas-older, .stem-lab-heading button:not(:disabled) {
+  text-decoration: underline; text-decoration-color: var(--dsw-alias-border-l1, currentColor); text-underline-offset: .2em;
+}
+:is(.stem-canvas, .stem-canvas-inline) .stem-canvas-actions button:is([aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--dsw-alias-label-primary, currentColor);
+  text-decoration: underline; text-underline-offset: .2em;
+}
+:is(.stem-canvas, .stem-canvas-inline) a:any-link {
+  color: var(--dsw-alias-label-primary, currentColor);
+  text-decoration: underline;
+  text-decoration-color: var(--dsw-alias-label-secondary, currentColor);
+  text-underline-offset: .2em;
+}
+:is(.stem-canvas, .stem-canvas-inline) a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+[data-chat-node-key] :is(p, li, td, th, blockquote) a[href]:not([role=button]) {
+  --dsw-alias-link: var(--dsw-alias-label-secondary, currentColor);
+  color: var(--dsw-alias-label-primary, currentColor);
+  text-decoration: underline;
+  text-decoration-color: var(--dsw-alias-label-secondary, currentColor);
+  text-underline-offset: .2em;
+}
+@media (hover: hover) {
+  .stem-disclosure-trigger:hover { color: var(--dsw-alias-label-primary, currentColor); }
+  :is(.stem-canvas, .stem-canvas-inline) :is(.stem-canvas-actions button, .stem-workspace-pane-head button,
+    .stem-canvas-ask button, .stem-canvas-older, .stem-lab-heading button):hover:not(:disabled) {
+    color: var(--dsw-alias-label-primary, currentColor);
+    text-decoration: underline; text-underline-offset: .2em;
+  }
+}
+@media (pointer: coarse) {
+  .stem-disclosure-trigger { min-height: 44px; }
+  :is(.stem-canvas, .stem-canvas-inline) :is(.stem-canvas-actions button, .stem-workspace-pane-head button,
+    .stem-canvas-ask button, .stem-canvas-older, .stem-lab-heading button) { min-height: 44px; }
+}
 .stem-canvas-note { font-size: .88em; color: var(--dsw-alias-label-secondary, currentColor); margin-block: 5px; }
 .stem-object-directory, .stem-version-history { margin-block: 8px 12px; min-width: 0; overflow-wrap: anywhere; }
-:is(.stem-object-directory, .stem-version-history) > summary { cursor: pointer; width: fit-content; }
-:is(.stem-object-directory, .stem-version-history) > summary:focus-visible {
-  outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px;
-}
 .stem-object-directory label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-block: 8px; }
 .stem-object-directory input {
   box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 32px; padding: 4px 8px;
@@ -288,6 +362,76 @@
 }
 .stem-version-history ol { margin-block: 6px; padding-inline-start: 0; }
 .stem-revision-diff { min-width: 0; }
+.stem-topology {
+  min-width: 0;
+  margin: 12px 0 16px;
+  overflow-wrap: anywhere;
+}
+.stem-canvas-pair-visual > .stem-topology { margin-block-start: 0; }
+.stem-topology figcaption { font: inherit; font-weight: 500; }
+.stem-topology-scroll { max-height: 600px; overflow: auto; }
+.stem-topology-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.stem-topology-graph {
+  position: relative;
+  direction: ltr;
+  margin-inline: auto;
+  --stem-topology-paper: var(--dsw-alias-bg-base, Canvas);
+}
+.stem-topology-graph > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stem-topology-graph polyline {
+  fill: none;
+  stroke: var(--dsw-alias-label-secondary, currentColor);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.stem-topology-graph polyline[data-related="true"] { stroke: currentColor; stroke-width: 2.2; }
+.stem-topology-edge-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  padding: 2px 3px;
+  background: var(--stem-topology-paper);
+  color: var(--dsw-alias-label-secondary, currentColor);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  pointer-events: none;
+}
+.stem-topology-graph button {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 5px 7px;
+  background: var(--stem-topology-paper);
+  border: 1px solid var(--dsw-alias-border-l1, currentColor);
+  border-radius: 6px;
+  color: var(--dsw-alias-label-primary, currentColor);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.28;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.stem-topology-graph button[aria-pressed="true"] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: 500;
+}
+.stem-topology-graph button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.stem-topology-readout { margin-block-start: 8px; }
+.stem-topology-readout :is(p, ul) { margin-block: 4px; }
+.stem-topology-readout ul { padding-inline-start: 1.3em; }
+.stem-topology-readout strong { font-weight: 500; }
+.stem-topology-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .stem-progress { min-width: 0; margin-block: 12px; overflow-wrap: anywhere; }
 .stem-progress p { margin-block: 4px; }
 .stem-progress-heading strong { font-weight: 500; }
@@ -299,8 +443,6 @@
 .stem-progress-meter { display: flex; gap: 8px; align-items: center; margin-block: 6px; }
 .stem-progress-meter progress { min-width: 0; max-width: 70%; accent-color: var(--dsw-alias-link, currentColor); }
 .stem-progress ul { margin-block: 6px; padding-inline-start: 1.3em; }
-.stem-progress summary { cursor: pointer; width: fit-content; }
-.stem-progress summary:focus-visible { outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px; }
 .stem-surface { min-width: 0; container-type: inline-size; overflow-wrap: anywhere; }
 .stem-surface p { margin-block: 0; }
 .stem-surface-row, .stem-surface-column { display: flex; gap: 8px 12px; }
@@ -310,10 +452,13 @@
 .stem-surface-slider { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 32px; }
 .stem-surface-slider input { min-width: 0; max-width: 100%; accent-color: var(--dsw-alias-link, currentColor); }
 .stem-surface-slider input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.stem-surface-action button { min-height: 32px; max-width: 100%; overflow-wrap: anywhere; }
-.stem-surface-action .stem-surface-button-primary { color: var(--dsw-alias-link, currentColor); font-weight: 500; }
+.stem-surface-action button { max-width: 100%; overflow-wrap: anywhere; }
+.stem-canvas-actions .stem-surface-button-primary:not(:disabled) { color: var(--dsw-alias-label-primary, currentColor); font-weight: 500; }
+.stem-canvas-actions.stem-surface-action button { min-height: 32px; }
+@media (pointer: coarse) {
+  .stem-canvas-actions.stem-surface-action button { min-height: 44px; }
+}
 .stem-surface-action .stem-surface-button-borderless { border-color: transparent; }
-.stem-surface-action button:disabled { color: var(--dsw-alias-label-secondary, currentColor); }
 @container (max-width: 420px) {
   .stem-surface-row { flex-direction: column; align-items: flex-start; }
 }
@@ -336,10 +481,9 @@
 }
 .stem-select-point { fill: transparent; stroke: currentColor; stroke-width: 1.5; cursor: pointer; }
 .stem-select-point:is(:hover, :focus) { fill: color-mix(in srgb, currentColor 20%, transparent); stroke-width: 3; outline: none; }
-.stem-workspace { position: sticky; top: 8px; min-width: 0; }
+.stem-workspace { min-width: 0; }
 .stem-workspace-toolbar { margin-block-end: 6px; }
 .stem-workspace-toolbar select { max-width: min(100%, 180px); font: inherit; color: inherit; }
-.stem-workspace-organize > summary { cursor: pointer; width: fit-content; }
 .stem-workspace-organize > ul { list-style: none; margin: 6px 0; padding: 0; max-height: 132px; overflow: auto; }
 .stem-workspace-organize label { display: flex; align-items: center; gap: 8px; min-height: 28px; overflow-wrap: anywhere; }
 .stem-workspace-organize input[type=checkbox] { margin: 0; accent-color: var(--dsw-alias-link, auto); }
@@ -348,7 +492,7 @@
   border: 1px solid var(--dsw-alias-border-l1, currentColor); border-radius: 6px;
   background: transparent; color: inherit; font: inherit;
 }
-.stem-workspace-organize :is(summary, input):focus-visible { outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px; }
+.stem-workspace-organize input:focus-visible { outline: 2px solid var(--dsw-alias-link, currentColor); outline-offset: 2px; }
 .stem-workspace-organize .stem-canvas-actions > button { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .stem-workspace-organize button:disabled { color: var(--dsw-alias-label-secondary, currentColor); cursor: default; }
 @media (pointer: coarse) {
@@ -378,13 +522,13 @@
   border-radius: 8px; pointer-events: auto; padding: 8px 12px 12px;
 }
 .stem-workspace-pane[data-selected] { border-color: var(--dsw-alias-link, currentColor); }
+.stem-workspace-pane[data-wide] { width: min(720px, calc(100cqw - 24px)); }
 .stem-workspace-pane-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.stem-workspace-pane-actions { display: flex; align-items: baseline; gap: 6px; flex: none; font-size: 13px; }
+@container (max-width: 480px) {
+  .stem-workspace-pane-head .stem-workspace-size { display: none; }
+}
 .stem-workspace-pane-head .stem-workspace-handle { touch-action: none; cursor: grab; font-weight: 500; overflow-wrap: anywhere; }
 .stem-workspace-pane-head .stem-workspace-remove { min-width: 28px; text-align: center; }
 .stem-workspace-body { overflow: auto; max-height: min(470px, calc(58vh - 58px)); }
 .stem-workspace-empty { position: absolute; top: 0; inset-inline-start: 12px; pointer-events: none; }
-
-@container (max-width: 820px) {
-  .stem-canvas-layout.has-workspace { grid-template-columns: minmax(0, 1fr); }
-  .stem-workspace { position: static; grid-row: 1; }
-}

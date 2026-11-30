@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { DisclosureSummary } from './disclosure.jsx';
 import { FenceCodeBlock, FenceMathBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
 import { DataPlot } from './data-plot.jsx';
 import { derivationQuote, parseDerivation } from './derivation.mjs';
@@ -57,7 +58,7 @@ function Derivation({ guide, words, labels, inputActions }) {
       <DataPlot spec={guide.plot} selection={{ position, setPosition }} {...{ words }} />
     </div>
     <details className="stem-canvas-disclosure stem-derivation-overview" onToggle={event => setShowAll(event.currentTarget.open)}>
-      <summary>{words.derivationFull}</summary>
+      <DisclosureSummary>{words.derivationFull}</DisclosureSummary>
       {showAll && <ol>
         {guide.steps.map(step => <li key={step.name}>
           <h4>{step.name}</h4>

@@ -22,6 +22,5 @@
 .stem-figure .stem-slider input { flex: 1 1 110px; min-width: 0; accent-color: var(--dsw-alias-link, #397eaf); }
 .stem-figure .stem-slider output { min-width: 7ch; font-variant-numeric: tabular-nums; text-align: end; }
 .stem-figure .stem-source { margin: 6px 0 0; }
-.stem-figure .stem-source summary { cursor: pointer; width: fit-content; }
 .stem-figure .stem-source pre { max-height: 240px; margin: 6px 0 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .stem-error { font-size: .9em; }

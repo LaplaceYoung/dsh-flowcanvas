@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { DisclosureSummary } from './disclosure.jsx';
 
 export function Links({ positions, links, pending, select, fit, addLink, deleteLink, referenceLink, openLinkEndpoint, words }) {
   const [title, setTitle] = useState('');
@@ -10,7 +11,7 @@ export function Links({ positions, links, pending, select, fit, addLink, deleteL
   const [from, to] = reversePair === pair ? [...pending].reverse() : pending;
   const existing = links.some(link => link.from === from && link.to === to);
   return <details className="stem-workspace-organize">
-    <summary ref={summary}>{words.connections}{links.length ? ' (' + links.length + ')' : ''}</summary>
+    <DisclosureSummary summaryRef={summary}>{words.connections}{links.length ? ' (' + links.length + ')' : ''}</DisclosureSummary>
     {pending.length === 2 ? <form onSubmit={event => {
       event.preventDefault();
       if (!title.trim() || existing) return;

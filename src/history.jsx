@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { DisclosureSummary } from './disclosure.jsx';
 import { FenceCodeBlock } from '@deepseek-ai/dsh-client-ui-primitives';
 import { exportHistory, formatRevisionDiff } from './history.mjs';
 
@@ -8,7 +9,7 @@ export function ObjectDirectory({ objects, panes, jump, showPane, words }) {
   const shown = [...objects.values()].filter(([object]) => (object.title + ' ' + object.id).toLowerCase().includes(query));
   const openIds = new Set(panes.map(pane => pane.id));
   return <details className="stem-object-directory">
-    <summary>{words.objectDirectory} ({objects.size})</summary>
+    <DisclosureSummary>{words.objectDirectory} ({objects.size})</DisclosureSummary>
     <label>
       <span>{words.filterObjects}</span>
       <input value={filter} maxLength={120} onChange={event => setFilter(event.currentTarget.value)} />
@@ -35,7 +36,7 @@ export function VersionHistory({ history, active, jump, words }) {
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
   }
   return <details className="stem-version-history">
-    <summary>{words.versionHistory} ({history.length})</summary>
+    <DisclosureSummary>{words.versionHistory} ({history.length})</DisclosureSummary>
     <ol>
       {history.map(version => <li className="stem-canvas-actions" key={version.id}>
         <button type="button" onClick={() => jump(version.id)}><code>{version.id}</code></button>

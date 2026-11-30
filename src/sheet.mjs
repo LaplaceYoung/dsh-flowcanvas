@@ -4,6 +4,7 @@ import { labShape, validateLab } from './lab.mjs';
 import { formShape, validateForm } from './form.mjs';
 import { validTikzSource } from './tikz-protocol.mjs';
 import { dataPlotBlock } from './data-plot.mjs';
+import { topologyBlock } from './topology.mjs';
 
 const short = z.string().trim().min(1).max(100);
 const prose = z.string().trim().min(1).max(12_000);
@@ -15,6 +16,7 @@ const table = z.object({
 const visual = z.discriminatedUnion('type', [
   table,
   dataPlotBlock,
+  topologyBlock,
   z.object({ type: z.literal('tikz'), alt: short, source: z.string().trim().min(1).refine(validTikzSource, 'TeX source exceeds 12 KiB') }),
   z.object({ type: z.literal('lab'), ...labShape }),
   z.object({ type: z.literal('form'), ...formShape }).strict(),

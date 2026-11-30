@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
+import { DisclosureSummary } from './disclosure.jsx';
 import { searchReading } from './reading.mjs';
 
 export function MessageSearch({ rows, jump, words }) {
   const [query, setQuery] = useState('');
   const matches = useMemo(() => searchReading(rows, query), [rows, query]);
   return <details className="stem-object-directory stem-message-search">
-    <summary>{words.findMessages}</summary>
+    <DisclosureSummary>{words.findMessages}</DisclosureSummary>
     <label>
       <span>{words.searchLoaded}</span>
       <input type="search" value={query} maxLength={120} onChange={event => setQuery(event.currentTarget.value)} />

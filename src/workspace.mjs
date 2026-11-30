@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { canvasComment, canvasMaterial, maxComments } from './board.mjs';
 
 const address = z.string().regex(/^\d{1,16}\/[a-z][a-z0-9-]{0,47}$/);
 const values = z.record(z.string().regex(/^(?:[a-z][a-z0-9-]{0,35}|@preview-width)$/), z.union([z.boolean(), z.number().finite()]));
@@ -8,7 +9,10 @@ const groupTitle = z.string().trim().min(1).max(60);
 const stateSchema = z.object({
   active: z.record(address, address),
   values: z.record(z.string(), values),
-  panes: z.array(z.object({ id: z.string(), object: address, version: address.optional(), ...position })),
+  panes: z.array(z.union([
+    z.object({ id: z.string(), material: canvasMaterial, wide: z.boolean().optional(), ...position }),
+    z.object({ id: z.string(), object: address, version: address.optional(), wide: z.boolean().optional(), ...position }),
+  ])),
   camera: z.object({ ...position, zoom: z.number().min(workspaceMinZoom).max(1.5) }),
   nextId: z.number().int().nonnegative(),
   groups: z.array(z.object({ id: z.number().int().nonnegative(), title: groupTitle, members: z.array(z.string()).min(2) })).default([]),
@@ -20,6 +24,8 @@ const stateSchema = z.object({
     to: z.string(),
   })).default([]),
   nextLinkId: z.number().int().nonnegative().default(0),
+  comments: z.array(canvasComment).max(maxComments).default([]),
+  nextCommentId: z.number().int().nonnegative().default(0),
 });
 
 export const home = { x: 0, y: 0, zoom: 1 };
@@ -30,7 +36,8 @@ function storageKey(sessionId) {
 
 export function readWorkspace(storage, sessionId) {
   try { return stateSchema.parse(JSON.parse(storage().getItem(storageKey(sessionId)))); }
-  catch { return { active: {}, values: {}, panes: [], camera: home, nextId: 0, groups: [], nextGroupId: 0, links: [], nextLinkId: 0 }; }
+  catch { return { active: {}, values: {}, panes: [], camera: home, nextId: 0, groups: [], nextGroupId: 0, links: [], nextLinkId: 0,
+    comments: [], nextCommentId: 0 }; }
 }
 
 export function saveWorkspace(storage, sessionId, state) {
@@ -54,6 +61,17 @@ export function openPane(state, object, version, snapshot = state.values[object]
     ...state, values, nextId: version ? state.nextId + 1 : state.nextId,
     panes: [...state.panes, { id, object, version, x, y }],
     camera: previous ? { ...state.camera, x: 12 - x * state.camera.zoom, y: 12 - y * state.camera.zoom } : home,
+  };
+}
+
+export function openMaterial(state, material) {
+  const previous = state.panes.at(-1);
+  const x = previous ? previous.x + 436 : 12;
+  const y = previous?.y ?? 12;
+  return { ...state,
+    panes: [...state.panes, { id: 'material-' + state.nextId, material, x, y }],
+    nextId: state.nextId + 1,
+    camera: { x: 12 - x * state.camera.zoom, y: 12 - y * state.camera.zoom, zoom: state.camera.zoom },
   };
 }
 

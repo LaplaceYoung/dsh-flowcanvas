@@ -2,20 +2,20 @@
 
 # DSH FlowCanvas
 
-FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Read an explanation, interact with the figure or preview it describes, and point to an element as you follow up in the same conversation.
+FlowCanvas extends [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) with interactive figures in Chat and a separate infinite canvas for review. Arrange websites, documents, code diffs, and generated previews on the canvas, then bring selected comments into the same conversation.
 
-[Install](#quick-start) · [Examples](#examples) · [Releases](https://github.com/LaplaceYoung/dsh-flowcanvas/releases) · [中文使用指南](docs/zh-CN.md)
+[Install](#quick-start) · [Canvas guide](#review-in-canvas) · [Examples](#examples) · [Releases](https://github.com/LaplaceYoung/dsh-flowcanvas/releases) · [中文使用指南](docs/zh-CN.md)
 
 ## Demo
 
-![Selecting an RLC derivation step updates the amplitude and phase plots in DSH, then adds the step to the draft](docs/media/flowcanvas-guided-derivation.gif)
+![Marking a spot on a website and selecting a line in a workspace file, then adding both comments to one DSH draft](docs/media/flowcanvas-board-comments.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using the fixed [RLC resonance reply](examples/rlc-resonance.md).
+Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 
 <details>
 <summary>More DSH demos</summary>
 
-- **Read an explanation** · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Linked data plots](docs/media/flowcanvas-linked-plots.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
+- **Read an explanation** · [Guided RLC derivation](docs/media/flowcanvas-guided-derivation.gif) · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Linked data plots](docs/media/flowcanvas-linked-plots.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
 - **Interact in the reply** · [A2UI components](docs/media/flowcanvas-a2ui.gif) · [Native forms](docs/media/flowcanvas-native-forms.gif) · [Streaming progress](docs/media/flowcanvas-ag-ui-progress.gif)
 - **Use the workspace** · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
 
@@ -23,36 +23,34 @@ Recorded in DSH Web 0.2.2-rc.5 using the fixed [RLC resonance reply](examples/rl
 
 ## What you can do
 
-- **Learn in place.** Change a Buck or Boost duty cycle and see the formulas, circuit, and plots in the reply. Compare a few values in a table or expand a derivation when you need it.
-- **Generate an experiment.** Describe inputs, linked calculations, and a parameter sweep. FlowCanvas renders native controls and updates the values and chart in place.
-- **Connect equations to a chart.** Select a named derivation step to read its explanation and move the plot cursor to the relevant sample. Open the full derivation to read the equations in sequence.
-- **Compare data at the same coordinate.** Link up to three plots with a shared cursor. Read exact sample values, view uncertainty and source tables, or reference a sample in the composer.
-- **Answer with a form.** Fill in settings or choices and add the values relevant to a follow-up directly to the draft.
-- **Use generated interface components.** Lay out text, sliders, and buttons with the supported A2UI Basic Catalog subset. Each button can draft a different request using the current values.
-- **Render a TeX figure.** Write TikZ, CircuitikZ, or PGFPlots in a `tikz` fence. The DSH host compiles it to SVG and places it below the relevant paragraph.
-- **Compare and revise TeX drawings.** Keep a figure beside the explanation, propose a new version in a later reply, and compare both before applying the candidate.
-- **Point to what you mean.** Select a waveform point or an element in an HTML preview. DSH's composer receives a removable reference with the object, its version, and the selected state.
-- **Review changes in context.** Compare an HTML element's base and candidate at the same width, then apply, undo, or copy a preview into the workspace.
-- **Arrange and revisit.** Open objects beside the conversation. Align several objects, move them together, or save a named group to find them again. Layout, groups, and controls are saved locally per session.
-- **Connect related objects.** Draw a named arrow between two workspace panes. Follow either end back to its explanation, or draft a follow-up that refers to both versions.
-- **Follow an object's history.** Find it by title or address, jump between the source and the workspace, inspect exact changes, and download its version record.
-- **Find a detail in a long conversation.** Start with the latest messages, search the loaded transcript, and jump to an earlier explanation or figure while keeping the recent messages available.
-- **Follow a run as it updates.** Show the current stage, status, and measured progress beside the explanation. Reopening the conversation replays the event record.
+- **Read scientific figures in Chat.** Render TikZ, CircuitikZ, and PGFPlots alongside the explanation. Use linked plots with shared cursors, uncertainties, and exact readings. Select a step to follow the derivation or a node to trace a topology.
+- **Interact with an experiment or interface.** Vary RC and power-converter parameters, fill in native forms, use A2UI previews, or follow streamed AG-UI progress. Reference the current readings or selection in the composer.
+- **Review work in Canvas.** Arrange websites, files, recorded code diffs, and figures from the conversation on a panning and zooming workspace. Compare versions, or group and connect related cards.
+- **Ask with context.** Mark a spot on a website or select lines from a file or diff. Save your comments individually, then put the ones you want to discuss into one DSH draft.
 
 ## Quick start
 
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.15.0/dsh-stem-canvas-0.15.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.15.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.16.0/dsh-stem-canvas-0.16.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.16.0.tgz"
 ```
 
-Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
+Restart DSH Web and open a conversation. In **Chat**, try asking the Agent:
 
 > Use stem-canvas to explain an RC low-pass. Let me vary the resistance and select a capacitor, then show how the cutoff changes.
 
 For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CLI with `--profile desktop`. The install identifier is `dsh-stem-canvas`.
+
+## Review in Canvas
+
+1. Open **Canvas** and choose **Add to canvas**. Enter a website URL or a path in the session's workspace. Choose **Code diff** to pick a file from a recorded turn. Open **Conversation sources** for generated previews and figures.
+2. Drag a card by its title. Drag the background to pan and use the toolbar to zoom or fit the cards. On a wide canvas, widen a card for more room to read.
+3. Choose **Comment or ask**. Mark a spot in a site or select text in a document or diff before writing your comment. File and diff references capture line numbers when the preview shows them.
+4. In **Canvas comments**, select the comments to discuss and add them as a single reference to the DSH draft. Add any overall instruction in the composer and send when ready. The draft keeps the selection and wording from when it was added.
+
+Card positions and saved comments stay with the conversation in the current browser. Workspace previews support Markdown, code, plain text, PDF, and common raster images. Sites open in a sandboxed browser frame, with an original-site link for pages that restrict embedding. The code diff shows the snapshot recorded for the selected DSH turn. Office documents still use the DSH sidebar.
 
 ## Examples
 
@@ -61,6 +59,7 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 | [RC low-pass lab](examples/rc-lab.md) | Sweep resistance, pick a capacitor, and see the computed cutoff and full response update. |
 | [RC step response](examples/rc-measurements.md) | Compare voltage and current at the same time, inspect simulated uncertainty, and reference the exact sample. |
 | [RLC resonance](examples/rlc-resonance.md) | Follow the equations from capacitive behavior to resonance and half power, with a CircuitikZ schematic and linked amplitude and phase plots. |
+| [Buck voltage feedback](examples/buck-feedback.md) | Follow a negative-feedback loop, select the sense node, and reference its incoming and outgoing signals. |
 | [RC sweep progress](examples/ag-ui-progress.md) | Follow the stage checklist and percentage as AG-UI events arrive, then reopen the transcript to see the final state. |
 | [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
 | [A2UI course card](examples/a2ui-course-card.md) | Set the score and draft either a full or compact card using the same slider. |
@@ -94,6 +93,12 @@ Set `x.scale` to `"log"` for a logarithmic horizontal axis. Supply positive x co
 Use `stem-derive` to connect two to five named steps to a shared plot in Chat or Canvas. Each step has a short Markdown explanation, display TeX, and an `at` coordinate from the plot. The current explanation and equations appear before the graph in narrow panes and alongside it where space allows. **Read the full derivation** opens all steps in order.
 
 Choose a step to move the cursor to its checkpoint. Explore adjacent samples from the plot and select **Go to checkpoint** to return. **Reference this step** adds the equations, checkpoint, and any separately inspected coordinate to the DSH draft. See the [RLC example](examples/rlc-resonance.md) and the [Agent guide](skills/stem-canvas/SKILL.md).
+
+## Interactive topologies
+
+Use `stem-topology` for signal flow, finite state machines, and dependencies. Supply nodes and edges with readable labels. When the horizontal layout fits it runs left to right. Narrow panes switch to a top-to-bottom layout, with large diagrams scrollable within the figure. Node selection shows a text description of the connected paths, including direction. **Reference this node** adds the node and its connections to the draft. Add `type: "topology"` to use the same graph in a `stem-sheet` layout.
+
+Choose CircuitikZ for physical wiring and component symbols, `stem-topology` for functional relationships, and `stem-plot` for sampled curves. Use the [Agent guide](skills/stem-canvas/SKILL.md) for topology field names and limits.
 
 ## Organize the workspace
 

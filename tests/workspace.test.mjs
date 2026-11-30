@@ -127,7 +127,7 @@ test('a saved group and its arrangement restore alongside preexisting workspace 
   };
   assert.ok(saveWorkspace(storage, 'one', legacy));
   const state = readWorkspace(storage, 'one');
-  assert.deepEqual(state, { ...legacy, groups: [], nextGroupId: 0, links: [], nextLinkId: 0 });
+  assert.deepEqual(state, { ...legacy, groups: [], nextGroupId: 0, links: [], nextLinkId: 0, comments: [], nextCommentId: 0 });
   const selected = new Set(['42/buck', '42/course-card']);
   const sizes = new Map([
     ['42/buck', { width: 300, height: 200 }],

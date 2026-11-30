@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { DisclosureSummary } from './disclosure.jsx';
 import { FenceCodeBlock, FenceMathBlock, MarkdownDelegateProvider, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
 import { Circuit, converterCircuit } from './stem/circuit.jsx';
 import { Plot } from './stem/plot.jsx';
@@ -13,6 +14,8 @@ import { dataPlotFence } from './data-plot.mjs';
 import { DataTable } from './data-table.jsx';
 import { DerivationFence } from './derivation.jsx';
 import { derivationFence } from './derivation.mjs';
+import { Topology, TopologyFence } from './topology.jsx';
+import { topologyFence } from './topology.mjs';
 import { Form } from './form.jsx';
 import { parseForm } from './form.mjs';
 import { TikzFigure } from './tikz.jsx';
@@ -27,13 +30,15 @@ import { Progress } from './progress.jsx';
 import { progressFence } from './progress.mjs';
 import { SurfaceFence } from './surface.jsx';
 import { surfaceFence } from './surface.mjs';
-import { arrangePanes, closePane, createGroup, createLink, linkQuote, movePanes, openPane, readWorkspace, removeGroup, removeLink, saveWorkspace, setObjectValue } from './workspace.mjs';
+import { BoardComments, BoardMaterials, BoardPane, referenceComments } from './board.jsx';
+import { addComment, boardChanges, changeComment, deleteComment, materialLabel, replyFences, replyMaterial } from './board.mjs';
+import { arrangePanes, closePane, createGroup, createLink, linkQuote, movePanes, openMaterial, openPane, readWorkspace, removeGroup, removeLink, saveWorkspace, setObjectValue } from './workspace.mjs';
 import canvasCss from './canvas.css';
 
 const slot = 'conversation.view';
 const fenceSlot = 'conversation.chat.markdown.fence';
 const identity = value => value;
-export const inject = ['slots', 'sessions', 'locale'];
+export const inject = ['slots', 'sessions', 'locale', 'remote', 'remote.workspaceFiles'];
 
 const dictionaries = {
   en: {
@@ -48,7 +53,7 @@ const dictionaries = {
     error: 'Canvas could not render', pending: 'Preparing the interactive layout…',
     switchOff: 'Inductor current at switch-off', fitWidth: 'Fit preview width', selectElement: 'Reference an element',
     cancel: 'Cancel selection', selectHint: 'Click an outlined element, or use Tab and Enter in the preview.',
-    workspace: 'Workspace', hideWorkspace: 'Hide workspace', emptyWorkspace: 'Open an object from the conversation.',
+    workspace: 'Workspace', emptyWorkspace: 'Add a website, a file, or an object from the conversation.',
     zoomOut: 'Zoom out', zoomIn: 'Zoom in', resetView: 'Reset workspace view', locatePane: 'Locate object',
     fitPanes: 'Fit objects', movePane: 'Drag, or use arrow keys to move', closePane: 'Close object',
     organize: 'Organize objects', workspaceObjects: 'Workspace objects', fitSelection: 'Fit selection', clearSelection: 'Clear selection',
@@ -89,6 +94,26 @@ const dictionaries = {
     derivationCheckpoint: 'Go to checkpoint',
     derivationReference: 'Reference this step', derivationFull: 'Read the full derivation',
     derivationError: 'Could not display this derivation.',
+    topologyDiagram: 'Interactive topology', topologyConnections: 'Connections for the selected node',
+    topologyTo: 'leads to', topologyBetween: 'is connected to', topologyNoConnections: 'No connections',
+    topologyReference: 'Reference this node', topologyError: 'Could not display this topology.',
+    boardSources: 'Conversation sources', boardAdd: 'Add to canvas', boardMaterial: 'Content type',
+    boardWebsite: 'Website', boardWebsiteUrl: 'Website URL', boardOpenWebsite: 'Open original website',
+    boardMarkRegion: 'Mark a spot', boardChooseRegion: 'Mark a spot in this preview', boardMarkedRegion: 'Marked spot',
+    boardFile: 'Workspace file', boardFilePath: 'Workspace file path', boardFileError: 'Enter a workspace file path.',
+    boardFileUnavailable: 'Could not preview this file.', boardFileLines: 'Lines', boardFirstPage: 'First page', boardNextPage: 'Next page',
+    boardDownloadPdf: 'Download PDF', boardVersionChanged: 'This file has changed since the comment was saved.',
+    boardWider: 'Widen card', boardNarrower: 'Narrow card',
+    boardDiff: 'Code diff', boardSelectTurn: 'Select a turn', boardTurn: 'Turn', boardNoDiff: 'No change records in loaded history.',
+    boardDiffUnavailable: 'This comparison is unavailable.', boardEmptyDiff: 'There are no changed lines.',
+    boardCoarseDiff: 'The host shows this file as a replacement.',
+    boardLoading: 'Loading preview…', boardUrlError: 'Enter a complete HTTP or HTTPS URL.',
+    boardAddComment: 'Comment or ask', boardComment: 'Comment', boardClearTarget: 'Clear selection',
+    boardSaveComment: 'Save comment', boardCommentSaved: 'Comment saved.', boardQuoteComment: 'Add to draft',
+    boardComments: 'Canvas comments', boardNoComments: 'No selected comments.',
+    boardCommentLimit: 'Remove a saved comment to add another.', boardBatchLimit: 'Select fewer comments to fit the draft.',
+    boardQuoteBatch: 'Add selected comments to draft', boardCancel: 'Cancel', boardLocateComment: 'Locate',
+    boardEditComment: 'Edit', boardRemoveComment: 'Remove', boardMissingCommentSource: 'Load the original message to reopen this object.',
     formLabel: 'Form', formHint: 'Actions add the form values to your draft.',
     formInvalid: 'Check the required fields and allowed ranges.',
     tikzFigure: 'TeX figure', tikzCompiling: 'Preparing the TeX figure…', tikzSource: 'TeX source',
@@ -107,7 +132,7 @@ const dictionaries = {
     error: '画布无法渲染', pending: '正在准备互动排版…',
     switchOff: '关断时的电感电流', fitWidth: '适应预览宽度', selectElement: '引用组件元素',
     cancel: '取消点选', selectHint: '点击预览里可高亮的元素，或用 Tab 和 Enter 选中。',
-    workspace: '工作区', hideWorkspace: '隐藏工作区', emptyWorkspace: '从正文展开一个对象。',
+    workspace: '工作区', emptyWorkspace: '添加网站、文件或会话中的对象。',
     zoomOut: '缩小', zoomIn: '放大', resetView: '重置画布视角', locatePane: '定位对象',
     fitPanes: '查看全部对象', movePane: '拖动或用方向键移动', closePane: '关闭对象',
     organize: '整理对象', workspaceObjects: '工作区对象', fitSelection: '查看所选对象', clearSelection: '取消多选',
@@ -148,6 +173,26 @@ const dictionaries = {
     derivationCheckpoint: '跳到本步观察点',
     derivationReference: '引用这一步', derivationFull: '查看完整推导',
     derivationError: '无法显示此推导',
+    topologyDiagram: '交互拓扑图', topologyConnections: '所选节点的连线',
+    topologyTo: '指向', topologyBetween: '连接到', topologyNoConnections: '没有连线',
+    topologyReference: '引用此节点', topologyError: '无法显示此拓扑图',
+    boardSources: '会话来源', boardAdd: '加入画布', boardMaterial: '内容类型',
+    boardWebsite: '网站', boardWebsiteUrl: '网站 URL', boardOpenWebsite: '打开原网页',
+    boardMarkRegion: '标记位置', boardChooseRegion: '标记预览中的一个位置', boardMarkedRegion: '已标记位置',
+    boardFile: '工作区文件', boardFilePath: '工作区文件路径', boardFileError: '请输入工作区文件路径',
+    boardFileUnavailable: '无法预览此文件', boardFileLines: '行', boardFirstPage: '第一页', boardNextPage: '下一页',
+    boardDownloadPdf: '下载 PDF', boardVersionChanged: '文件在保存批注后已修改',
+    boardWider: '加宽卡片', boardNarrower: '缩窄卡片',
+    boardDiff: '代码改动', boardSelectTurn: '选择轮次', boardTurn: '轮次', boardNoDiff: '已加载的历史中没有改动记录',
+    boardDiffUnavailable: '无法加载这份改动', boardEmptyDiff: '没有发生变化的行',
+    boardCoarseDiff: '宿主将改动显示为完整替换',
+    boardLoading: '正在加载预览…', boardUrlError: '请输入完整的 HTTP 或 HTTPS 网址',
+    boardAddComment: '批注或提问', boardComment: '批注', boardClearTarget: '清除选区',
+    boardSaveComment: '保存批注', boardCommentSaved: '已保存批注', boardQuoteComment: '加入草稿',
+    boardComments: '画布批注', boardNoComments: '没有已选批注',
+    boardCommentLimit: '移除一条批注后可继续添加', boardBatchLimit: '请减少选中的批注数量',
+    boardQuoteBatch: '把选中批注加入草稿', boardCancel: '取消', boardLocateComment: '定位',
+    boardEditComment: '编辑', boardRemoveComment: '移除', boardMissingCommentSource: '请加载原消息后重新打开该对象',
     tikzFigure: 'TeX 图形', tikzCompiling: '正在准备 TeX 图形…', tikzSource: 'TeX 源码',
     formLabel: '表单', formHint: '操作会将表单值加入草稿', formInvalid: '请检查必填项和数值范围',
     tikzError: '无法渲染 TeX 图形。', tikzRetry: '重试', tikzDownload: '下载 SVG',
@@ -299,6 +344,7 @@ function Sheet({ code, labels, words, inputActions }) {
     if (block.type === 'html') return <Widget key={key} {...block} />;
     if (block.type === 'table') return <DataTable key={key} {...block} />;
     if (block.type === 'plot') return <DataPlot key={key} spec={block} {...{ words, inputActions }} />;
+    if (block.type === 'topology') return <Topology key={key + code} spec={block} {...{ words, inputActions }} />;
     if (block.type === 'lab') return <Lab key={key} spec={block} words={words} />;
     if (block.type === 'form') return <Form key={key} spec={block} {...{ words, inputActions }} />;
     if (block.type === 'tikz') return <TikzFigure key={key + block.source} code={block.source} description={block.alt}
@@ -314,7 +360,7 @@ function Sheet({ code, labels, words, inputActions }) {
         <div className="stem-canvas-pair-visual">{leaf(block.visual, 'visual')}</div>
       </div>;
       case 'disclosure': return <details key={index} className="stem-canvas-disclosure">
-        <summary>{block.label}</summary>
+        <DisclosureSummary>{block.label}</DisclosureSummary>
         <div className="stem-canvas-disclosure-body">{block.blocks.map(leaf)}</div>
       </details>;
       default: return leaf(block, index);
@@ -353,6 +399,12 @@ function InlineDerivation({ code, streaming, useStemLocale, inputActions }) {
     labels={labelsFor(words)} /></div>;
 }
 
+function InlineTopology({ code, streaming, useStemLocale, inputActions }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  if (streaming) return <p role="status">{words.pending}</p>;
+  return <div className="stem-canvas-inline"><TopologyFence code={code} labels={labelsFor(words)} {...{ words, inputActions }} /></div>;
+}
+
 function InlineForm({ code, streaming, useStemLocale, inputActions }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   if (streaming) return <p role="status">{words.pending}</p>;
@@ -362,7 +414,9 @@ function InlineForm({ code, streaming, useStemLocale, inputActions }) {
 function InlineTikz({ code, streaming, useStemLocale, inputActions }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   return streaming ? <p role="status">{words.tikzCompiling}</p>
-    : <TikzFigure key={code} code={code} words={words} labels={labelsFor(words)} inputActions={inputActions} />;
+    : <div className="stem-canvas-inline">
+      <TikzFigure key={code} code={code} words={words} labels={labelsFor(words)} inputActions={inputActions} />
+    </div>;
 }
 
 function InlineObject({ code, streaming, useStemLocale }) {
@@ -392,19 +446,23 @@ function InlineSurface({ code, streaming, useStemLocale, inputActions }) {
 
 const browserStorage = () => window.localStorage;
 
-function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, sessionId }) {
+function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, sessionId, readFile, readBytes }) {
   const snapshot = useStemEvents(identity);
   const language = useStemLocale(identity);
   const words = language?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   const labels = useMemo(() => labelsFor(words), [words]);
   const rowCache = useRef(new WeakMap());
   const objectCache = useRef(new WeakMap());
+  const replyCache = useRef(new WeakMap());
   const rows = useMemo(() => conversationRows(snapshot.entries, rowCache.current), [snapshot]);
+  const changes = useMemo(() => boardChanges(snapshot.entries), [snapshot]);
   const { versions, errors } = useMemo(() => indexObjects(rows, objectCache.current), [rows]);
   const objects = useMemo(() => groupVersions(versions), [versions]);
   const [state, setState] = useState(() => readWorkspace(browserStorage, sessionId));
-  const [open, setOpen] = useState(() => state.panes.length > 0);
+  const [showSources, setShowSources] = useState(false);
   const [focusedPane, setFocusedPane] = useState('');
+  const [commentNotice, setCommentNotice] = useState('');
+  const [commentTarget, setCommentTarget] = useState(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const frame = useRef(null);
   const prefix = useId();
@@ -424,10 +482,11 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     pendingScroll.current = null;
     item.focus({ preventScroll: true });
     item.scrollIntoView({ block: 'center', inline: 'nearest' });
-  }, [ranges]);
+  }, [ranges, showSources]);
   useEffect(() => { setStorageFailed(!saveWorkspace(browserStorage, sessionId, state)); }, [state, sessionId]);
   const versionFor = object => currentVersion(versions, state, object);
   const paneItems = state.panes.map(pane => {
+    if (pane.material) return { ...pane, label: materialLabel(pane.material) };
     const version = versions.get(pane.version ?? versionFor(pane.object));
     const label = pane.version
       ? [version?.title ?? pane.object, version?.base ? words.revision : words.original,
@@ -439,17 +498,26 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   const rowAnchor = seq => prefix + 'message-' + seq;
   function navigate(id, seq) {
     const source = document.getElementById(id);
-    if (source) {
+    if (source && showSources) {
       source.focus({ preventScroll: true });
       source.scrollIntoView({ block: 'center', inline: 'nearest' });
       return;
     }
     if (rows.some(row => row.seq === seq)) {
       pendingScroll.current = id;
+      setShowSources(true);
       setHistorical(seq);
     }
   }
   const jump = id => navigate(anchor(id), Number(id.split('/')[0]));
+  function fencesFor(row) {
+    let fences = replyCache.current.get(row);
+    if (!fences) {
+      fences = replyFences(row);
+      replyCache.current.set(row, fences);
+    }
+    return fences;
+  }
   function revealEarlier(start, previousEnd, recentRange, count) {
     const seq = earlierReading(rows, start, previousEnd, count);
     pendingScroll.current = rowAnchor(seq);
@@ -457,12 +525,34 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     else setHistorical(seq);
   }
   function revealWorkspace(focusId) {
-    setOpen(true);
+    setShowSources(false);
     requestAnimationFrame(() => {
       const aside = frame.current?.querySelector('aside.stem-workspace');
-      if (aside && getComputedStyle(aside).position === 'static') aside.scrollIntoView({ block: 'start', inline: 'nearest' });
       if (focusId) aside?.querySelector('[data-pane-id="' + CSS.escape(focusId) + '"] .stem-workspace-handle')?.focus({ preventScroll: true });
     });
+  }
+  function addMaterial(material, note) {
+    const id = 'material-' + state.nextId;
+    setState(current => openMaterial(current, material));
+    setFocusedPane(id);
+    if (note) setCommentTarget({ id, note });
+    revealWorkspace(id);
+  }
+  const reference = inputActions && (comments => referenceComments(comments, inputActions, words));
+  function reopenComment(note) {
+    setCommentNotice('');
+    if (note.source.kind !== 'object') {
+      const pane = paneItems.find(item => item.material && JSON.stringify(item.material) === JSON.stringify(note.source));
+      if (!pane) { addMaterial(note.source, note); return; }
+      setState(current => ({ ...current, camera: { ...current.camera,
+        x: 12 - pane.x * current.camera.zoom, y: 12 - pane.y * current.camera.zoom } }));
+      setFocusedPane(pane.id);
+      setCommentTarget({ id: pane.id, note });
+      revealWorkspace(pane.id);
+      return;
+    }
+    if (!versions.has(note.source.version)) { setCommentNotice(words.boardMissingCommentSource); return; }
+    showPane(note.source.address, note.source.version);
   }
   function showPane(object, version, snapshot) {
     setState(current => openPane(current, object, version, snapshot));
@@ -549,12 +639,22 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     if (fence.lang === dataPlotFence) return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <DataPlotFence code={fence.code} {...{ labels, words, inputActions }} />;
+    if (fence.lang === topologyFence) return fence.streaming
+      ? <p role="status">{words.pending}</p>
+      : <TopologyFence code={fence.code} {...{ labels, words, inputActions }} />;
     if (fence.lang === 'stem-form') return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <FormFence code={fence.code} {...{ labels, words, inputActions }} />;
     if (fence.lang !== 'stem-sheet') return <FenceCodeBlock {...fence} labels={labels.code} diff={fence.lang === 'diff'} />;
     if (fence.streaming) return <p role="status">{words.pending}</p>;
     return <Sheet code={fence.code} {...{ labels, words, inputActions }} />;
+  }
+  function renderSourceCode(fence, row) {
+    const content = renderCode(fence, row);
+    const material = fence.streaming ? undefined : replyMaterial(row, fencesFor(row), fence);
+    return material ? <>{content}<div className="stem-canvas-actions">
+      <button type="button" onClick={() => addMaterial(material)}>{words.boardAdd}</button>
+    </div></> : content;
   }
   async function previous() {
     setLoading(true);
@@ -563,15 +663,24 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     catch (error) { setLoadError(error.message); }
     finally { setLoading(false); }
   }
-  return <div ref={frame} className="stem-canvas" data-stem-canvas>
-    <div className={'stem-canvas-layout' + (open ? ' has-workspace' : '')}>
-    <div className="stem-canvas-main">
-    {!open && state.panes.length > 0 && <div className="stem-canvas-actions">
-      <button type="button" onClick={() => revealWorkspace()}>{words.workspace}</button>
-    </div>}
+  const sourceDrawer = prefix + 'sources';
+  return <div ref={frame} className="stem-canvas stem-canvas-board" data-stem-canvas>
+    <div className="stem-board-toolbar">
+      <div className="stem-canvas-actions">
+        <button type="button" aria-expanded={showSources} aria-controls={sourceDrawer}
+          onClick={() => setShowSources(current => !current)}>{words.boardSources}</button>
+      </div>
+      <BoardMaterials {...{ sessionId, changes, addMaterial, words }} />
+      <BoardComments comments={state.comments} reopen={reopenComment} {...{ words, reference }}
+        remove={id => setState(current => deleteComment(current, id))}
+        edit={(id, text) => setState(current => changeComment(current, id, text))} />
+    </div>
+    {commentNotice && <p role="status">{commentNotice}</p>}
+    {storageFailed && <p role="status">{words.unavailableStorage}</p>}
+    <div className="stem-board-content">
+    {showSources && <div className="stem-canvas-main stem-board-sources" id={sourceDrawer} role="region" aria-label={words.boardSources}>
     {snapshot.hasMore && <button className="stem-canvas-older" type="button" onClick={previous} disabled={loading}>{words.older}</button>}
     {loadError && <p role="status">{loadError}</p>}
-    {storageFailed && <p role="status">{words.unavailableStorage}</p>}
     {objects.size > 0 && <ObjectDirectory {...{ objects, jump, words }} panes={paneItems} showPane={locateObject} />}
     {rows.length > 0 && <MessageSearch rows={rows} jump={seq => navigate(rowAnchor(seq), seq)} words={words} />}
     {!rows.length && <p>{words.empty}</p>}
@@ -590,18 +699,19 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
         ...rows.slice(start, end).map(row => <article key={row.id} id={rowAnchor(row.seq)} tabIndex={-1} data-stem-role={row.role}>
           {row.role === 'user'
             ? <><span className="stem-canvas-author">{words.user}</span><MarkdownText text={row.text} labels={labels} omitHtml /></>
-            : <MarkdownDelegateProvider renderCode={fence => renderCode(fence, row)}>
+            : <MarkdownDelegateProvider renderCode={fence => renderSourceCode(fence, row)}>
               <MarkdownText text={row.text} streaming={row.streaming} labels={labels} omitHtml />
             </MarkdownDelegateProvider>}
         </article>),
       ];
     })}
-    </div>
-    {open && <Workspace panes={paneItems} camera={state.camera} groups={state.groups} links={state.links}
+    </div>}
+    <Workspace panes={paneItems} camera={state.camera} groups={state.groups} links={state.links}
       focusedId={focusedPane} setFocusedId={setFocusedPane} {...{ words }}
-      hide={() => setOpen(false)}
       updateCamera={camera => setState(current => ({ ...current, camera }))}
       move={(ids, dx, dy) => setState(current => movePanes(current, ids, dx, dy))}
+      resize={id => setState(current => ({ ...current, panes: current.panes.map(pane =>
+        pane.id === id ? { ...pane, wide: !pane.wide } : pane) }))}
       arrange={(ids, arrangement, sizes) => setState(current => arrangePanes(current, ids, arrangement, sizes))}
       addGroup={(ids, title) => setState(current => createGroup(current, ids, title))}
       addLink={(from, to, title) => setState(current => createLink(current, from, to, title))}
@@ -619,15 +729,24 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       deleteGroup={id => setState(current => removeGroup(current, id))}
       closePane={id => setState(current => closePane(current, id))}
       renderPane={pane => {
-        const version = versions.get(pane.version ?? versionFor(pane.object));
-        return <div className="stem-workspace-body">
-          {version ? preview(version, pane.id) : <p role="status">{words.missingObject}</p>}
+        const reply = pane.material?.kind === 'reply' ? pane.material : undefined;
+        const row = reply && rows.find(entry => entry.seq === reply.seq);
+        const fence = row && fencesFor(row).find(item => item.index === reply.index && item.lang === reply.lang);
+        const version = pane.material ? undefined : versions.get(pane.version ?? versionFor(pane.object));
+        const source = pane.material ?? (version && { kind: 'object', address: version.object, version: version.id });
+        return <BoardPane key={source?.version ?? pane.id} title={pane.label} material={reply ? undefined : pane.material}
+          target={commentTarget?.id === pane.id ? commentTarget.note : undefined} {...{ source, readFile, readBytes, labels, words, sessionId, reference }}
+          addComment={comment => setState(current => addComment(current, comment))} comments={state.comments.length} preview={<>
+          {fence ? renderCode({ ...fence, streaming: false }, row)
+            : version ? preview(version, pane.id) : <p role="status">{words.missingObject}</p>}
+          {row && <div className="stem-canvas-actions"><button type="button"
+            onClick={() => navigate(rowAnchor(row.seq), row.seq)}>{words.source}</button></div>}
           {version && <div className="stem-canvas-actions">
             <button type="button" onClick={() => jump(pane.object)}>{words.source}</button>
             {version.base && <button type="button" onClick={() => jump(version.id)}>{words.revision}</button>}
           </div>}
-        </div>;
-      }} />}
+        </>} />;
+      }} />
     </div>
   </div>;
 }
@@ -666,6 +785,10 @@ export function apply(ctx) {
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineDerivation));
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: topologyFence, id: 'stem-canvas/topology',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineTopology));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
     name: fenceSlot, key: 'stem-form', id: 'stem-canvas/form',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineForm));
@@ -693,6 +816,8 @@ export function apply(ctx) {
         sessionId,
         hooks: { stemEvents: binding.eventSource, stemLocale: locale },
         loadOlder: () => binding.session.loadOlder(),
+        readFile: (path, offset, signal) => ctx.remote.workspaceFiles.read(sessionId, path, { offset }, signal),
+        readBytes: (path, _offset, signal) => ctx.remote.workspaceFiles.readBytes(sessionId, path, {}, signal),
       };
     },
   }, ConversationCanvas));

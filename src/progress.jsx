@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { DisclosureSummary } from './disclosure.jsx';
 import { FenceCodeBlock } from '@deepseek-ai/dsh-client-ui-primitives';
 import { progressFence, projectProgress } from './progress.mjs';
 
@@ -19,7 +20,7 @@ export function Progress({ code, streaming, words, labels }) {
     </li>)}</ul>}
     {run.error && <p>{run.error}</p>}
     {!streaming && <details>
-      <summary>{words.progressSource}</summary>
+      <DisclosureSummary>{words.progressSource}</DisclosureSummary>
       <FenceCodeBlock lang={progressFence} code={code} labels={labels.code} />
     </details>}
   </section>;

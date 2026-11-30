@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { DisclosureSummary } from './disclosure.jsx';
 import { home, workspaceMinZoom } from './workspace.mjs';
 import { ConnectionLines, Links } from './links.jsx';
 
@@ -8,7 +9,7 @@ function Organize({ panes, groups, selection, choose, fit, arrange, addGroup, de
   const titleInput = useRef(null);
   const multiple = selection.size > 1;
   return <details className="stem-workspace-organize">
-    <summary ref={summary}>{words.organize}</summary>
+    <DisclosureSummary summaryRef={summary}>{words.organize}</DisclosureSummary>
     <ul aria-label={words.workspaceObjects}>
       {panes.map(pane => <li key={pane.id}><label>
         <input type="checkbox" checked={selection.has(pane.id)} onChange={event => {
@@ -62,7 +63,7 @@ function Organize({ panes, groups, selection, choose, fit, arrange, addGroup, de
   </details>;
 }
 
-export function Workspace({ panes, camera, groups, links, focusedId, setFocusedId, words, updateCamera, move, arrange, addGroup, deleteGroup, addLink, deleteLink, referenceLink, openLinkEndpoint, closePane, renderPane, hide }) {
+export function Workspace({ panes, camera, groups, links, focusedId, setFocusedId, words, updateCamera, move, resize, arrange, addGroup, deleteGroup, addLink, deleteLink, referenceLink, openLinkEndpoint, closePane, renderPane }) {
   const area = useRef(null);
   const world = useRef(null);
   const drag = useRef(null);
@@ -150,7 +151,6 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
         }}>{panes.map(pane => <option key={pane.id} value={pane.id}>{pane.label}</option>)}</select>}
         {focused && <button type="button" onClick={() => locate(focused)}>{words.locatePane}</button>}
         {panes.length > 1 && <button type="button" onClick={() => fit()}>{words.fitPanes}</button>}
-        <button type="button" onClick={hide}>{words.hideWorkspace}</button>
       </div>
       {panes.length > 0 && <Organize {...{ panes, groups, selection, words, deleteGroup }}
         choose={setSelectedIds} fit={(ids = selection) => fit(ids)}
@@ -168,12 +168,14 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
         {panes.map(pane => {
           const { x, y } = movedPositions.get(pane.id);
           return <section key={pane.id} aria-label={pane.label} className="stem-workspace-pane" data-pane-id={pane.id}
-            data-selected={selection.has(pane.id) || undefined}
+            data-selected={selection.has(pane.id) || undefined} data-wide={pane.wide || undefined}
             style={{ transform: 'translate(' + x + 'px,' + y + 'px)', zIndex: focused?.id === pane.id ? 1 : undefined }}>
             <header className="stem-workspace-pane-head">
               <button className="stem-workspace-handle" type="button" title={words.movePane}
                 onClick={() => setFocusedId(pane.id)} onKeyDown={event => pressHandle(event, pane)}
                 onPointerDown={event => start(event, pane.id)} {...dragActions}>{pane.label}</button>
+              <div className="stem-workspace-pane-actions">
+              <button type="button" className="stem-workspace-size" onClick={() => resize(pane.id)}>{pane.wide ? words.boardNarrower : words.boardWider}</button>
               <button type="button" className="stem-workspace-remove" aria-label={words.closePane}
                 onClick={() => {
                   const next = new Set(selection);
@@ -181,6 +183,7 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
                   setSelectedIds(next);
                   closePane(pane.id);
                 }}>×</button>
+              </div>
             </header>
             {renderPane(pane)}
           </section>;

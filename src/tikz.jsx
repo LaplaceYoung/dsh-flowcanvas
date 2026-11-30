@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { DisclosureSummary } from './disclosure.jsx';
 import { FenceCodeBlock } from '@deepseek-ai/dsh-client-ui-primitives';
 import { tikzPath } from './tikz-protocol.mjs';
 
@@ -73,7 +74,7 @@ export function TikzFigure({ code, description, words, labels, inputActions, onR
     </div>
     {notice && <p className="stem-canvas-note" role="status">{notice}</p>}
     <details className="stem-source" open={render && !render.url ? true : undefined}>
-      <summary>{words.tikzSource}</summary>
+      <DisclosureSummary>{words.tikzSource}</DisclosureSummary>
       <FenceCodeBlock lang="latex" code={code} labels={labels.code} diff={false} />
     </details>
   </figure>;

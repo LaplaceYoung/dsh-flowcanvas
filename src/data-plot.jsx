@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { DisclosureSummary } from './disclosure.jsx';
 import { FenceCodeBlock } from '@deepseek-ai/dsh-client-ui-primitives';
 import { DataTable } from './data-table.jsx';
 import { logTicks, nearestSample, parseDataPlot, plotQuote, readingsAt, samplePositions } from './data-plot.mjs';
@@ -150,7 +151,7 @@ export function DataPlot({ spec, inputActions, words, selection }) {
       {notice && <span role="status" className="stem-canvas-note">{notice}</span>}
     </div>}
     <details className="stem-canvas-disclosure stem-data-source" onToggle={event => setShowData(event.currentTarget.open)}>
-      <summary>{words.plotData}</summary>
+      <DisclosureSummary>{words.plotData}</DisclosureSummary>
       {showData && spec.panels.map(panel => <DataTable key={panel.name} caption={panel.name}
         columns={[xTitle, words.plotSeries, axisLabel(panel.y), words.plotUncertainty]}
         rows={panel.series.flatMap(series => series.samples.map(([x, y, error]) => [x, series.name, y, error ?? '—']))} />)}
