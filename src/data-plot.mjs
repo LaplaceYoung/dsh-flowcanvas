@@ -4,16 +4,14 @@ export const dataPlotFence = 'stem-plot';
 const name = z.string().trim().min(1).max(100);
 const number = z.number().min(-1e100).max(1e100);
 const axis = z.strictObject({ label: name, unit: z.string().trim().min(1).max(24).optional() });
-const sample = z.tuple([number, number, z.number().min(0).max(1e100).optional()]);
+const uncertainty = z.number().min(0).max(1e100);
+const sample = z.tuple([number, number, uncertainty.optional()]);
+const sharedValue = z.union([number, z.tuple([number, uncertainty]), z.null()]);
+const mode = z.enum(['line', 'scatter']).default('line');
 const series = z.strictObject({
-  name,
-  mode: z.enum(['line', 'scatter']).default('line'),
-  samples: z.array(sample).min(1).max(160),
-}).superRefine(({ samples }, context) => {
-  const index = samples.findIndex(([x], index) => index > 0 && x <= samples[index - 1][0]);
-  if (index >= 0) {
-    context.addIssue({ code: 'custom', path: ['samples', index, 0], message: 'Use strictly increasing x values.' });
-  }
+  name, mode,
+  samples: z.array(sample).min(1).max(160).optional(),
+  values: z.array(sharedValue).min(1).max(160).optional(),
 });
 const unique = items => new Set(items.map(item => item.name)).size === items.length;
 const panel = z.strictObject({
@@ -23,20 +21,43 @@ const panel = z.strictObject({
 });
 const fields = {
   title: name,
-  x: axis.extend({ scale: z.enum(['linear', 'log']).optional() }),
+  x: axis.extend({
+    scale: z.enum(['linear', 'log']).optional(),
+    at: z.array(number).min(1).max(160).optional(),
+  }),
   panels: z.array(panel).min(1).max(3).refine(unique, 'Use unique panel names.'),
 };
 function validatePlot({ x, panels }, context) {
+  const { at } = x;
+  function validateAxis(points, path, indexedSamples = false) {
+    for (const [index, value] of points.entries()) {
+      const errorPath = indexedSamples ? [...path, index, 0] : [...path, index];
+      if (index > 0 && value <= points[index - 1]) {
+        context.addIssue({ code: 'custom', path: errorPath, message: 'Use strictly increasing x values.' });
+        return;
+      }
+      if (x.scale === 'log' && value < 1e-100) {
+        context.addIssue({ code: 'custom', path: errorPath, message: 'Use positive x values of at least 1e-100 on a log axis.' });
+        return;
+      }
+    }
+  }
+
+  if (at) validateAxis(at, ['x', 'at']);
   let count = 0;
   for (const [panelIndex, panel] of panels.entries()) {
-    for (const [seriesIndex, series] of panel.series.entries()) {
-      count += series.samples.length;
-      if (x.scale !== 'log') continue;
-      const index = series.samples.findIndex(([value]) => value < 1e-100);
-      if (index !== -1) context.addIssue({
-        code: 'custom', path: ['panels', panelIndex, 'series', seriesIndex, 'samples', index, 0],
-        message: 'Use positive x values of at least 1e-100 on a log axis.',
-      });
+    for (const [seriesIndex, { values, samples }] of panel.series.entries()) {
+      const path = ['panels', panelIndex, 'series', seriesIndex];
+      if (samples && !at && !values) {
+        validateAxis(samples.map(([position]) => position), [...path, 'samples'], true);
+        count += samples.length;
+      } else if (at && !samples && values?.length === at.length && values.some(value => value !== null)) {
+        count += values.filter(value => value !== null).length;
+      } else {
+        context.addIssue({ code: 'custom', path,
+          message: at ? 'Use values with one entry per x.at coordinate and at least one reading. Omit samples.'
+            : 'Give samples, or supply a shared x.at axis and use values.' });
+      }
     }
   }
   if (count > 720) context.addIssue({
@@ -44,9 +65,22 @@ function validatePlot({ x, panels }, context) {
   });
 }
 
+function normalizePlot({ x: { at, ...x }, panels, ...figure }) {
+  return { ...figure, x, panels: panels.map(panel => ({
+    ...panel,
+    series: panel.series.map(({ values, samples, ...trace }) => ({
+      ...trace,
+      samples: samples ?? values.flatMap((value, index) => {
+        if (value === null) return [];
+        return [Array.isArray(value) ? [at[index], ...value] : [at[index], value]];
+      }),
+    })),
+  })) };
+}
+
 export const dataPlotBlock = z.strictObject({ type: z.literal('plot'), ...fields })
-  .superRefine(validatePlot);
-export const dataPlot = z.strictObject(fields).superRefine(validatePlot);
+  .superRefine(validatePlot).transform(normalizePlot);
+export const dataPlot = z.strictObject(fields).superRefine(validatePlot).transform(normalizePlot);
 
 export function parseDataPlot(code) {
   if (code.length > 48_000) throw new Error('Plot exceeds the 48,000 character limit.');

@@ -7,6 +7,49 @@ import { parseSheet } from '../src/sheet.mjs';
 const fixture = await readFile(new URL('../examples/rc-measurements.md', import.meta.url), 'utf8');
 const source = fixture.match(/```stem-plot\n([\s\S]+?)\n```/)[1];
 
+test('shared coordinates reproduce legacy readings, missing samples and uncertainty inside Chat layouts', () => {
+  const legacy = parseDataPlot(source);
+  const at = samplePositions(legacy.panels);
+  const compact = { ...legacy, x: { ...legacy.x, at }, panels: legacy.panels.map(panel => ({
+    ...panel, series: panel.series.map(({ samples, ...series }) => {
+      const byX = new Map(samples.map(([x, y, error]) => [x, error === undefined ? y : [y, error]]));
+      return { ...series, values: at.map(x => byX.get(x) ?? null) };
+    }),
+  })) };
+  assert.deepEqual(parseDataPlot(JSON.stringify(compact)), legacy);
+  const plot = { type: 'plot', ...compact };
+  const sheet = parseSheet(JSON.stringify({ blocks: [{ type: 'pair', text: 'Compare the curves.', visual: plot }] }));
+  assert.deepEqual(sheet.blocks[0].visual, { type: 'plot', ...legacy });
+
+  const values = compact.panels[0].series[0].values;
+  compact.panels[0].series[0].values = values.slice(1);
+  assert.throws(() => parseDataPlot(JSON.stringify(compact)), /one entry per x.at coordinate/);
+  compact.panels[0].series[0].values = values;
+  compact.x.at = [...at.slice(0, -1), at.at(-2)];
+  assert.throws(() => parseDataPlot(JSON.stringify(compact)), /strictly increasing/);
+  compact.x.at = at;
+  compact.x.scale = 'log';
+  assert.throws(() => parseDataPlot(JSON.stringify(compact)), /positive x values/);
+});
+
+test('shared coordinates require a reading and reject a mixture of formats', () => {
+  const plot = {
+    title: 'Measured response',
+    x: { label: 'Frequency', scale: 'log', at: [10, 100] },
+    panels: [{ name: 'Response', y: { label: 'Gain' }, series: [
+      { name: 'Measured', values: [null, [8, 0.2]] },
+    ] }],
+  };
+  assert.deepEqual(parseDataPlot(JSON.stringify(plot)).panels[0].series[0].samples, [[100, 8, 0.2]]);
+
+  const series = plot.panels[0].series[0];
+  series.values = [null, null];
+  assert.throws(() => parseDataPlot(JSON.stringify(plot)), /at least one reading/);
+  series.values = [2, 8];
+  series.samples = [[10, 2], [100, 8]];
+  assert.throws(() => parseDataPlot(JSON.stringify(plot)), /Omit samples/);
+});
+
 test('linked panels share the gutter needed by the longest y-axis label', () => {
   const panels = [
     { series: [{ samples: [[0, 0], [1, 1]] }] },

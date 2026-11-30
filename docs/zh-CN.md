@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.18.0/dsh-stem-canvas-0.18.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.18.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.19.0/dsh-stem-canvas-0.19.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.19.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -59,11 +59,17 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.18.0.tgz"
 
 ## 让 Agent 生成内容
 
+教材原图可以用原生 Markdown 插到讲解段落后。网页用直接图片地址，PDF 裁图放入会话工作区后用相对路径，保留图号、替代文本和出处。DSH Web 已加载六个节章的 95 张图。窄屏可点开原生预览，密集标注需打开原图核对。[五门课的教材来源、逐图清单和裁图例子](../research/教材行内图覆盖.md)
+
+常用图可以让 Agent 加载短指南 `stem-chat`。用 `stem-chart` 比较分类数据或显示热力矩阵。条形图共用零线，热力矩阵保留单元格精确数值，用空值标记缺测。标题和说明紧跟讲解段落。窄屏下宽矩阵可在自己的区域内滚动。[Agent 短指南](../skills/stem-chat/SKILL.md) · [温升比较例题](../examples/thermal-comparison.md)
+
 用 `stem-derive` 将推导和图上的观察点联动。选择某一步，DSH 显示对应说明和 LaTeX 公式，并把图移到该步的采样点。宽屏图文并排，窄屏先读说明和公式。可以自由移动游标、回到本步观察点，或展开完整推导。「引用这一步」会把公式、本步读数和另选的采样点一起加到草稿。[串联 RLC 例题](../examples/rlc-resonance.md) · [DSH Web 固定回复实录](media/flowcanvas-guided-derivation.gif)
 
 用 `stem-plot` 绘制折线、散点和对称误差棒。在图上点选或用键盘移动滑块，可让最多三张图一起定位到同一时刻。读数来自原始采样，缺值显示「无采样」。「查看原始数据」展开数据表，「引用此采样点」将当前坐标、读数、单位和不确定度加到 DSH 草稿。用 `type: "plot"` 可在 `stem-sheet` 中将小图放在短段落旁。
 
 波特图等频率响应可设置 `x.scale` 为 `"log"`。横坐标用实际频率和单位，游标按图上距离选择最近的原始采样。
+
+多条曲线共用一组采样坐标时，把递增坐标写进 `x.at`，每条曲线只给一组 `values`。每项是读数、`[读数, 不确定度]` 或表示缺测的 `null`。各自使用不同坐标的曲线仍可用原来的 `samples` 格式。
 
 用 `stem-topology` 绘制控制框图、状态转移和依赖关系。节点支持中文，连线支持箭头、虚线和平行边。空间足够时从左往右阅读，窄屏改为纵排。点选节点或用 Tab 定位后按 Enter，即可查看相关连线。「引用此节点」把节点和连线加入草稿。用 `type: "topology"` 可把小图嵌进 `stem-sheet`。描述元件和实际接线时仍用 CircuitikZ。[Buck 电压反馈示例](../examples/buck-feedback.md)
 

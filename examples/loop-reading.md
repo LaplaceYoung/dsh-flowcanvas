@@ -22,17 +22,17 @@ At the crossover, the loop gain is 0 dB. The phase at that same frequency determ
       "visual": {
         "type": "plot",
         "title": "Measured loop response",
-        "x": {"label": "Frequency", "unit": "Hz", "scale": "log"},
+        "x": {"label": "Frequency", "unit": "Hz", "scale": "log", "at": [100, 1000, 10000, 100000, 1000000]},
         "panels": [
           {
             "name": "Loop gain magnitude",
             "y": {"label": "Gain above unity", "unit": "dB"},
-            "series": [{"name": "Example response", "samples": [[100, 41], [1000, 20], [10000, 0], [100000, -27], [1000000, -61]]}]
+            "series": [{"name": "Example response", "values": [41, 20, 0, -27, -61]}]
           },
           {
             "name": "Loop gain phase",
             "y": {"label": "Phase relative to the command signal", "unit": "°"},
-            "series": [{"name": "Example response", "samples": [[100, -82], [1000, -94], [10000, -128], [100000, -174], [1000000, -225]]}]
+            "series": [{"name": "Example response", "values": [-82, -94, -128, -174, -225]}]
           }
         ]
       }

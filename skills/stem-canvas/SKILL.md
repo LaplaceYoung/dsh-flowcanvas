@@ -1,9 +1,11 @@
 ---
 name: stem-canvas
-description: Embed a TeX figure, linked data plot, interactive topology, experiment, form, or HTML preview in a DSH reply, or revise a referenced element.
+description: Author TeX figures, interactive topologies, experiments, guided derivations, forms or interface previews in DSH, or revise a referenced object.
 ---
 
-Write the answer in Markdown and put each visual immediately after the paragraph that introduces it. Use a closed, top-level `canvas-object` JSON fence for a figure or preview that needs a workspace address or revisions. Give each object in the reply a unique lowercase `key`, a short title, and a readable summary.
+Write the answer in Markdown and put each visual immediately after the paragraph that introduces it. Load `stem-chat` for the short authoring guide to bar charts, heatmaps and shared-coordinate plots.
+
+Use a closed, top-level `canvas-object` JSON fence for a figure or preview that needs a workspace address or revisions. Give each object in the reply a unique lowercase `key`, a short title, and a readable summary.
 
 ```canvas-object
 {"schema":1,"op":"create","key":"buck","renderer":"power","title":"Buck converter","summary":"Ideal 24 V buck with variable duty cycle","props":{"type":"buck","inputVolt":24,"switchingHz":100000,"duty":0.5,"inductanceHenry":0.0001,"loadOhm":10}}
@@ -54,6 +56,8 @@ Use a top-level `stem-plot` fence for supplied data. State the trend or question
 ```
 
 Use 1–3 panels and 1–3 uniquely named series per panel. Each series has up to 160 strictly increasing x coordinates, with at most 720 samples in the figure. Write a sample as `[x,y]` or `[x,y,uncertainty]`, with nonnegative symmetric uncertainty in y units. Use `"mode":"scatter"` for independent readings and the default `"line"` for a connected curve. The shared cursor selects a supplied x coordinate. A quote contains `figure`, the selected `x`, and the `panels` with values and uncertainties. A `null` value means that series has no sample at that coordinate. [Linked-panel example](../../examples/rc-measurements.md)
+
+When the series share coordinates, put the ascending numbers in `x.at` once and give each series a `values` array of the same length. Use a number, `[reading,uncertainty]`, or `null` per coordinate. Use this form in `stem-derive` and plots inside sheets as well.
 
 Add `"scale":"log"` to `x` for a logarithmic horizontal axis. Supply the original positive coordinates of at least 1e-100, in the displayed unit. Put amplitude in dB and phase in degrees in separate panels for a Bode plot.
 

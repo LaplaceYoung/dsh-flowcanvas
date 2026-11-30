@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const nonblank = max => z.string().trim().min(1).max(max);
 const seq = z.number().int().nonnegative();
-const replyLanguage = z.enum(['tikz', 'stem-topology', 'stem-plot', 'stem-derive', 'stem-sheet',
+const replyLanguage = z.enum(['tikz', 'stem-topology', 'stem-plot', 'stem-chart', 'stem-derive', 'stem-sheet',
   'stem-lab', 'stem-form', 'a2ui', 'ag-ui-progress', 'diff']);
 const webAddress = nonblank(2048).refine(value => {
   try {

@@ -1,0 +1,1152 @@
+[
+  {
+    "section": "电路 · 串联谐振",
+    "number": "1",
+    "caption": "Figure 1: A series RLC circuit.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25775/clipboard_e7bbc1eed601254adf86c2e2d54191b99.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "2",
+    "caption": "Figure 2: Series impedance variation across frequency.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25776/clipboard_e63a2481c369de1773fef928d23455be1.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "3",
+    "caption": "Figure 3: Series current versus frequency.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25777/clipboard_e6546a9d75cc6eb5f4eb02167a5327a20.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "4",
+    "caption": "Figure 4: Normalized series current versus frequency.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25778/clipboard_eecd9632f54cbd7623d20f6c27a139749.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "5",
+    "caption": "Figure 5: Location of \\(f_1\\) and \\(f_2\\), and definition of bandwidth (BW).",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25779/clipboard_e3ffb8943b921e3fccd91192e17d491e8.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "6",
+    "caption": "Figure 6: Magnitude and phase of impedance for a variation of resistance.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25780/clipboard_e2c24ede76d00ad3459d9c95a99393580.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "7",
+    "caption": "Figure 7: Magnitude and phase of impedance for a variation of inductor/capacitor ratio.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25781/clipboard_e78edb354d216dfcb3a9701828c25a30c.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "8",
+    "caption": "Figure 8: Series resonance: component voltages for high \\(Q\\).",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25782/clipboard_e35d4548c7df3f16b3afd74bb266ebefa.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "9",
+    "caption": "Figure 9: Series resonance: component voltages for low \\(Q\\).",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25783/clipboard_e0b726dabd15d997ca0724df122d9ab30.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "10",
+    "caption": "Figure 10: Circuit for Example 1.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25784/clipboard_e3bd5d516082257bc2bc22bf0410e5d75.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "11",
+    "caption": "Figure 11: Inductor \\(Q\\) graph.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25785/clipboard_e193b7c4178aa4b4923d2804198cfb374.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "12",
+    "caption": "Figure 12: Circuit for Example 2.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25786/clipboard_e611636eefd8eff5a759e15c030d0c29f.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "13",
+    "caption": "Figure 13: The circuit of Example 2 in a simulator.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25787/clipboard_e8bbc68ad40210d41c70f6bc5be88f1ac.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "14",
+    "caption": "Figure 14: Voltage versus frequency for each of the three components of the circuit of Figure 13.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25788/clipboard_eecaae38473c3ba877b01c8166d502c34.png?revision=1"
+  },
+  {
+    "section": "电路 · 串联谐振",
+    "number": "15",
+    "caption": "Figure 15: Completed circuit design for Example 3.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/08%3A_Resonance/8.2%3A_Series_Resonance",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/25789/clipboard_e9aa81cc47eafd2177b58a7917400b8e7.png?revision=1"
+  },
+  {
+    "section": "模电 · 增强型 MOSFET",
+    "number": "1",
+    "caption": "Figure 1: E-MOSFET internal structure.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Semiconductor_Devices_-_Theory_and_Application_(Fiore)/12%3A_Metal_Oxide_Semiconductor_FETs_(MOSFETs)/12.4%3A_The_E-MOSFET",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/29480/clipboard_e11e2f6afa2fc9ef975e97f56011ae09d.png?revision=1"
+  },
+  {
+    "section": "模电 · 增强型 MOSFET",
+    "number": "2",
+    "caption": "Figure 2: E-MOSFET bias with electron flow.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Semiconductor_Devices_-_Theory_and_Application_(Fiore)/12%3A_Metal_Oxide_Semiconductor_FETs_(MOSFETs)/12.4%3A_The_E-MOSFET",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/29481/clipboard_e42bb25074240c0a5688b6a006b4f0064.png?revision=1"
+  },
+  {
+    "section": "模电 · 增强型 MOSFET",
+    "number": "3",
+    "caption": "Figure 3: Characteristic curve for E-MOSFET.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Semiconductor_Devices_-_Theory_and_Application_(Fiore)/12%3A_Metal_Oxide_Semiconductor_FETs_(MOSFETs)/12.4%3A_The_E-MOSFET",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/29482/clipboard_e4d12a71f36603b6a3ae7a7da7026b8e0.png?revision=1"
+  },
+  {
+    "section": "模电 · 增强型 MOSFET",
+    "number": "4",
+    "caption": "Figure 4: Construction of power Trench E-MOSFET.",
+    "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Semiconductor_Devices_-_Theory_and_Application_(Fiore)/12%3A_Metal_Oxide_Semiconductor_FETs_(MOSFETs)/12.4%3A_The_E-MOSFET",
+    "credit": "James M. Fiore",
+    "image": "https://eng.libretexts.org/@api/deki/files/29483/clipboard_ecab0fb4dd507c2deec3d5ac1309eaef8.png?revision=1"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "1",
+    "caption": "D 锁存器时序",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04185.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "2",
+    "caption": "上升沿 D 触发器时序",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04186.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "3",
+    "caption": "下降沿 D 触发器时序",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04187.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "4",
+    "caption": "窄脉冲检测时序",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04188.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "5",
+    "caption": "延时继电器梯形图与波形",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04189.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "6",
+    "caption": "上升沿脉冲检测门电路与波形",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04190.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "7",
+    "caption": "下降沿脉冲检测门电路与波形",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04191.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "8",
+    "caption": "S–R 触发器门电路与状态表",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04192.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "9",
+    "caption": "S–R 触发器梯形图",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04193.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "10",
+    "caption": "上升沿触发器符号",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04194.png"
+  },
+  {
+    "section": "数电 · 边沿触发器",
+    "number": "11",
+    "caption": "下降沿触发器符号",
+    "source": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/DIGI_10.html#xtocid92234",
+    "credit": "Tony R. Kuphaldt",
+    "image": "https://www.ibiblio.org/kuphaldt/electricCircuits/Digital/04195.png"
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.1",
+    "caption": "Figure 5.1: KCL",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 2,
+    "cropPt": [
+      244.54,
+      507.41,
+      330.98,
+      585.24
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.2",
+    "caption": "Figure 5.2: KVL",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 3,
+    "cropPt": [
+      244.0,
+      340.75,
+      403.16,
+      496.63
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.3",
+    "caption": "Figure 5.3: DC/DC Converter",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 4,
+    "cropPt": [
+      64.0,
+      562,
+      515.01,
+      685.33
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.4",
+    "caption": "Figure 5.4: Buck (down) Converter",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 6,
+    "cropPt": [
+      154.0,
+      277.26,
+      421.42,
+      369.96
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.5",
+    "caption": "Figure 5.5: Change the Location of Source and Load",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 7,
+    "cropPt": [
+      100.34,
+      110.51,
+      546.79,
+      321.31
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.6",
+    "caption": "Figure 5.6: Boost (up) Converter",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 7,
+    "cropPt": [
+      100.0,
+      464,
+      459.38,
+      561.99
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.7",
+    "caption": "Figure 5.7: Boost (up) Converter Drawn Left to Right",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 8,
+    "cropPt": [
+      64.02,
+      220,
+      423.38,
+      314.25
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.8",
+    "caption": "Figure 5.8: Direct Canonical Cell",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 8,
+    "cropPt": [
+      208.0,
+      477.13,
+      369.36,
+      574.88
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.9",
+    "caption": "Figure 5.9: MOSFET",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 9,
+    "cropPt": [
+      208.0,
+      137.18,
+      440.8,
+      275.55
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.10",
+    "caption": "Figure 5.10: BJT",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 9,
+    "cropPt": [
+      250.1,
+      335.07,
+      423.91,
+      407.94
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.11",
+    "caption": "Figure 5.11: Combine Elements 1",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 9,
+    "cropPt": [
+      295.42,
+      523.24,
+      387.76,
+      625.71
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.12",
+    "caption": "Figure 5.12: Combine Elements 2",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 10,
+    "cropPt": [
+      276.16,
+      111.29,
+      320.43,
+      213.84
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.13",
+    "caption": "Figure 5.13: Combine Elements 3",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 10,
+    "cropPt": [
+      257.07,
+      304.66,
+      318.61,
+      415.32
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.14",
+    "caption": "Figure 5.14: Canonical Cell",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 10,
+    "cropPt": [
+      220.06,
+      529.82,
+      355.76,
+      649.67
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.15",
+    "caption": "Figure 5.15: Indirect DC/DC Converter",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 11,
+    "cropPt": [
+      100.0,
+      120.15,
+      545.85,
+      387.01
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.16",
+    "caption": "Figure 5.16: “Buck/Boost” or “up/down” converter",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 12,
+    "cropPt": [
+      154.0,
+      118.88,
+      423.34,
+      233.31
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.17",
+    "caption": "Figure 5.17: Averaged Circuit Variables",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 13,
+    "cropPt": [
+      100.0,
+      111.16,
+      546.09,
+      248.38
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.18",
+    "caption": "Figure 5.18: Big L, C",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 13,
+    "cropPt": [
+      190.0,
+      427.29,
+      459.34,
+      560.53
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.19",
+    "caption": "Figure 5.19: Direct Converters",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 14,
+    "cropPt": [
+      64.0,
+      110.17,
+      511.44,
+      218.15
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.20",
+    "caption": "Figure 5.20: Indirect Converters (neglecting ripple)",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 15,
+    "cropPt": [
+      100.0,
+      110.09,
+      546.14,
+      248.44
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.21",
+    "caption": "Figure 5.21: Direct Converters (neglecting ripple)",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 15,
+    "cropPt": [
+      100.0,
+      409.57,
+      549.33,
+      517.57
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.22",
+    "caption": "Figure 5.22: Boost Converter Ripple",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 16,
+    "cropPt": [
+      100.0,
+      480.55,
+      475.02,
+      595.13
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.23",
+    "caption": "Figure 5.23: Capacitor Voltage Ripple",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 17,
+    "cropPt": [
+      208.4,
+      109.67,
+      437.11,
+      222.85
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.24",
+    "caption": "Figure 5.24: Ripple Model with Capacitor",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 17,
+    "cropPt": [
+      172.0,
+      246,
+      474.37,
+      470.84
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.25",
+    "caption": "Figure 5.25: Ripple",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 18,
+    "cropPt": [
+      64.0,
+      196,
+      515.01,
+      291.11
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.26",
+    "caption": "Figure 5.26: Ripple Model with Inductor",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 18,
+    "cropPt": [
+      136.0,
+      353,
+      438.37,
+      578.92
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.27",
+    "caption": "Figure 5.27: Ripple Ratios",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 19,
+    "cropPt": [
+      244.0,
+      417.31,
+      405.21,
+      517.56
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.28",
+    "caption": "Figure 5.28: Boost Converter Waveforms",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 22,
+    "cropPt": [
+      64.0,
+      110.05,
+      512.4,
+      367.98
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.29",
+    "caption": "Figure 5.29: Changing R and L",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 23,
+    "cropPt": [
+      176.59,
+      109.86,
+      475.91,
+      236.81
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.30",
+    "caption": "Figure 5.30: Diﬀerent Operating Conditions",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 24,
+    "cropPt": [
+      193.69,
+      111.77,
+      405.79,
+      413.3
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.31",
+    "caption": "Figure 5.31: DCM Operation Model",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 25,
+    "cropPt": [
+      136.0,
+      364.67,
+      511.02,
+      580.48
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.32",
+    "caption": "Figure 5.32: Parasitic Ringing",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 26,
+    "cropPt": [
+      64.0,
+      497.76,
+      510.45,
+      617.62
+    ]
+  },
+  {
+    "section": "电力电子 · DC/DC 变换器",
+    "number": "5.33",
+    "caption": "Figure 5.33: Design in DCM",
+    "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch5/",
+    "credit": "MIT 6.334",
+    "pdfPage": 27,
+    "cropPt": [
+      142.17,
+      112.98,
+      510.19,
+      255.09
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "1",
+    "caption": "Figure 1: Axial View of an Induction Machine",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 2,
+    "cropPt": [
+      161.18,
+      49.09,
+      459.85,
+      282.49
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "2",
+    "caption": "Figure 2: Equivalent Circuit",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 7,
+    "cropPt": [
+      215.91,
+      88.96,
+      370.75,
+      164.17
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "3",
+    "caption": "Figure 3: Torque and Power vs. Speed for Example Motor",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 10,
+    "cropPt": [
+      113.16,
+      53.78,
+      500.61,
+      368.27
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "4",
+    "caption": "Figure 4: Rotor Equivalent Circuit",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 15,
+    "cropPt": [
+      64.0,
+      464,
+      548.05,
+      543.23
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "5",
+    "caption": "Figure 5: Eﬀect of Skew on Equivalent Circuit",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 17,
+    "cropPt": [
+      64.01,
+      555,
+      454.12,
+      631.3
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "6",
+    "caption": "Figure 6: Stator Slot Geometry for Leakage Calculation",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 19,
+    "cropPt": [
+      184.6,
+      433,
+      433.82,
+      624.92
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "7",
+    "caption": "Figure 7: Single Slot",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 22,
+    "cropPt": [
+      64.0,
+      291,
+      432.24,
+      472.31
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "8",
+    "caption": "Figure 8: Slot Geometry Notation",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 24,
+    "cropPt": [
+      64.0,
+      213,
+      377.0,
+      391.55
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "9",
+    "caption": "Figure 9: Slot Impedance Ladder Network",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 25,
+    "cropPt": [
+      64.0,
+      199,
+      421.47,
+      273.83
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "10",
+    "caption": "Figure 10: Double Slot",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 26,
+    "cropPt": [
+      244.05,
+      42.84,
+      388.1,
+      170.0
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "11",
+    "caption": "Figure 11: Equivalent Circuit: Double Bar",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 26,
+    "cropPt": [
+      64.0,
+      387,
+      429.13,
+      464.15
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "12",
+    "caption": "Figure 12: Equivalent Circuit: Double Cage Rotor",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 27,
+    "cropPt": [
+      215.91,
+      88.84,
+      413.11,
+      164.17
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "13",
+    "caption": "Figure 13: Equivalent Circuit",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 36,
+    "cropPt": [
+      215.91,
+      466.6,
+      370.75,
+      541.81
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "14",
+    "caption": "Figure 14: Induction Machine Torque-Speed Curves",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 37,
+    "cropPt": [
+      64.0,
+      298,
+      484.53,
+      526.62
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "15",
+    "caption": "Figure 15: Idealized Circuit: Ignore Armature Resistance",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 38,
+    "cropPt": [
+      228.52,
+      88.96,
+      351.67,
+      166.38
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "16",
+    "caption": "Figure 16: Idealized Equivalent",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 38,
+    "cropPt": [
+      228.52,
+      242.28,
+      351.67,
+      324.3
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "17",
+    "caption": "Figure 17: Idealized Torque-Speed Curves: Zero Stator Resistance",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 39,
+    "cropPt": [
+      181.01,
+      254.31,
+      485.07,
+      486.4
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "18",
+    "caption": "Figure 18: Torque-Capability Curve For An Induction Motor",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 40,
+    "cropPt": [
+      181.01,
+      163.82,
+      485.07,
+      395.92
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "19",
+    "caption": "Figure 19: Idealized Torque Capability Curve: Zero Stator Resistance",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 41,
+    "cropPt": [
+      198.26,
+      55.87,
+      462.63,
+      274.69
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "20",
+    "caption": "Figure 20: Field Oriented Controller",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 46,
+    "cropPt": [
+      132.3,
+      218.87,
+      479.04,
+      520.01
+    ]
+  },
+  {
+    "section": "电机 · 异步电机",
+    "number": "21",
+    "caption": "Figure 21: Extended Equivalent Circuit",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter8/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 47,
+    "cropPt": [
+      183.39,
+      130.84,
+      463.69,
+      547.19
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "1",
+    "caption": "Figure 1: Elementary Machine Model: Axial View",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 1,
+    "cropPt": [
+      165.35,
+      482.65,
+      378.85,
+      645.58
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "2",
+    "caption": "Figure 2: Round Rotor Synchronous Machine Equivalent Circuit",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 6,
+    "cropPt": [
+      80.92,
+      545,
+      425.61,
+      637.48
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "3",
+    "caption": "Figure 3: Motor Operation, Over- and Under- Excited",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 7,
+    "cropPt": [
+      192.63,
+      521.05,
+      495.41,
+      652.3
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "4",
+    "caption": "Figure 4: Generator Operation, Over- and Under- Excited",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 8,
+    "cropPt": [
+      182.79,
+      111.95,
+      496.73,
+      239.03
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "5",
+    "caption": "Figure 5: Synchronous Machine Phasor Addition",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 9,
+    "cropPt": [
+      213.7,
+      91.43,
+      394.2,
+      281.03
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "6",
+    "caption": "Figure 6: Synchronous Generator Capability Diagram",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 11,
+    "cropPt": [
+      215.7,
+      133.57,
+      372.7,
+      299.87
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "7",
+    "caption": "Figure 7: Synchronous Machine Vee Curve",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 12,
+    "cropPt": [
+      90.62,
+      127.65,
+      519.26,
+      374.54
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "8",
+    "caption": "Figure 8: Cartoon of a Salient Pole Synchronous Machine",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 13,
+    "cropPt": [
+      163.52,
+      104.7,
+      368.9,
+      296.09
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "9",
+    "caption": "Figure 9: Resolution of Terminal Voltage",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 13,
+    "cropPt": [
+      213.1,
+      321.31,
+      342.2,
+      485.02
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "10",
+    "caption": "Figure 10: Phasor Diagram: Salient Pole Machine",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 14,
+    "cropPt": [
+      64.0,
+      397,
+      478.38,
+      617.86
+    ]
+  },
+  {
+    "section": "电机 · 同步电机",
+    "number": "11",
+    "caption": "Figure 11: Torque-Angle Curves: Round Rotor and Salient Pole Machines",
+    "source": "https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/resources/mit6_685f13_chapter4/",
+    "credit": "James L. Kirtley Jr., MIT 6.685",
+    "pdfPage": 15,
+    "cropPt": [
+      74.22,
+      203,
+      567.93,
+      524.8
+    ]
+  }
+]

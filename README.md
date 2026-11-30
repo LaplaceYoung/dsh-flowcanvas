@@ -8,7 +8,7 @@ FlowCanvas extends [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-ha
 
 ## Demo
 
-![Panning across resource cards, zooming around the pointer, and fitting the board in DSH Web](docs/media/flowcanvas-infinite-canvas.gif)
+![Reading a temperature comparison in DSH Chat and scrolling a heatmap by keyboard at 390 pixels](docs/media/flowcanvas-chat-charts.gif)
 
 Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 
@@ -17,13 +17,13 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 
 - **Read an explanation** · [Guided RLC derivation](docs/media/flowcanvas-guided-derivation.gif) · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Linked data plots](docs/media/flowcanvas-linked-plots.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
 - **Interact in the reply** · [A2UI components](docs/media/flowcanvas-a2ui.gif) · [Native forms](docs/media/flowcanvas-native-forms.gif) · [Streaming progress](docs/media/flowcanvas-ag-ui-progress.gif)
-- **Use the workspace** · [Find cards](docs/media/flowcanvas-board-navigation.gif) · [Annotate a website and file](docs/media/flowcanvas-board-comments.gif) · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
+- **Use the workspace** · [Pan and zoom](docs/media/flowcanvas-infinite-canvas.gif) · [Find cards](docs/media/flowcanvas-board-navigation.gif) · [Annotate a website and file](docs/media/flowcanvas-board-comments.gif) · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
 
 </details>
 
 ## What you can do
 
-- **Read scientific figures in Chat.** Render TikZ, CircuitikZ, and PGFPlots alongside the explanation. Use linked plots with shared cursors, uncertainties, and exact readings. Select a step to follow the derivation or a node to trace a topology.
+- **Read scientific figures in Chat.** Render TikZ, CircuitikZ, and PGFPlots alongside the explanation. Compare categories with zero-based bars and read numeric heatmaps. Use linked plots with shared cursors, uncertainties, and exact readings.
 - **Interact with an experiment or interface.** Vary RC and power-converter parameters, fill in native forms, use A2UI previews, or follow streamed AG-UI progress. Reference the current readings or selection in the composer.
 - **Review work in Canvas.** Arrange websites, files, recorded code diffs, and figures from the conversation on a panning and zooming workspace. Compare versions, or group and connect related cards.
 - **Ask with context.** Mark a spot on a website or select lines from a file or diff. Save your comments individually, then put the ones you want to discuss into one DSH draft.
@@ -33,13 +33,13 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.18.0/dsh-stem-canvas-0.18.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.18.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.19.0/dsh-stem-canvas-0.19.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.19.0.tgz"
 ```
 
 Restart DSH Web and open a conversation. In **Chat**, try asking the Agent:
 
-> Use stem-canvas to explain an RC low-pass. Let me vary the resistance and select a capacitor, then show how the cutoff changes.
+> Use stem-chat to explain an RC step response. Show capacitor voltage and charging current with a shared time axis, and tell me what to look for before each figure.
 
 For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CLI with `--profile desktop`. The install identifier is `dsh-stem-canvas`.
 
@@ -60,6 +60,7 @@ Card positions and saved comments stay with the conversation in the current brow
 | [RC step response](examples/rc-measurements.md) | Compare voltage and current at the same time, inspect simulated uncertainty, and reference the exact sample. |
 | [RLC resonance](examples/rlc-resonance.md) | Follow the equations from capacitive behavior to resonance and half power, with a CircuitikZ schematic and linked amplitude and phase plots. |
 | [Loop gain and phase margin](examples/loop-reading.md) | Read captioned equations beside the explanation, then use the shared cursor in a full-width, two-panel Bode plot. |
+| [Thermal comparison](examples/thermal-comparison.md) | Compare signed temperature changes, then find missing readings in a matrix of load and ambient temperature. |
 | [Buck voltage feedback](examples/buck-feedback.md) | Follow a negative-feedback loop, select the sense node, and reference its incoming and outgoing signals. |
 | [RC sweep progress](examples/ag-ui-progress.md) | Follow the stage checklist and percentage as AG-UI events arrive, then reopen the transcript to see the final state. |
 | [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
@@ -73,6 +74,8 @@ Card positions and saved comments stay with the conversation in the current brow
 
 `stem-sheet` defines reading layouts. Pair a short passage with a captioned LaTeX formula or compact visual, and use a stacked pair for wide figures. `stem-lab` renders controls, calculated values, and parameter sweeps. `stem-form` renders text, bounded number, choice, and checkbox fields. Each action validates its own fields and adds a snapshot of them to the DSH composer. Review the draft, add any follow-up, and send it when you are ready. `canvas-object` gives a figure or HTML preview an address so it can be quoted, expanded, or revised. See the [Agent guide](skills/stem-canvas/SKILL.md) for examples and schema details.
 
+Use DSH Markdown images for original textbook figures. Link an image URL or crop a PDF figure into a workspace image. Keep the figure number and source beside it. A DSH Web replay loaded all 95 figures in the [textbook figure catalog](research/教材行内图覆盖.md), covering six selected sections in circuits, analog and digital electronics, power electronics, and electrical machines. On narrow screens, the native preview fits the viewport. Open the source image to inspect dense labels.
+
 ## TikZ figures
 
 Use one figure per `tikz` fence. A `tikzpicture` can be used directly. When the figure needs a package, add a preamble and a document body as in the [TeX examples](examples/tikz-figures.md). The compiler supplies the standalone document class. Add a first-line `% alt:` description for screen readers.
@@ -82,6 +85,8 @@ The host uses [Node-TikZJax](https://github.com/prinsss/node-tikzjax) to compile
 Use a `type: "tikz"` visual in `stem-sheet` to put a diagram beside a short passage on wide screens. In Canvas, `renderer: "tikz"` gives a diagram an address and versions. Quote the current figure to pass its address, version, and TeX source to the Agent. A candidate can be applied once its preview has rendered. Undo restores the earlier version in Canvas and in any live workspace panes.
 
 ## Linked data plots
+
+For aligned series, list the increasing coordinates once in `x.at` and use `values` for each series. Each entry is a number, `[reading, uncertainty]`, or `null` for a missing sample. Existing `samples` arrays remain supported for independently spaced readings. The bundled [stem-chat skill](skills/stem-chat/SKILL.md) gives the Agent a short guide to this format, bar charts, heatmaps, and reading layouts. Use [stem-canvas](skills/stem-canvas/SKILL.md) for TeX, interactive experiments, and object revisions.
 
 Use a `stem-plot` fence for line or scatter data. Each panel has its own vertical scale and shares the horizontal axis. Click a plot or use the slider with the arrow keys to select an input coordinate. The readout shows the supplied sample and its symmetric uncertainty. A series with no sample at that coordinate shows **No sample**.
 

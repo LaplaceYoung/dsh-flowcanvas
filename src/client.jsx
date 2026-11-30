@@ -12,6 +12,8 @@ import { Widget } from './widget.jsx';
 import { Lab } from './lab.jsx';
 import { DataPlot, DataPlotFence } from './data-plot.jsx';
 import { dataPlotFence } from './data-plot.mjs';
+import { Chart, ChartFence } from './chart.jsx';
+import { chartFence } from './chart.mjs';
 import { DataTable } from './data-table.jsx';
 import { DerivationFence } from './derivation.jsx';
 import { derivationFence } from './derivation.mjs';
@@ -92,6 +94,7 @@ const dictionaries = {
     plotSample: 'Selected sample', plotData: 'Show source data', plotSeries: 'Series',
     plotUncertainty: 'Uncertainty (±)', plotMissing: 'No sample', plotReference: 'Reference this sample',
     plotError: 'Could not display this plot.',
+    chartError: 'Could not display this chart.', chartSource: 'Show chart source',
     plotLogScale: 'log scale', derivationSteps: 'Derivation steps', derivationStep: 'Derivation step',
     derivationCheckpoint: 'Go to checkpoint',
     derivationReference: 'Reference this step', derivationFull: 'Read the full derivation',
@@ -175,6 +178,7 @@ const dictionaries = {
     plotSample: '所选采样点', plotData: '查看原始数据', plotSeries: '数据系列',
     plotUncertainty: '不确定度（±）', plotMissing: '无采样', plotReference: '引用此采样点',
     plotError: '无法显示此数据图',
+    chartError: '无法显示这张比较图。', chartSource: '查看图表源码',
     plotLogScale: '对数刻度', derivationSteps: '推导步骤', derivationStep: '推导步骤',
     derivationCheckpoint: '跳到本步观察点',
     derivationReference: '引用这一步', derivationFull: '查看完整推导',
@@ -354,6 +358,7 @@ function Sheet({ code, labels, words, inputActions }) {
     if (block.type === 'table') return <DataTable key={key} {...block} />;
     if (block.type === 'formula') return <Formula key={key} {...block} labels={labels} />;
     if (block.type === 'plot') return <DataPlot key={key} spec={block} {...{ words, inputActions }} />;
+    if (block.type === 'chart') return <Chart key={key} spec={block} words={words} />;
     if (block.type === 'topology') return <Topology key={key + code} spec={block} {...{ words, inputActions }} />;
     if (block.type === 'lab') return <Lab key={key} spec={block} words={words} />;
     if (block.type === 'form') return <Form key={key} spec={block} {...{ words, inputActions }} />;
@@ -402,6 +407,12 @@ function InlineDataPlot({ code, streaming, useStemLocale, inputActions }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   if (streaming) return <p role="status">{words.pending}</p>;
   return <div className="stem-canvas-inline"><DataPlotFence code={code} labels={labelsFor(words)} {...{ words, inputActions }} /></div>;
+}
+
+function InlineChart({ code, streaming, useStemLocale }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  if (streaming) return <p role="status">{words.pending}</p>;
+  return <div className="stem-canvas-inline"><ChartFence code={code} labels={labelsFor(words)} words={words} /></div>;
 }
 
 function InlineDerivation({ code, streaming, useStemLocale, inputActions }) {
@@ -657,6 +668,9 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     if (fence.lang === dataPlotFence) return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <DataPlotFence code={fence.code} {...{ labels, words, inputActions }} />;
+    if (fence.lang === chartFence) return fence.streaming
+      ? <p role="status">{words.pending}</p>
+      : <ChartFence code={fence.code} {...{ labels, words }} />;
     if (fence.lang === topologyFence) return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <TopologyFence code={fence.code} {...{ labels, words, inputActions }} />;
@@ -827,6 +841,10 @@ export function apply(ctx) {
     name: fenceSlot, key: dataPlotFence, id: 'stem-canvas/data-plot',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineDataPlot));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: chartFence, id: 'stem-canvas/chart',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineChart));
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
     name: fenceSlot, key: derivationFence, id: 'stem-canvas/derivation',
     inject: () => ({ hooks: { stemLocale: locale } }),

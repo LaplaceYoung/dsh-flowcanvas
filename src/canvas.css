@@ -46,6 +46,84 @@
 .stem-reading-equation { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
 .stem-reading-equation .katex-display { margin-block: .5em; text-align: start; }
 .stem-reading-equation .katex-display > .katex { width: max-content; text-align: start; }
+.stem-reading-chart {
+  --stem-chart-accent: var(--dsw-alias-link, #417fb6);
+  --stem-chart-paper: var(--dsw-alias-bg-layer-1, Canvas);
+  container: stem-chart / inline-size;
+  min-width: 0; max-width: 680px; margin: 12px 0 16px;
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+.stem-canvas-pair-visual > .stem-reading-chart { margin-block: 0; }
+.stem-reading-chart figcaption { margin-block-end: 8px; font-weight: 500; }
+.stem-chart-unit, .stem-chart-note, .stem-heatmap-legend { color: var(--dsw-alias-label-secondary, currentColor); }
+.stem-chart-note, .stem-heatmap-legend { font-size: .88em; }
+.stem-reading-chart .stem-chart-note { margin-block: 8px 0; }
+.stem-reading-chart .stem-bars {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 9px 12px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) max-content;
+}
+.stem-bars > li {
+  display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
+  align-items: center; row-gap: 3px; margin: 0;
+}
+.stem-bar-value { text-align: end; }
+.stem-bar-track {
+  position: relative; display: block; height: 12px;
+  background: var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, currentColor 8%, transparent));
+  border-radius: 3px;
+}
+.stem-bar-track::after, .stem-bar-mark {
+  content: ""; position: absolute; border-radius: 2px;
+}
+.stem-bar-track::after {
+  inset-block: -2px; inset-inline-start: clamp(0px, var(--stem-zero), calc(100% - 1px));
+  width: 1px; background: var(--dsw-alias-label-secondary, currentColor);
+}
+.stem-bar-mark { inset-block: 1px; background: var(--stem-chart-accent); }
+@container stem-chart (max-width: 400px) {
+  .stem-reading-chart .stem-bars { grid-template-columns: minmax(0, 1fr) auto; }
+  .stem-bar-value { grid-column: 2; grid-row: 1; }
+  .stem-bar-track { grid-column: 1 / -1; grid-row: 2; }
+}
+.stem-heatmap-scroll { max-width: 100%; overflow: auto; overscroll-behavior-x: contain; }
+.stem-heatmap-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.stem-reading-chart .stem-heatmap {
+  width: 100%; margin: 0; border-spacing: 2px; border-collapse: separate; display: table;
+}
+.stem-heatmap :is(th, td) {
+  min-width: 64px; max-width: 136px; padding: 6px 7px; border: 0;
+  font-weight: 400; text-align: center; vertical-align: middle;
+}
+.stem-heatmap thead th, .stem-heatmap tbody th { color: var(--dsw-alias-label-secondary, currentColor); }
+.stem-heatmap tbody th, .stem-heatmap thead td {
+  position: sticky; inset-inline-start: 0; z-index: 1;
+  background: var(--stem-chart-paper); text-align: start;
+}
+.stem-reading-chart .stem-heatmap tbody th {
+  min-width: min(8rem, 42cqi);
+  max-width: min(12rem, 42cqi);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.stem-heatmap tbody td {
+  background: color-mix(in srgb, var(--stem-chart-accent) var(--stem-heat), var(--stem-chart-paper));
+  border-radius: 3px;
+}
+.stem-heatmap tbody td[data-missing] {
+  background: var(--stem-chart-paper);
+  color: var(--dsw-alias-label-secondary, currentColor);
+}
+.stem-heatmap-legend { display: flex; align-items: center; gap: 6px; width: fit-content; margin-block-start: 6px; }
+.stem-heatmap-gradient {
+  width: 52px; height: 8px; border-radius: 3px;
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--stem-chart-accent) 12%, var(--stem-chart-paper)),
+    color-mix(in srgb, var(--stem-chart-accent) 40%, var(--stem-chart-paper)));
+}
+.stem-chart-sr {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
 .stem-canvas-table-scroll { min-width: 0; overflow-x: auto; }
 .stem-canvas-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .stem-canvas-table caption { font-weight: 500; padding-block-end: 6px; text-align: start; }
