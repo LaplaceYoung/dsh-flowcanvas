@@ -25,6 +25,8 @@ For line or scatter data on a shared x axis, write the x coordinates once, in in
 {"title":"RC step","x":{"label":"Time","unit":"ms","at":[0,1,2]},"panels":[{"name":"Output","y":{"label":"Voltage","unit":"V"},"series":[{"name":"Model","values":[0,3.16,4.32]}]}]}
 ```
 
-For a textbook original, use `![Figure number and what it shows](image-URL-or-workspace-path)` and cite its source. Use a direct image URL or a cropped workspace image for a PDF figure.
+Generate diagrams with a transparent background and let the Chat theme supply the ink. For a textbook original, cite the source and use a Markdown image with a descriptive figure number and alt text. Use a direct image URL or a cropped workspace image for a PDF figure.
+
+Wrap one Markdown image in a `stem-lineart` fence for verified dark-on-white monochrome line drawings, equations, or timing diagrams. Keep photos, colored plots, and images with meaningful color in plain Markdown.
 
 Load `stem-canvas` for TikZ or CircuitikZ, control diagrams, interactive experiments, guided derivations, custom interfaces, or object revisions.

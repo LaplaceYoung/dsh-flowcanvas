@@ -15,6 +15,19 @@
 .stem-canvas :where(img) { background: transparent; border-radius: 0; max-width: 100%; height: auto; }
 .stem-canvas-sheet { container: stem-sheet / inline-size; margin-block: 12px 20px; }
 .stem-canvas-inline .stem-canvas-sheet { margin-block: 0; }
+[data-chat-node-key] :is(p, li, td, th, blockquote) :is(
+  img[loading="lazy"][referrerpolicy="no-referrer"],
+  button:has(> img[loading="lazy"][referrerpolicy="no-referrer"])
+),
+.stem-lineart :is(img, button) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.stem-lineart { color: var(--dsw-alias-label-primary, currentColor); }
+.stem-lineart-filter { position: absolute; }
+.stem-lineart img { filter: var(--stem-ink-filter); }
 .stem-canvas-sheet h2 { margin: 0 0 10px; }
 .stem-canvas-power h3 { margin: 0 0 10px; }
 .stem-canvas-grid {

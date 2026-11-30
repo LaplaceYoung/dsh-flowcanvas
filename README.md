@@ -33,8 +33,8 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.19.0/dsh-stem-canvas-0.19.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.19.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.19.1/dsh-stem-canvas-0.19.1.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.19.1.tgz"
 ```
 
 Restart DSH Web and open a conversation. In **Chat**, try asking the Agent:
@@ -75,6 +75,8 @@ Card positions and saved comments stay with the conversation in the current brow
 `stem-sheet` defines reading layouts. Pair a short passage with a captioned LaTeX formula or compact visual, and use a stacked pair for wide figures. `stem-lab` renders controls, calculated values, and parameter sweeps. `stem-form` renders text, bounded number, choice, and checkbox fields. Each action validates its own fields and adds a snapshot of them to the DSH composer. Review the draft, add any follow-up, and send it when you are ready. `canvas-object` gives a figure or HTML preview an address so it can be quoted, expanded, or revised. See the [Agent guide](skills/stem-canvas/SKILL.md) for examples and schema details.
 
 Use DSH Markdown images for original textbook figures. Link an image URL or crop a PDF figure into a workspace image. Keep the figure number and source beside it. A DSH Web replay loaded all 95 figures in the [textbook figure catalog](research/教材行内图覆盖.md), covering six selected sections in circuits, analog and digital electronics, power electronics, and electrical machines. On narrow screens, the native preview fits the viewport. Open the source image to inspect dense labels.
+
+Chat images display without an added background or frame. For a monochrome drawing with dark ink on white paper, wrap one Markdown image in a `stem-lineart` fence to show its strokes in the active theme on a transparent background. Click to view the original. Use plain Markdown for photos and figures with meaningful color.
 
 ## TikZ figures
 

@@ -14,6 +14,8 @@ import { DataPlot, DataPlotFence } from './data-plot.jsx';
 import { dataPlotFence } from './data-plot.mjs';
 import { Chart, ChartFence } from './chart.jsx';
 import { chartFence } from './chart.mjs';
+import { LineArt } from './line-art.jsx';
+import { lineArtFence } from './line-art.mjs';
 import { DataTable } from './data-table.jsx';
 import { DerivationFence } from './derivation.jsx';
 import { derivationFence } from './derivation.mjs';
@@ -95,6 +97,8 @@ const dictionaries = {
     plotUncertainty: 'Uncertainty (±)', plotMissing: 'No sample', plotReference: 'Reference this sample',
     plotError: 'Could not display this plot.',
     chartError: 'Could not display this chart.', chartSource: 'Show chart source',
+    lineArtPending: 'Preparing figure…',
+    lineArtError: 'Use one Markdown image with a description.', lineArtSource: 'Show figure source',
     plotLogScale: 'log scale', derivationSteps: 'Derivation steps', derivationStep: 'Derivation step',
     derivationCheckpoint: 'Go to checkpoint',
     derivationReference: 'Reference this step', derivationFull: 'Read the full derivation',
@@ -179,6 +183,8 @@ const dictionaries = {
     plotUncertainty: '不确定度（±）', plotMissing: '无采样', plotReference: '引用此采样点',
     plotError: '无法显示此数据图',
     chartError: '无法显示这张比较图。', chartSource: '查看图表源码',
+    lineArtPending: '正在准备插图…',
+    lineArtError: '请使用一张带描述的 Markdown 图片', lineArtSource: '查看插图源码',
     plotLogScale: '对数刻度', derivationSteps: '推导步骤', derivationStep: '推导步骤',
     derivationCheckpoint: '跳到本步观察点',
     derivationReference: '引用这一步', derivationFull: '查看完整推导',
@@ -413,6 +419,13 @@ function InlineChart({ code, streaming, useStemLocale }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   if (streaming) return <p role="status">{words.pending}</p>;
   return <div className="stem-canvas-inline"><ChartFence code={code} labels={labelsFor(words)} words={words} /></div>;
+}
+
+function InlineLineArt({ code, streaming, useStemLocale }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  return <div className="stem-canvas-inline">
+    <LineArt {...{ code, streaming, words }} labels={labelsFor(words)} />
+  </div>;
 }
 
 function InlineDerivation({ code, streaming, useStemLocale, inputActions }) {
@@ -671,6 +684,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     if (fence.lang === chartFence) return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <ChartFence code={fence.code} {...{ labels, words }} />;
+    if (fence.lang === lineArtFence) return <LineArt {...fence} {...{ labels, words }} />;
     if (fence.lang === topologyFence) return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <TopologyFence code={fence.code} {...{ labels, words, inputActions }} />;
@@ -845,6 +859,10 @@ export function apply(ctx) {
     name: fenceSlot, key: chartFence, id: 'stem-canvas/chart',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineChart));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: lineArtFence, id: 'stem-canvas/line-art',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineLineArt));
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
     name: fenceSlot, key: derivationFence, id: 'stem-canvas/derivation',
     inject: () => ({ hooks: { stemLocale: locale } }),
