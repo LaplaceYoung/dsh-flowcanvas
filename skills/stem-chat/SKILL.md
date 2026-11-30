@@ -29,6 +29,8 @@ For line or scatter data on a shared x axis, write the x coordinates once, in in
 
 Use the publisher's image URL for a textbook figure. For a PDF, render its page region to a workspace PNG with the bundled `tools/pdf-figure.py` (Python with PyMuPDF) or an available PDF renderer. Run the tool from the session workspace with `--page N --clip LEFT TOP RIGHT BOTTOM --output ./figures/name.png --alt "Figure description"`. Pages start at 1. Bounds are in PDF points from the displayed page's upper left. Inspect the crop for axes, labels and subfigures, then paste the emitted Markdown after the reading cue and cite the original.
 
+For an op-amp or rectifier figure, look up the chapter and figure number in the [electronics inventory](../../research/模电与电力电子教材图清单.json). Use the listed image or PDF crop for textbook comparison. For a derivation, use short CircuitikZ topology or PGFPlots expressions as in the [electronics example](../../examples/electronics-textbook-reading.md). Keep synchronous circuit and waveform panels together.
+
 Use `stem-lineart` (export with `--lineart`) for verified dark-on-white monochrome drawings. Use `stem-lineart contrast` (`--contrast`) for transparent color diagrams whose dark labels or lines need contrast in the dark theme. Use plain Markdown for photos and opaque color figures.
 
 Load `stem-canvas` for TeX package examples, control diagrams, interactive experiments, guided derivations, custom interfaces, or object revisions.

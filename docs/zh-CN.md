@@ -7,7 +7,7 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.20.0/dsh-stem-canvas-0.20.0.tgz
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.20.1/dsh-stem-canvas-0.20.1.tgz
 dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.20.0.tgz"
 ```
 
@@ -68,6 +68,8 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.20.0.tgz"
 | `html-figure 420x112` | 写静态 HTML 或内嵌 SVG，尺寸单位为像素。支持部分内联 CSS，包括网格和弹性布局。用 `currentColor` 让文字和线条随主题换色，用 `<!-- alt: ... -->` 描述图片。尺寸范围为 32×24 至 1200×900，源码限 12 KiB。此路径仅处理静态内容，适合做波形、图解和组件样式预览。 |
 
 教材原图可以放在指引读图的段落后。网页直接引用图片地址。PDF 可用 `pdf-figure.py` 从页码和坐标导出透明 PNG，并生成 Markdown。矢量图、照片和手写扫描件都可以走这条流程。[大学教材来源、逐图清单和裁图命令](../research/大学理工科教材图复现.md)
+
+[模电与电力电子教材图](../research/模电与电力电子教材图.md)收录 Fiore 运放整章与 MIT 两章整流讲义的 64 张图，包含练习电路、仿真截图和多联时序图。[源码例题](../examples/electronics-textbook-reading.md)可在正文渲染反相放大器、增益公式与全波整流波形。
 
 正文图片默认无外加底色和边框。单色图用 `stem-lineart` 去纸底并随主题换色，透明彩图用 `stem-lineart contrast` 在深色下增强轮廓，照片用普通 Markdown。点击可打开原生预览。
 

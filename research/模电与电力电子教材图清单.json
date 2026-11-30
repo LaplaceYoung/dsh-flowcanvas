@@ -1,0 +1,536 @@
+{
+  "opAmp": [
+    {
+      "section": "4.1",
+      "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Operational_Amplifiers_and_Linear_Integrated_Circuits_-_Theory_and_Application_(Fiore)/04%3A_Basic_Op_Amp_Circuits/4.01%3A_Introduction",
+      "figures": []
+    },
+    {
+      "section": "4.2",
+      "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Operational_Amplifiers_and_Linear_Integrated_Circuits_-_Theory_and_Application_(Fiore)/04%3A_Basic_Op_Amp_Circuits/4.02%3A_Inverting_and_Noninverting_Amplifiers",
+      "figures": [
+        {
+          "id": "4.2.1",
+          "alt": "Noninverting voltage amplifier.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24267/4.2.1.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.2",
+          "alt": "Noninverting circuit for Example 1.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24268/4.2.2.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.3",
+          "alt": "Noninverting design for Example 2.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24271/4.2.3.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.4",
+          "alt": "Voltage follower for Example 3.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24269/4.2.4.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.5",
+          "alt": "Multistage circuit for Example 4.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24270/4.2.5.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.6",
+          "alt": "A basic parallel-parallel amplifier.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24272/4.2.6.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.7",
+          "alt": "Inverting voltage amplifier.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24274/4.2.7.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.8",
+          "alt": "Analysis of the inverting amplifier from Figure 7.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24284/4.2.8.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.9",
+          "alt": "Inverting amplifier for Example 9.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24273/4.2.9.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.10a",
+          "alt": "Multisim simulation of the simple op amp model for Example 6. a. Schematic.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24292/4.2.10.png?revision=1",
+          "mode": "original"
+        },
+        {
+          "id": "4.2.10b",
+          "alt": "Multisim simulation of the simple op amp model for Example 6. b. Output listing.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24289/4.2.11.png?revision=1",
+          "mode": "original"
+        },
+        {
+          "id": "4.2.11",
+          "alt": "Musical instrument preamplifier for Example 7.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24288/4.2.12.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.12",
+          "alt": "Voltage-to-current transducer.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24276/4.2.13.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.13",
+          "alt": "Voltage-to-current transducer for Example 9.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24280/4.2.14.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.14a",
+          "alt": "Voltage-to-current transducer simulation schematic.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24297/4.2.15.png?revision=1",
+          "mode": "original"
+        },
+        {
+          "id": "4.2.14b",
+          "alt": "Simulation results.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24293/4.2.16.png?revision=1",
+          "mode": "original"
+        },
+        {
+          "id": "4.2.15",
+          "alt": "DC voltmeter for Example 10.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24277/4.2.17.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.16",
+          "alt": "Inverting current amplifier",
+          "image": "https://eng.libretexts.org/@api/deki/files/24286/4.2.18.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.17",
+          "alt": "Current amplifier for Example 11.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24279/4.2.19.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.18",
+          "alt": "Current amplifier design for Example 12.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24275/4.2.20.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.19",
+          "alt": "Summing amplifier.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24281/4.2.21.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.20",
+          "alt": "Summing amplifier for Example 13.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24278/4.2.22.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.21",
+          "alt": "Audio mixer.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24290/4.2.23.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.22",
+          "alt": "Noninverting summing amplifier.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24285/4.2.24.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.23",
+          "alt": "Channel 1 input equivalent circuit.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24298/4.2.25.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.24",
+          "alt": "Buffered and isolated noninverting summing amplifier.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24296/4.2.26.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.25",
+          "alt": "Differential amplifier candidate.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24294/4.2.27.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.26",
+          "alt": "Differential amplifier with compensation for mismatched gains.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24282/4.2.28.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.27",
+          "alt": "Difference amplifier for Example 15.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24283/4.2.29.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.28",
+          "alt": "Adder-subtractor.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24291/4.2.30.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.29",
+          "alt": "Adjustable inverter/ noninverter.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24295/4.2.31.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2.30",
+          "alt": "Inverter/noninverter analysis.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24287/4.2.32.png?revision=1",
+          "mode": "lineart"
+        }
+      ]
+    },
+    {
+      "section": "4.3",
+      "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Operational_Amplifiers_and_Linear_Integrated_Circuits_-_Theory_and_Application_(Fiore)/04%3A_Basic_Op_Amp_Circuits/4.03%3A_Single_Supply_Biasing",
+      "figures": [
+        {
+          "id": "4.3.1",
+          "alt": "Single-supply bias in a noninverting amplifier.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24299/4.3.1.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.3.2",
+          "alt": "Improved bias for the circuit in Figure 1.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24301/4.3.2.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.3.3",
+          "alt": "Single-supply inverting amplifier.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24300/4.3.3.png?revision=1",
+          "mode": "lineart"
+        }
+      ]
+    },
+    {
+      "section": "4.4",
+      "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Operational_Amplifiers_and_Linear_Integrated_Circuits_-_Theory_and_Application_(Fiore)/04%3A_Basic_Op_Amp_Circuits/4.04%3A_Current_Boosting",
+      "figures": [
+        {
+          "id": "4.4.1",
+          "alt": "Current boosting.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24302/4.4.1.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.4.2a",
+          "alt": "Current booster simulation schematic.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24304/4.4.2.png?revision=1",
+          "mode": "original"
+        },
+        {
+          "id": "4.4.2b",
+          "alt": "Simulation of output waveform.",
+          "image": "https://eng.libretexts.org/@api/deki/files/24303/4.4.3.png?revision=1",
+          "mode": "original"
+        }
+      ]
+    },
+    {
+      "section": "4.5",
+      "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Operational_Amplifiers_and_Linear_Integrated_Circuits_-_Theory_and_Application_(Fiore)/04%3A_Basic_Op_Amp_Circuits/4.5%3A_Summary",
+      "figures": []
+    },
+    {
+      "section": "4.6",
+      "source": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Operational_Amplifiers_and_Linear_Integrated_Circuits_-_Theory_and_Application_(Fiore)/04%3A_Basic_Op_Amp_Circuits/4.6%3A_Problems",
+      "figures": [
+        {
+          "id": "4.6.1",
+          "alt": "带负载的同相电压放大器",
+          "image": "https://eng.libretexts.org/@api/deki/files/24311/4.6.1.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6.2",
+          "alt": "两级同相电压放大器",
+          "image": "https://eng.libretexts.org/@api/deki/files/24312/4.6.2.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6.3",
+          "alt": "带负载的反相电压放大器",
+          "image": "https://eng.libretexts.org/@api/deki/files/24313/4.6.3.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6.4",
+          "alt": "两级反相电压放大器",
+          "image": "https://eng.libretexts.org/@api/deki/files/24314/4.6.4.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6.5",
+          "alt": "输入直接接反相端的反馈电路",
+          "image": "https://eng.libretexts.org/@api/deki/files/24315/4.6.5.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6.6",
+          "alt": "带电流表的电压电流转换电路",
+          "image": "https://eng.libretexts.org/@api/deki/files/24316/4.6.6.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6.7",
+          "alt": "由电流源驱动的电流放大器",
+          "image": "https://eng.libretexts.org/@api/deki/files/24317/4.6.7.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6.8",
+          "alt": "带电阻匹配网络的差分放大器",
+          "image": "https://eng.libretexts.org/@api/deki/files/24318/4.6.8.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6.9",
+          "alt": "交流耦合的单电源同相放大器",
+          "image": "https://eng.libretexts.org/@api/deki/files/24320/4.6.9.png?revision=1",
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6.10",
+          "alt": "含二极管偏置的推挽输出级",
+          "image": "https://eng.libretexts.org/@api/deki/files/24319/4.6.10.png?revision=1",
+          "mode": "lineart"
+        }
+      ]
+    }
+  ],
+  "rectifiers": [
+    {
+      "chapter": 2,
+      "title": "Introduction to Rectifiers",
+      "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/chp2/",
+      "pdf": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/0628c2bcc2c6922aa21b9f5145708dd9_chp2.pdf",
+      "figures": [
+        {
+          "id": "2.1",
+          "alt": "半波整流电路与输入、输出电压波形",
+          "pdfPage": 2,
+          "cropPt": [
+            100,
+            439,
+            480,
+            553
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "2.2",
+          "alt": "含交流侧电感的半波整流电路",
+          "pdfPage": 3,
+          "cropPt": [
+            206,
+            414,
+            445,
+            509
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "2.3",
+          "alt": "以等效恒流负载分析导通电路",
+          "pdfPage": 4,
+          "cropPt": [
+            173,
+            116,
+            408,
+            220
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "2.4",
+          "alt": "换流期间的电路等效路径",
+          "pdfPage": 4,
+          "cropPt": [
+            173,
+            368,
+            408,
+            467
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "2.5",
+          "alt": "含换流过渡的整流支路电流波形",
+          "pdfPage": 5,
+          "cropPt": [
+            201,
+            116,
+            439,
+            258
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "2.6",
+          "alt": "电压、电流对齐的换流波形与导通区间",
+          "pdfPage": 6,
+          "cropPt": [
+            172,
+            115,
+            415,
+            406
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "2.7",
+          "alt": "直流侧戴维南等效电路与负载特性",
+          "pdfPage": 7,
+          "cropPt": [
+            134,
+            114,
+            514,
+            254
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "2.8",
+          "alt": "全桥整流原理图与全桥、半波负载特性",
+          "pdfPage": 7,
+          "cropPt": [
+            134,
+            392,
+            514,
+            522
+          ],
+          "mode": "lineart"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "title": "Phase-Controlled Rectifiers",
+      "source": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/resources/ch4/",
+      "pdf": "https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/b723de93cdebf0553e39becf39e16f08_ch4.pdf",
+      "figures": [
+        {
+          "id": "4.1",
+          "alt": "晶闸管符号与阳极、阴极、门极标注",
+          "pdfPage": 2,
+          "cropPt": [
+            196,
+            460,
+            375,
+            585
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "4.2",
+          "alt": "晶闸管相位控制电路、输出电压和门极脉冲",
+          "pdfPage": 3,
+          "cropPt": [
+            131,
+            295,
+            515,
+            530
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "4.3",
+          "alt": "二极管桥电路、输出波形及器件导通区间",
+          "pdfPage": 4,
+          "cropPt": [
+            99,
+            113,
+            478,
+            231
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "4.4",
+          "alt": "全控晶闸管桥、输出波形及两组门极脉冲",
+          "pdfPage": 4,
+          "cropPt": [
+            97,
+            329,
+            478,
+            584
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "4.5",
+          "alt": "平均输出电压与触发角关系及整流、逆变象限",
+          "pdfPage": 5,
+          "cropPt": [
+            130,
+            162,
+            512,
+            335
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "4.6",
+          "alt": "相控整流器的电压、电流与基波相位关系",
+          "pdfPage": 5,
+          "cropPt": [
+            205,
+            475,
+            426,
+            608
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "4.7",
+          "alt": "交流侧电抗下的桥式整流电路与换流重叠波形",
+          "pdfPage": 6,
+          "cropPt": [
+            89,
+            354,
+            483,
+            590
+          ],
+          "mode": "lineart"
+        },
+        {
+          "id": "4.8",
+          "alt": "不同触发角下平均电压随换流损耗参数变化",
+          "pdfPage": 7,
+          "cropPt": [
+            229,
+            333,
+            421,
+            478
+          ],
+          "mode": "lineart"
+        }
+      ]
+    }
+  ]
+}

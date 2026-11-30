@@ -33,7 +33,7 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.20.0/dsh-stem-canvas-0.20.0.tgz
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.20.1/dsh-stem-canvas-0.20.1.tgz
 dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.20.0.tgz"
 ```
 
@@ -78,6 +78,8 @@ Card positions and saved comments stay with the conversation in the current brow
 ### Textbook figures
 
 Use Markdown images for publisher assets. For a PDF, run [`pdf-figure.py`](tools/pdf-figure.py) with PyMuPDF to export a page or figure crop as a transparent workspace PNG and get a ready-to-paste Markdown reference. It renders vector diagrams, embedded photos, and scanned handwriting. Keep the figure number and source beside the image. [Reproduce a crop and browse the textbook coverage](research/大学理工科教材图复现.md)
+
+Browse [64 figures from Fiore’s op-amp chapter and MIT’s two rectifier chapters](research/模电与电力电子教材图.md). Try the [electronics reading example](examples/electronics-textbook-reading.md) for a CircuitikZ inverting amplifier, a LaTeX gain equation, and a PGFPlots rectifier waveform.
 
 Chat images display without an added background or frame. Use `stem-lineart` for dark ink on white paper, or `stem-lineart contrast` to preserve the colors of a transparent chart and make its outlines easier to read in dark mode. Use plain Markdown for photos. Click an image to open the native preview.
 
