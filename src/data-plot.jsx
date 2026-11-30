@@ -1,0 +1,158 @@
+import { useId, useMemo, useState } from 'react';
+import { FenceCodeBlock } from '@deepseek-ai/dsh-client-ui-primitives';
+import { DataTable } from './data-table.jsx';
+import { nearestSample, parseDataPlot, plotQuote, readingsAt, samplePositions } from './data-plot.mjs';
+
+const width = 440;
+const left = 65, right = 404, top = 15, bottom = 113;
+const ticks = [0, 0.25, 0.5, 0.75, 1];
+const dash = [undefined, '5 3', '2 3'];
+
+const axisLabel = ({ label, unit }) => unit ? label + ' (' + unit + ')' : label;
+const tickLabel = value => String(Number(value.toPrecision(4)));
+
+function scaleDomain(min, max) {
+  if (min !== max) return [min, max];
+  const margin = Math.abs(min) / 10 || 1;
+  return [min - margin, max + margin];
+}
+
+function Mark({ x, y, index, size = 2.5 }) {
+  if (index === 1) return <rect x={x - size} y={y - size} width={2 * size} height={2 * size} fill="currentColor" />;
+  if (index === 2) return <path d={`M${x} ${y - size} l${size} ${size} l${-size} ${size} l${-size} ${-size} Z`} fill="currentColor" />;
+  return <circle cx={x} cy={y} r={size} fill="currentColor" />;
+}
+
+function PlotPanel({ panel, positions, position, showX, choose, xTitle }) {
+  const [minX, maxX] = scaleDomain(positions[0], positions.at(-1));
+  const points = panel.series.flatMap(series => series.samples);
+  const [minY, maxY] = scaleDomain(
+    Math.min(...points.map(([, y, error = 0]) => y - error)),
+    Math.max(...points.map(([, y, error = 0]) => y + error)),
+  );
+  const px = x => left + (right - left) * ((x - minX) / (maxX - minX));
+  const py = y => bottom - (bottom - top) * ((y - minY) / (maxY - minY));
+  const selectedX = px(position);
+  const height = showX ? 143 : 124;
+
+  function selectPoint(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width * width;
+    const y = (event.clientY - rect.top) / rect.height * height;
+    if (x < left - 10 || x > right + 10 || y < 0 || y > bottom + 10) return;
+    choose(nearestSample(positions, minX + (x - left) / (right - left) * (maxX - minX)));
+  }
+
+  return <div className="stem-data-panel">
+    <div className="stem-data-panel-heading">
+      <span>{panel.name} <span className="stem-data-axis">· {axisLabel(panel.y)}</span></span>
+      <ul className="stem-data-legend">
+        {panel.series.map((series, index) => <li key={series.name} data-series={index}>
+          <svg aria-hidden="true" viewBox="0 0 24 12" width="24" height="12">
+            {series.mode === 'line' && <path d="M1 6H23" stroke="currentColor" strokeDasharray={dash[index]} />}
+            <Mark x={12} y={6} index={index} />
+          </svg>
+          <span>{series.name}</span>
+        </li>)}
+      </ul>
+    </div>
+    <svg className="stem-data-chart" dir="ltr" viewBox={`0 0 ${width} ${height}`} width={width} height={height}
+      role="img" aria-label={panel.name + ' · ' + axisLabel(panel.y) + ' / ' + xTitle} onClick={selectPoint}>
+      <g className="stem-data-ticks">
+        {ticks.map(tick => {
+          const x = left + (right - left) * tick;
+          const y = bottom - (bottom - top) * tick;
+          return <g key={tick}>
+            <path d={`M${left} ${y}H${right}M${x} ${top}V${bottom}`} />
+            <text x={left - 7} y={y} dominantBaseline="middle" textAnchor="end">{tickLabel(minY + (maxY - minY) * tick)}</text>
+            {showX && <text x={x} y={bottom + 19} textAnchor="middle">{tickLabel(minX + (maxX - minX) * tick)}</text>}
+          </g>;
+        })}
+      </g>
+      <path className="stem-data-axis-line" d={`M${left} ${top}V${bottom}H${right}`} />
+      <path className="stem-data-cursor-line" d={`M${selectedX} ${top}V${bottom}`} />
+      {panel.series.map(({ name, samples, mode }, index) => <g data-series={index} key={name}>
+        {mode === 'line' && <polyline className="stem-data-trace" strokeDasharray={dash[index]}
+          points={samples.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} />}
+        {samples.map(([x, y, error]) => {
+          const selected = x === position;
+          if (!selected && mode === 'line' && samples.length > 1 && error === undefined) return null;
+          const cx = px(x), cy = py(y);
+          const cap = 3.5;
+          return <g key={x}>
+            {error > 0 && <path className="stem-data-whisker"
+              d={`M${cx - cap} ${py(y + error)}h${cap * 2}m${-cap} 0V${py(y - error)}m${-cap} 0h${cap * 2}`} />}
+            <Mark x={cx} y={cy} index={index} size={selected ? 4.25 : 2.5} />
+          </g>;
+        })}
+      </g>)}
+    </svg>
+    {showX && <div className="stem-data-x-axis">{xTitle}</div>}
+  </div>;
+}
+
+const readValue = ({ value, uncertainty }, missing) =>
+  value === null ? missing : uncertainty === undefined ? value : value + ' ± ' + uncertainty;
+
+export function DataPlot({ spec, inputActions, words }) {
+  const id = useId();
+  const positions = useMemo(() => samplePositions(spec.panels), [spec.panels]);
+  const [index, setIndex] = useState(0);
+  const [notice, setNotice] = useState('');
+  const [showData, setShowData] = useState(false);
+  const position = positions[Math.min(index, positions.length - 1)];
+  const panels = readingsAt(spec.panels, position);
+  const xTitle = axisLabel(spec.x);
+
+  function choose(index) {
+    setIndex(index);
+    setNotice('');
+  }
+  function reference() {
+    const quote = plotQuote(spec, position, panels, words.plotSample);
+    setNotice(inputActions.insertQuote(quote.text, quote.summary) ? words.drafted : words.tryAgain);
+  }
+
+  return <figure className="stem-data-plot" aria-labelledby={id}>
+    <figcaption id={id}>{spec.title}</figcaption>
+    <div className="stem-data-panels">
+      {spec.panels.map((panel, index) => <PlotPanel key={panel.name} {...{ panel, position, positions, choose, xTitle }}
+        showX={index === spec.panels.length - 1} />)}
+    </div>
+    <div className="stem-data-selection">
+      {positions.length > 1 && <label htmlFor={id + '-cursor'}>{words.plotSample} · {xTitle}</label>}
+      {positions.length === 1 && <span>{words.plotSample} · {xTitle}</span>}
+      <span className="stem-data-position">{position}</span>
+      {positions.length > 1 && <input id={id + '-cursor'} type="range" dir="ltr" min="0" max={positions.length - 1}
+        value={Math.min(index, positions.length - 1)} aria-valuetext={position + (spec.x.unit ? ' ' + spec.x.unit : '')}
+        onChange={event => choose(Number(event.currentTarget.value))} />}
+    </div>
+    <dl className="stem-data-readings">
+      {panels.flatMap(panel => panel.series.map(series => <div key={JSON.stringify([panel.name, series.name])}>
+        <dt>{panel.name} · {series.name}</dt>
+        <dd>{readValue(series, words.plotMissing)}{series.value !== null && panel.y.unit && ' ' + panel.y.unit}</dd>
+      </div>))}
+    </dl>
+    {inputActions && <div className="stem-canvas-actions">
+      <button type="button" onClick={reference}>{words.plotReference}</button>
+      {notice && <span role="status" className="stem-canvas-note">{notice}</span>}
+    </div>}
+    <details className="stem-canvas-disclosure stem-data-source" onToggle={event => setShowData(event.currentTarget.open)}>
+      <summary>{words.plotData}</summary>
+      {showData && spec.panels.map(panel => <DataTable key={panel.name} caption={panel.name}
+        columns={[xTitle, words.plotSeries, axisLabel(panel.y), words.plotUncertainty]}
+        rows={panel.series.flatMap(series => series.samples.map(([x, y, error]) => [x, series.name, y, error ?? '—']))} />)}
+    </details>
+  </figure>;
+}
+
+export function DataPlotFence({ code, words, labels, inputActions }) {
+  const result = useMemo(() => {
+    try { return { spec: parseDataPlot(code) }; }
+    catch (error) { return { error: error.message }; }
+  }, [code]);
+  return result.spec ? <DataPlot key={code} spec={result.spec} {...{ words, inputActions }} /> : <>
+    <p role="status">{words.plotError} · {result.error}</p>
+    <FenceCodeBlock lang="json" code={code} labels={labels.code} diff={false} />
+  </>;
+}

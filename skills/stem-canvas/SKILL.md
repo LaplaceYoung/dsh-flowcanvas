@@ -1,9 +1,9 @@
 ---
 name: stem-canvas
-description: Embed a TeX figure, experiment, form, or HTML preview in a DSH reply, or revise a referenced element.
+description: Embed a TeX figure, linked data plot, experiment, form, or HTML preview in a DSH reply, or revise a referenced element.
 ---
 
-Write the answer in Markdown. Put each interactive object immediately after the paragraph that introduces it. Use a closed, top-level `canvas-object` JSON fence. Give each object in the reply a unique lowercase `key`, a short title, and a readable summary.
+Write the answer in Markdown and put each visual immediately after the paragraph that introduces it. Use a closed, top-level `canvas-object` JSON fence for a figure or preview that needs a workspace address or revisions. Give each object in the reply a unique lowercase `key`, a short title, and a readable summary.
 
 ```canvas-object
 {"schema":1,"op":"create","key":"buck","renderer":"power","title":"Buck converter","summary":"Ideal 24 V buck with variable duty cycle","props":{"type":"buck","inputVolt":24,"switchingHz":100000,"duty":0.5,"inductanceHenry":0.0001,"loadOhm":10}}
@@ -44,6 +44,14 @@ Use `stem-lab` for calculations driven by controls. It uses native controls and 
 - `range` requires `min`, `max`, `step`, and a step-aligned `initial`. `choice` needs `options` with a label and unique numeric value plus a matching numeric `initial`. A `toggle` has a Boolean `initial` and contributes 0 or 1 to formulas.
 - Formulas take finite numbers, input IDs, or IDs of earlier results. Binary operations are `add`, `subtract`, `multiply`, `divide`, `power`, `minimum`, and `maximum`. Unary operations are `sqrt`, `exp`, `log10`, `sin`, `cos`, and `abs`. Angles are in radians. Add `"hidden":true` to intermediate results.
 - An optional `plot` sweeps one range input across its bounds while holding other inputs at their current values. Keep the result defined across that range. Use up to eight controls and sixteen results.
+
+Use a top-level `stem-plot` fence for supplied data. State the trend or question in the preceding Markdown and label simulated readings. Give related quantities with different units their own panels on the same x axis. For a single compact plot beside prose, add `"type":"plot"` to the same object and place it in a `stem-sheet` pair.
+
+```stem-plot
+{"title":"RC step response","x":{"label":"Time","unit":"ms"},"panels":[{"name":"Capacitor","y":{"label":"Voltage","unit":"V"},"series":[{"name":"Ideal","samples":[[0,0],[1,3.16],[2,4.32]]},{"name":"Simulated","mode":"scatter","samples":[[1,3.05,0.18],[2,4.28,0.11]]}]}]}
+```
+
+Use 1–3 panels and 1–3 uniquely named series per panel. Each series has up to 160 strictly increasing x coordinates, with at most 720 samples in the figure. Write a sample as `[x,y]` or `[x,y,uncertainty]`, with nonnegative symmetric uncertainty in y units. Use `"mode":"scatter"` for independent readings and the default `"line"` for a connected curve. The shared cursor selects a supplied x coordinate. A quote contains `figure`, the selected `x`, and the `panels` with values and uncertainties. A `null` value means that series has no sample at that coordinate. [Linked-panel example](../../examples/rc-measurements.md)
 
 Use `stem-form` when the reader needs to make choices before continuing the conversation. Each action validates and adds its declared fields to the user's draft as a snapshot. Use a specific action label such as “Compare density”. A sheet can include the same object by adding `"type":"form"`.
 

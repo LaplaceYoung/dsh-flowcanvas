@@ -8,6 +8,9 @@ import { conversationRows, parseSheet } from './sheet.mjs';
 import { applyVersion, currentVersion, indexObjects, objectFence, objectQuote, parseObject, undoVersion } from './objects.mjs';
 import { Widget } from './widget.jsx';
 import { Lab } from './lab.jsx';
+import { DataPlot, DataPlotFence } from './data-plot.jsx';
+import { dataPlotFence } from './data-plot.mjs';
+import { DataTable } from './data-table.jsx';
 import { Form } from './form.jsx';
 import { parseForm } from './form.mjs';
 import { TikzFigure } from './tikz.jsx';
@@ -77,6 +80,9 @@ const dictionaries = {
     unavailableStorage: 'Workspace changes could not be saved on this device.',
     resetLab: 'Reset inputs', undefinedLab: 'Undefined', labOperatingPoint: 'Current input',
     labPlotDomain: 'The result is undefined for part of this sweep.',
+    plotSample: 'Selected sample', plotData: 'Show source data', plotSeries: 'Series',
+    plotUncertainty: 'Uncertainty (±)', plotMissing: 'No sample', plotReference: 'Reference this sample',
+    plotError: 'Could not display this plot.',
     formLabel: 'Form', formHint: 'Actions add the form values to your draft.',
     formInvalid: 'Check the required fields and allowed ranges.',
     tikzFigure: 'TeX figure', tikzCompiling: 'Preparing the TeX figure…', tikzSource: 'TeX source',
@@ -129,6 +135,9 @@ const dictionaries = {
     unavailableStorage: '此设备未能保存工作区变更。',
     resetLab: '重置参数', undefinedLab: '未定义', labOperatingPoint: '当前输入',
     labPlotDomain: '扫描范围内有些取值的结果未定义。',
+    plotSample: '所选采样点', plotData: '查看原始数据', plotSeries: '数据系列',
+    plotUncertainty: '不确定度（±）', plotMissing: '无采样', plotReference: '引用此采样点',
+    plotError: '无法显示此数据图',
     tikzFigure: 'TeX 图形', tikzCompiling: '正在准备 TeX 图形…', tikzSource: 'TeX 源码',
     formLabel: '表单', formHint: '操作会将表单值加入草稿', formInvalid: '请检查必填项和数值范围',
     tikzError: '无法渲染 TeX 图形。', tikzRetry: '重试', tikzDownload: '下载 SVG',
@@ -244,18 +253,6 @@ function ObjectPreview({ version, values, onValue, inputActions, words, labels }
   </>;
 }
 
-function DataTable({ caption, columns, rows }) {
-  return <div className="stem-canvas-table-scroll">
-    <table className="stem-canvas-table">
-      <caption>{caption}</caption>
-      <thead><tr>{columns.map((label, index) => <th key={index} scope="col">{label}</th>)}</tr></thead>
-      <tbody>{rows.map((row, index) => <tr key={index}>{row.map((cell, column) =>
-        <td key={column} className={typeof cell === 'number' ? 'is-number' : undefined}>{cell}</td>
-      )}</tr>)}</tbody>
-    </table>
-  </div>;
-}
-
 function LabFence({ code, words, labels }) {
   const result = useMemo(() => {
     try { return { spec: parseLab(code) }; }
@@ -291,6 +288,7 @@ function Sheet({ code, labels, words, inputActions }) {
     if (block.type === 'markdown') return <div key={key}><MarkdownText text={block.text} labels={labels} omitHtml /></div>;
     if (block.type === 'html') return <Widget key={key} {...block} />;
     if (block.type === 'table') return <DataTable key={key} {...block} />;
+    if (block.type === 'plot') return <DataPlot key={key} spec={block} {...{ words, inputActions }} />;
     if (block.type === 'lab') return <Lab key={key} spec={block} words={words} />;
     if (block.type === 'form') return <Form key={key} spec={block} {...{ words, inputActions }} />;
     if (block.type === 'tikz') return <TikzFigure key={key + block.source} code={block.source} description={block.alt}
@@ -331,6 +329,12 @@ function InlineLab({ code, streaming, useStemLocale }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   if (streaming) return <p role="status">{words.pending}</p>;
   return <div className="stem-canvas-inline"><LabFence code={code} words={words} labels={labelsFor(words)} /></div>;
+}
+
+function InlineDataPlot({ code, streaming, useStemLocale, inputActions }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  if (streaming) return <p role="status">{words.pending}</p>;
+  return <div className="stem-canvas-inline"><DataPlotFence code={code} labels={labelsFor(words)} {...{ words, inputActions }} /></div>;
 }
 
 function InlineForm({ code, streaming, useStemLocale, inputActions }) {
@@ -525,6 +529,9 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     if (fence.lang === 'stem-lab') return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <LabFence code={fence.code} {...{ labels, words }} />;
+    if (fence.lang === dataPlotFence) return fence.streaming
+      ? <p role="status">{words.pending}</p>
+      : <DataPlotFence code={fence.code} {...{ labels, words, inputActions }} />;
     if (fence.lang === 'stem-form') return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <FormFence code={fence.code} {...{ labels, words, inputActions }} />;
@@ -633,6 +640,10 @@ export function apply(ctx) {
     name: fenceSlot, key: 'stem-lab', id: 'stem-canvas/lab',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineLab));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: dataPlotFence, id: 'stem-canvas/data-plot',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineDataPlot));
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
     name: fenceSlot, key: 'stem-form', id: 'stem-canvas/form',
     inject: () => ({ hooks: { stemLocale: locale } }),

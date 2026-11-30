@@ -25,6 +25,7 @@ Recorded in DSH Web 0.2.2-rc.5 using a 64-turn conversation with fixed replies.
 
 - **Learn in place.** Change a Buck or Boost duty cycle and see the formulas, circuit, and plots in the reply. Compare a few values in a table or expand a derivation when you need it.
 - **Generate an experiment.** Describe inputs, linked calculations, and a parameter sweep. FlowCanvas renders native controls and updates the values and chart in place.
+- **Compare data at the same coordinate.** Link up to three plots with a shared cursor. Read exact sample values, view uncertainty and source tables, or reference a sample in the composer.
 - **Answer with a form.** Fill in settings or choices and add the values relevant to a follow-up directly to the draft.
 - **Use generated interface components.** Lay out text, sliders, and buttons with the supported A2UI Basic Catalog subset. Each button can draft a different request using the current values.
 - **Render a TeX figure.** Write TikZ, CircuitikZ, or PGFPlots in a `tikz` fence. The DSH host compiles it to SVG and places it below the relevant paragraph.
@@ -42,8 +43,8 @@ Recorded in DSH Web 0.2.2-rc.5 using a 64-turn conversation with fixed replies.
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.13.0/dsh-stem-canvas-0.13.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.13.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.14.0/dsh-stem-canvas-0.14.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.14.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -57,6 +58,7 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 | Example | What to try |
 | --- | --- |
 | [RC low-pass lab](examples/rc-lab.md) | Sweep resistance, pick a capacitor, and see the computed cutoff and full response update. |
+| [RC step response](examples/rc-measurements.md) | Compare voltage and current at the same time, inspect simulated uncertainty, and reference the exact sample. |
 | [RC sweep progress](examples/ag-ui-progress.md) | Follow the stage checklist and percentage as AG-UI events arrive, then reopen the transcript to see the final state. |
 | [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
 | [A2UI course card](examples/a2ui-course-card.md) | Set the score and draft either a full or compact card using the same slider. |
@@ -76,6 +78,12 @@ Use one figure per `tikz` fence. A `tikzpicture` can be used directly. When the 
 The host uses [Node-TikZJax](https://github.com/prinsss/node-tikzjax) to compile e-TeX with bundled packages and fonts. Each figure has a 12 KiB source limit and an eight-second compile limit. SVG downloads include glyph outlines and work offline. Tested packages include TikZ, CircuitikZ, PGFPlots, `tikz-cd`, Chemfig, and `tikz-3dplot`. External images, custom fonts, CJK text inside the figure, and arbitrary document classes are outside this release's support. Use Markdown captions for CJK text.
 
 Use a `type: "tikz"` visual in `stem-sheet` to put a diagram beside a short passage on wide screens. In Canvas, `renderer: "tikz"` gives a diagram an address and versions. Quote the current figure to pass its address, version, and TeX source to the Agent. A candidate can be applied once its preview has rendered. Undo restores the earlier version in Canvas and in any live workspace panes.
+
+## Linked data plots
+
+Use a `stem-plot` fence for line or scatter data. Each panel has its own vertical scale and shares the horizontal axis. Click a plot or use the slider with the arrow keys to select an input coordinate. The readout shows the supplied sample and its symmetric uncertainty. A series with no sample at that coordinate shows **No sample**.
+
+**Show source data** opens the data tables. **Reference this sample** adds the coordinate, units, values, and uncertainty to the DSH draft. Use a `type: "plot"` block inside `stem-sheet` to place a compact chart beside a short Markdown explanation.
 
 ## Organize the workspace
 

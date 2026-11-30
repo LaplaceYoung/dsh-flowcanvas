@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.13.0/dsh-stem-canvas-0.13.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.13.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.14.0/dsh-stem-canvas-0.14.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.14.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -20,6 +20,7 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.13.0.tgz"
 > 用 stem-canvas 讲解 PWM 占空比。在一小段解释旁放可调滑块，给三个工况的表，并把频率推导折叠起来。
 
 - [RC 低通实验样例](../examples/rc-lab.md) 让读者调整电阻和电容，实时看时间常数、截止频率与扫描曲线。
+- [RC 阶跃响应](../examples/rc-measurements.md) 用同一个时间游标读电压和电流，比较理想曲线与带误差棒的模拟采样。
 - [RC 扫描进度样例](../examples/ag-ui-progress.md) 在正文展示运行阶段、状态和百分比。回复流式更新，重开会话后从已保存的事件还原显示。
 - [课程卡片表单](../examples/design-brief.md) 可以只带宽度和密度做对比，也可以补齐使用场景再请求生成原型。操作将当时的选项和值加入草稿，用户确认后自行发送。
 - [A2UI 课程卡片](../examples/a2ui-course-card.md) 共享一个分数滑块，可分别请求完整或紧凑版。点击按钮时，当时的分数和版式进入原生草稿。[观看 DSH Web 固定回复实录](media/flowcanvas-a2ui.gif)
@@ -46,6 +47,8 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.13.0.tgz"
 「查找消息」可搜索已加载记录的正文、数值和 TeX 源文。点击带高亮的摘要会打开早期消息及其上下文，并把焦点移到正文。也可从会话对象目录跳到对应图表。近期消息仍可阅读，点击「跳到最新消息」可返回结尾。[观看 64 轮固定回复会话实录](media/flowcanvas-long-session.gif) · [长会话与对象关系的设计调研](../research/长会话与对象关系.md)
 
 ## 让 Agent 生成内容
+
+用 `stem-plot` 绘制折线、散点和对称误差棒。在图上点选或用键盘移动滑块，可让最多三张图一起定位到同一时刻。读数来自原始采样，缺值显示「无采样」。「查看原始数据」展开数据表，「引用此采样点」将当前坐标、读数、单位和不确定度加到 DSH 草稿。用 `type: "plot"` 可在 `stem-sheet` 中将小图放在短段落旁。
 
 用 `ag-ui-progress` 展示实际任务进度，每行写一条 AG-UI 事件。支持运行与阶段的起止、错误、状态快照，以及更新标题、简述和百分比的 JSON Patch。Chat 和画布都从 DSH 消息读取事件。用于演示时，请标明固定回放。
 

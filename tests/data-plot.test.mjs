@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { nearestSample, parseDataPlot, plotQuote, readingsAt, samplePositions } from '../src/data-plot.mjs';
+import { parseSheet } from '../src/sheet.mjs';
+
+const fixture = await readFile(new URL('../examples/rc-measurements.md', import.meta.url), 'utf8');
+const source = fixture.match(/```stem-plot\n([\s\S]+?)\n```/)[1];
+
+test('linked panels snap to exact sample positions and quote the selected readings with units', () => {
+  const spec = parseDataPlot(source);
+  const positions = samplePositions(spec.panels);
+  assert.deepEqual(positions, [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4]);
+  assert.equal(positions[nearestSample(positions, 0.98)], 1);
+  assert.equal(positions[nearestSample(positions, 0.875)], 0.75);
+  const panels = readingsAt(spec.panels, 1);
+  const quote = plotQuote(spec, 1, panels, 'Selected sample');
+  const payload = JSON.parse(quote.text);
+  assert.deepEqual(payload.x, { label: 'Time', unit: 'ms', value: 1 });
+  assert.deepEqual(payload.panels[0].series, [
+    { name: 'Ideal', value: 3.16 }, { name: 'Simulated readings', value: 3.05, uncertainty: 0.18 },
+  ]);
+  assert.deepEqual(payload.panels[1].y, { label: 'Current', unit: 'mA' });
+  assert.deepEqual(payload.panels[1].series, [{ name: 'Ideal', value: 1.84 }]);
+  assert.equal(quote.summary.body, 'Time 1 ms');
+  assert.deepEqual(readingsAt(spec.panels, 0.75)[0].series[1], { name: 'Simulated readings', value: null });
+});
+
+test('a plot can sit beside prose and rejects ambiguous coordinates or invalid uncertainty', () => {
+  const plot = { type: 'plot', ...JSON.parse(source) };
+  const pair = { type: 'pair', text: 'Compare the two curves.', visual: plot, position: 'start' };
+  assert.equal(parseSheet(JSON.stringify({ blocks: [pair] })).blocks[0].visual.panels[0].series[0].mode, 'line');
+  const points = plot.panels[0].series[1].samples;
+  points[1][2] = -0.18;
+  assert.throws(() => parseSheet(JSON.stringify({ blocks: [pair] })), /samples\.1\.2/);
+  points[1] = [points[0][0], 3.05, 0.18];
+  assert.throws(() => parseSheet(JSON.stringify({ blocks: [pair] })), /strictly increasing/);
+});
