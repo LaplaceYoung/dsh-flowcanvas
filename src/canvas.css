@@ -27,7 +27,10 @@
 }
 .stem-lineart { color: var(--dsw-alias-label-primary, currentColor); }
 .stem-lineart-filter { position: absolute; }
-.stem-lineart img { filter: var(--stem-ink-filter); }
+.stem-lineart img { filter: var(--stem-ink-filter, none); }
+.stem-lineart-contrast {
+  --stem-ink-filter: drop-shadow(0 0 1px light-dark(transparent, var(--dsw-alias-label-primary)));
+}
 .stem-canvas-sheet h2 { margin: 0 0 10px; }
 .stem-canvas-power h3 { margin: 0 0 10px; }
 .stem-canvas-grid {
@@ -319,9 +322,14 @@ details[open] > .stem-disclosure-trigger .stem-disclosure-icon { transform: rota
   background: transparent; color: inherit; font: inherit;
 }
 .stem-form [role=status] { flex-basis: 100%; margin: 0; }
-.stem-figure.stem-tikz { margin-block: 12px 16px; }
+.stem-figure.stem-code-figure { margin-block: 12px 16px; }
 .stem-canvas-pair-visual > .stem-tikz { margin-block-start: 0; }
-.stem-tikz img { display: block; max-width: 100%; height: auto; }
+.stem-figure-image {
+  display: block; max-width: 100%; padding: 0; border: 0; border-radius: 0;
+  background: transparent; cursor: zoom-in;
+}
+.stem-figure-image:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.stem-figure-image img { display: block; max-width: 100%; height: auto; }
 @media (pointer: coarse) {
   .stem-lab-field select, .stem-form-field :is(input, select) { font-size: max(16px, 1em); }
 }

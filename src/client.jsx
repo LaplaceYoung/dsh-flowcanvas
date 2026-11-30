@@ -24,6 +24,9 @@ import { topologyFence } from './topology.mjs';
 import { Form } from './form.jsx';
 import { parseForm } from './form.mjs';
 import { TikzFigure } from './tikz.jsx';
+import { latexFigureFence } from './tikz-protocol.mjs';
+import { HtmlFigure } from './html-figure.jsx';
+import { htmlFigureFence } from './html-figure.mjs';
 import { parseLab } from './lab.mjs';
 import { RevisionComparison, RevisionSummary } from './comparison.jsx';
 import { Workspace } from './workspace.jsx';
@@ -130,6 +133,9 @@ const dictionaries = {
     formInvalid: 'Check the required fields and allowed ranges.',
     tikzFigure: 'TeX figure', tikzCompiling: 'Preparing the TeX figure…', tikzSource: 'TeX source',
     tikzError: 'Could not render the TeX figure.', tikzRetry: 'Try again', tikzDownload: 'Download SVG',
+    htmlFigure: 'HTML figure', htmlFigureSource: 'HTML source',
+    htmlFigureError: 'Could not render this HTML figure. Check its dimensions and source.',
+    openFigure: 'Open image preview', closeFigure: 'Close image preview',
     tikzRevision: 'Replacement TeX source', tikzApplyHint: 'Open the comparison and wait for the candidate figure to render before applying it.',
   },
   zh: {
@@ -215,6 +221,9 @@ const dictionaries = {
     tikzFigure: 'TeX 图形', tikzCompiling: '正在准备 TeX 图形…', tikzSource: 'TeX 源码',
     formLabel: '表单', formHint: '操作会将表单值加入草稿', formInvalid: '请检查必填项和数值范围',
     tikzError: '无法渲染 TeX 图形。', tikzRetry: '重试', tikzDownload: '下载 SVG',
+    htmlFigure: 'HTML 图形', htmlFigureSource: 'HTML 源码',
+    htmlFigureError: '无法渲染这张 HTML 图，请检查尺寸与源码。',
+    openFigure: '打开图片预览', closeFigure: '关闭图片预览',
     tikzRevision: '替换 TeX 源码', tikzApplyHint: '展开对比，等候选图形渲染成功后再应用。',
   },
 };
@@ -421,10 +430,10 @@ function InlineChart({ code, streaming, useStemLocale }) {
   return <div className="stem-canvas-inline"><ChartFence code={code} labels={labelsFor(words)} words={words} /></div>;
 }
 
-function InlineLineArt({ code, streaming, useStemLocale }) {
+function InlineLineArt({ code, meta, streaming, useStemLocale }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   return <div className="stem-canvas-inline">
-    <LineArt {...{ code, streaming, words }} labels={labelsFor(words)} />
+    <LineArt {...{ code, meta, streaming, words }} labels={labelsFor(words)} />
   </div>;
 }
 
@@ -446,12 +455,19 @@ function InlineForm({ code, streaming, useStemLocale, inputActions }) {
   return <div className="stem-canvas-inline"><FormFence code={code} labels={labelsFor(words)} {...{ words, inputActions }} /></div>;
 }
 
-function InlineTikz({ code, streaming, useStemLocale, inputActions }) {
+function InlineTikz({ code, lang, streaming, useStemLocale, inputActions }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   return streaming ? <p role="status">{words.tikzCompiling}</p>
     : <div className="stem-canvas-inline">
-      <TikzFigure key={code} code={code} words={words} labels={labelsFor(words)} inputActions={inputActions} />
+      <TikzFigure key={code} code={code} language={lang} words={words} labels={labelsFor(words)} inputActions={inputActions} />
     </div>;
+}
+
+function InlineHtmlFigure({ code, meta, streaming, useStemLocale }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  return streaming ? <p role="status">{words.pending}</p> : <div className="stem-canvas-inline">
+    <HtmlFigure key={String(meta) + '\n' + code} {...{ code, meta, words }} labels={labelsFor(words)} />
+  </div>;
 }
 
 function InlineObject({ code, streaming, useStemLocale }) {
@@ -672,9 +688,12 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       ? <p role="status">{words.pending}</p>
       : <SurfaceFence code={fence.code} {...{ inputActions, labels, words }} />;
     if (fence.lang === objectFence) return renderObject(fence, row);
-    if (fence.lang === 'tikz') return fence.streaming
+    if (fence.lang === 'tikz' || fence.lang === latexFigureFence) return fence.streaming
       ? <p role="status">{words.tikzCompiling}</p>
-      : <TikzFigure key={fence.code} code={fence.code} {...{ labels, words, inputActions }} />;
+      : <TikzFigure key={fence.code} code={fence.code} language={fence.lang} {...{ labels, words, inputActions }} />;
+    if (fence.lang === htmlFigureFence) return fence.streaming
+      ? <p role="status">{words.pending}</p>
+      : <HtmlFigure key={String(fence.meta) + '\n' + fence.code} {...fence} {...{ labels, words }} />;
     if (fence.lang === 'stem-lab') return fence.streaming
       ? <p role="status">{words.pending}</p>
       : <LabFence code={fence.code} {...{ labels, words }} />;
@@ -875,10 +894,16 @@ export function apply(ctx) {
     name: fenceSlot, key: 'stem-form', id: 'stem-canvas/form',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineForm));
+  for (const key of ['tikz', latexFigureFence]) {
+    ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+      name: fenceSlot, key, id: 'stem-canvas/' + key,
+      inject: () => ({ hooks: { stemLocale: locale } }),
+    }, InlineTikz));
+  }
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
-    name: fenceSlot, key: 'tikz', id: 'stem-canvas/tikz',
+    name: fenceSlot, key: htmlFigureFence, id: 'stem-canvas/html-figure',
     inject: () => ({ hooks: { stemLocale: locale } }),
-  }, InlineTikz));
+  }, InlineHtmlFigure));
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
     name: fenceSlot, key: objectFence, id: 'stem-canvas/object',
     inject: () => ({ hooks: { stemLocale: locale } }),

@@ -1,0 +1,379 @@
+[
+  {
+    "page": "14-introduction",
+    "figures": [
+      {
+        "number": "14.1",
+        "alt": "Left figure is a pressure map of Hurricane Arthur travelling up the East Coast. The low pressure center is indicated as the blue dot. Right figure is a satellite photo of Hurricane Arthur travelling up the East Coast of the United States.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-introduction#CNX_UPhysics_14_00_Arthur",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/609b5033207d9f290c93bdad81d6b378e6f2be98"
+      }
+    ]
+  },
+  {
+    "page": "14-1-fluids-density-and-pressure",
+    "figures": [
+      {
+        "number": "14.2",
+        "alt": "Figure A shows an arrangement of atoms in a solid. The atoms are in close contact with neighboring atoms and are held in place by forces represented by springs. Figure B shows an arrangement of atoms in liquid. Atoms are also in close contact but can slide over one another. Figure C shows an arrangement of atoms in gas. Atoms move about freely and are separated by large distances.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure#CNX_UPhysics_Figure_14_01_PhasMatter",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/072509312983c51d189605198f1897684966f789"
+      },
+      {
+        "number": "14.3",
+        "alt": "Figure A is a photo of a large block of wood and a small block of brass located on a scale. Scale indicates an identical weight of both blocks. Figure B is a photo of a large block of wood in a fish tank filled with water. The small brass block sinks to the bottom while the block of wood floats.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure#CNX_UPhysics_Figure_14_01_WoodBrassM",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/712245877ab3abdcd6bd019333d5bcff08b8aeed"
+      },
+      {
+        "number": "14.4",
+        "alt": "Figure is a drawing of a container filled with a liquid. Small cubes are drawn in different regions of the container to indicate local density points.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure#CNX_UPhysics_Figure_14_01_LocalDensi",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/5379e17b7814e480c56347941b75020d84b8396c"
+      },
+      {
+        "number": "14.5",
+        "alt": "Figure A is a drawing of a person being poked with a finger in a shoulder. The force of the finger is shown taking up a larger area, which produces only a small amount of pressure. Figure B is a drawing of a person being poked with a syringe with needle in a shoulder. The force of the syringe is shown taking up a smaller area, which produces a large amount of pressure.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure#CNX_UPhysics_Figure_14_01_NeedleFing",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/f61c7b37e2188f52e763f90e969cd7a8c921b9d4"
+      },
+      {
+        "number": "14.6",
+        "alt": "Figure A is a drawing of a container. Bottom of the container has an area A. Container is filled with the liquid to the height h. Text to the right of the container reads “Volume equals A times h.”",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure#CNX_UPhysics_Figure_14_01_PressurCnt",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/7d5fb9a856cb5ad9a127815ba824c757170e348a"
+      },
+      {
+        "number": "14.7",
+        "alt": "A photo of a dam erected on a river.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure#CNX_UPhysics_Figure_14_01_ThrGorgDam",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/1ecaf9a2b75a76bb1d0c8ac74b158248b4a35e76"
+      },
+      {
+        "number": "exercise-7",
+        "alt": "Figure is a schematic drawing of a dam with length L and height h erected on the river. There is a small canoe in the river with a single passenger. The formulas F equals p times A, and p equals h times p times g are included in this illustration.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/bdb7b78b0285a91fef5c0325050db783cef56282"
+      },
+      {
+        "number": "14.8",
+        "alt": "Figure A is a schematic drawing of a cylinder filled with fluid and open to the atmosphere on the top. A disk of mass Delta m, surface area A identical to the surface area of the cylinder, and height Delta y is placed in the fluid. A fluid of height h is located above the disk. Figure B is a schematic drawing of the force Delta m x g expressed by the disk, p (y) x A applied by the fluid above the disk, and p (y + Delta y) x A applied by the fluid below the disk.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure#CNX_UPhysics_Figure_14_01_VarDensity",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/653b70abb80d6f59faa20c643073598dd8671352"
+      },
+      {
+        "number": "exercise-9",
+        "alt": "A schematic drawing of the beaker filled with fluid to the height h. Fluid exhibits pressure P0 equal to zero at the surface and pressure P at the bottom of the beaker.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/07f14c75ae558a0c81d7a1c89ac657714d72a0d3"
+      },
+      {
+        "number": "14.9",
+        "alt": "A photo of a few glass containers of different shape connected by a glass tube at the bottom and filled with red fluid. The fluid is at the same height at the different glass containers.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure#CNX_UPhysics_Figure_14_01_FldShape",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/d052dd394fdc46bf5a3fbecb3a0a502b0d12e19d"
+      },
+      {
+        "number": "14.10",
+        "alt": "Figure A is a schematic drawing of a tire filled with air. Pressure inside this tire exerts forces perpendicular to all surfaces it contacts, including the valve. Figure B is a schematic drawing of a swimmer under the water. Pressure is exerted perpendicular to all sides of this swimmer with a larger net buoyant force underneath the swimmer.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-1-fluids-density-and-pressure#CNX_UPhysics_Figure_14_01_Tireswim",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/e482a00e699ae7dfe2d8fe76fa1e5d9c8c18871a"
+      }
+    ]
+  },
+  {
+    "page": "14-2-measuring-pressure",
+    "figures": [
+      {
+        "number": "14.11",
+        "alt": "Figure A is a photo of a gauge used to monitor the pressure in gas cylinders. Figure B is a photo of a tire gauge. Figure C is a photo of an ionization gauge used to monitor pressure in vacuum systems.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-2-measuring-pressure#CNX_UPhysics_Figure_14_02_GaugeTyp",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/238db010483a859b4e2a74fe6e74734a087e613d"
+      },
+      {
+        "number": "14.12",
+        "alt": "Figure A is a schematic drawing of an open-tube manometer that has both sides open to the atmosphere. Water level is at an identical height on both sides. Figure B is a schematic drawing of an open-tube manometer that has one side open to the atmosphere and the second side connected to the air balloon. Water level is higher at the side opened to the atmosphere. Figure C is a schematic drawing of an open-tube manometer that has one side open to the atmosphere and the second side connected to a can of vacuum packed peanuts. Water level is lower at the side opened to the atmosphere.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-2-measuring-pressure#CNX_UPhysics_Figure_14_02_Manometers",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/b0891fd72b6ce4bf4c929d67307466e6ecaa8aee"
+      },
+      {
+        "number": "14.13",
+        "alt": "A schematic drawing of a mercury barometer. The atmosphere is able to force mercury in the tube to a height h because the pressure above the mercury is zero.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-2-measuring-pressure#CNX_UPhysics_Figure_14_02_Barometers",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/630ff58f744b75b6ab78144f8f59e0ffc7b16c8d"
+      },
+      {
+        "number": "14.14",
+        "alt": "Left figure shows a U-tube filled with a liquid. The liquid is at the same height at both sides of the U-tube. Right figure shows a U-tube filled with two liquids of different densities. The liquids are at different heights on both sides of the U-tube.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-2-measuring-pressure#CNX_UPhysics_Figure_14_02_UtubeTwoDe",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/7dd5455b194c0884c2e6847359d5c371fbb8a58d"
+      }
+    ]
+  },
+  {
+    "page": "14-3-pascals-principle-and-hydraulics",
+    "figures": [
+      {
+        "number": "14.15",
+        "alt": "Figure A is a schematic drawing of a cylinder filled with fluid and opened to the atmosphere on one side. A disk of mass m and surface area A identical to the surface area of the cylinder is placed in the container. Distance between the disk and the bottom of the cylinder is h. Figure B is a schematic drawing of the cylinder with an additional disk of mass Mg placed atop mass m causing mass m to move lower.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-3-pascals-principle-and-hydraulics#CNX_UPhysics_Figure_14_03_PressedPrs",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/64f1e3d59341aa9f1f3157079b33cfad3cca8d95"
+      },
+      {
+        "number": "14.16",
+        "alt": "A schematic drawing of a hydraulic system with two fluid-filled cylinders, capped with pistons and connected by a tube. A downward force F1 on the left piston with the surface area A1 creates a change in pressure that results in an upward force F2on the right piston with the surface area A2. Surface area A2 is larger than the surface area A1.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-3-pascals-principle-and-hydraulics#CNX_UPhysics_Figure_14_03_HydrylicPr",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/b740655a210ea22cf3092817c2fea10fe3ceb25c"
+      },
+      {
+        "number": "14.17",
+        "alt": "Figure A is a schematic drawing of a U tube filled with a fluid. A downward force F1 is applied at the left side with the surface area A1. A downward force F2 is applied on the right side with the surface area A2. Surface area A2 is larger than the surface area A1.Figure B is a photo of passenger car placed on the hydraulic jack.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-3-pascals-principle-and-hydraulics#CNX_UPhysics_Figure_14_03_HydraulicJ",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/dfa2bc4a5926dfdc021e460e52b173adf8061b19"
+      },
+      {
+        "number": "14.18",
+        "alt": "Figure is a schematic drawing of a hydraulic brake system. A foot is applied to the brake pedal with the force F1. It is transmitted to the pedal cylinder with the area A1 of 0.5 cm. The Pedal cylinder is connected to the hydraulic system with two wheel cylinders with an area A2 of 2.5 cm. Wheel cylinders create output force F2.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-3-pascals-principle-and-hydraulics#CNX_UPhysics_Figure_14_03_AutoBrake",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/07f682ab2c594e0da0bde036df2651f85f19ff53"
+      }
+    ]
+  },
+  {
+    "page": "14-4-archimedes-principle-and-buoyancy",
+    "figures": [
+      {
+        "number": "14.19",
+        "alt": "Figure A is a drawing of a ship anchor submerged underwater next to some sea shrubs. Figure B is a photo of a floating submarine with a wake on 3 sides. Figure C is a photo of many colored balloons floating in air.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy#CNX_UPhysics_Figure_14_04_BuoyancyEx",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/12c41622c902b7847a4272475fc74ab001ef4651"
+      },
+      {
+        "number": "14.20",
+        "alt": "Figure is a schematic drawing of the cylinder filled with fluid and opened to the atmosphere on one side. An imaginary object with the surface area A, that is smaller than the surface area of the cylinder, is submerged into the fluid. Distance between the top of the fluid and the top of the object is h1. Distance between the top of the fluid and the bottom of the object is h2. Forces F1 and F2 are applied to the top and the bottom of the object, respectively.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy#CNX_UPhysics_Figure_14_04_NetBuoyant",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/890168a9ef96d6cdea88cf7a401fd7bd9618187a"
+      },
+      {
+        "number": "14.21",
+        "alt": "Figure A is a drawing of a person submerged in water. Force wobj is expressed by the person, force Fb is applied by the water to the person. Figure B is a drawing in which the person is replaced by water. Now Force wfl is expressed by the water that replaced the person, force Fb remains the same.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy#CNX_UPhysics_Figure_14_04_WghtFluids",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/5a46d1ddb0527a659f67d046baa694cd45291b22"
+      },
+      {
+        "number": "14.22",
+        "alt": "Figure A is a drawing of an unloaded ship floating high in the water. Figure B is a drawing of a loaded ship floating deeper in the water.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy#CNX_UPhysics_Figure_14_04_FloatShips",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/956cc8fefc220b1f1cd8ee5f4ad923da1e1cef6c"
+      },
+      {
+        "number": "14.23",
+        "alt": "Figure A is a drawing of a coin in the air weighed on a manual scale. A large balance is used to counterbalance the coin. Figure B is a drawing of the same coin in water weighed on the manual scale. A smaller balance is used to counterbalance the coin.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy#CNX_UPhysics_Figure_14_04_ApparentWt",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/68abd62995221fcb63db2077b93564859cd05083"
+      }
+    ]
+  },
+  {
+    "page": "14-5-fluid-dynamics",
+    "figures": [
+      {
+        "number": "14.24",
+        "alt": "Figure is a pressure map of Hurricane Arthur traveling up the East Coast. The low pressure center is indicated as the blue dot. Wind speed is highest near the low pressure center with the winds moving in a counterclockwise direction around it.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics#CNX_UPhysics_Figure_14_05_WindVecAut",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/99d073edf7ed49e712abc28014e016bc27ae09ac"
+      },
+      {
+        "number": "14.25",
+        "alt": "Figure A is the schematic of the laminar flow shown as layers of fluid moving in parallel lines. Figure B is the schematics of the turbulent flow shown as layers of fluid moving in irregular, colliding paths.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics#CNX_UPhysics_Figure_14_05_TurLamFlow",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/e731922652399f0f03dd33bca545f5cf4f7710b1"
+      },
+      {
+        "number": "14.26",
+        "alt": "Figure is a schematic of a uniform pipeline with the cross-section area A. Fluid flows through the pipeline. Volume of fluid V passes a point P in time t.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics#CNX_UPhysics_Figure_14_05_FlowRateDi",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/26e3f8b758bc8c0592f019edca0c73ab5d819ff5"
+      },
+      {
+        "number": "14.27",
+        "alt": "Figure is the schematic of a pipeline that narrows from the cross section area A1 to the cross section area A2. Fluid flows through the pipeline. Volume of fluid V1 passes a point 1, located at the wide cross-section part, in time t. Volume of fluid V2 passes a point 2, located in the narrow cross-section part, in time t.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics#CNX_UPhysics_Figure_14_05_TubeNarrow",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/93d94c1d069e12c42214e85dbbea8e52b3caa47b"
+      },
+      {
+        "number": "14.28",
+        "alt": "Figure is a schematic of fluid flowing in a uniform pipeline with the cross-section area A. Volume of fluid V delta t passes the pipeline during the time delta t.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics#CNX_UPhysics_Figure_14_05_MassFlowTb",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/4f2aa79a12163d8097e1ce71575ec2e0607237de"
+      }
+    ]
+  },
+  {
+    "page": "14-6-bernoullis-equation",
+    "figures": [
+      {
+        "number": "14.29",
+        "alt": "Figure is an overhead view of a car passing a truck on a highway. Air passing between the vehicles flows in a narrower channel and increases the speed from v1 to v2, causing the pressure between vehicles to drop from Po to Pi.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-6-bernoullis-equation#CNX_UPhysics_Figure_14_06_TruckCar",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/ad862df1564ff87b4890b35ebdfbad23925b7260"
+      },
+      {
+        "number": "14.30",
+        "alt": "Figure is the schematics of a fluid flowing in an “S”-shaped pipeline with the cross-section area reducing from A1 (left bottom part) to A2 (right top part). The left bottom part is at the height y1 above the ground; right top part is at the height h2 above the ground. Fluid moves with the velocity v1 at the bottom part and v2 at the top part. Volume of fluid dv takes dx1 in the part of pipeline and dx2 in the top part of pipeline.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-6-bernoullis-equation#CNX_UPhysics_Figure_14_06_Bernoullis",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/e4a1886aca2939f9e64cfaa7c39e57fe28e5cc9a"
+      },
+      {
+        "number": "14.31",
+        "alt": "Figure A is a drawing of a Bunsen burner: air and natural gas enter at the bottom and move upwards. Figure B is a drawing of an atomizer: a squeeze bulb creates a horizontally flowing jet of air that pulls moving drops of perfume upwards and out of the bottle. Figure C is a drawing of a common aspirator that has water moving from the top to the bottom and combines with the flow of air that enters from a side. Figure D is a drawing of a chimney in which a flow of hot air moves upwards combining with the cool air entering from the side.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-6-bernoullis-equation#CNX_UPhysics_Figure_14_06_Entrainmnt",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/1ba2a97926142e00d774c630bf57526073d2f634"
+      },
+      {
+        "number": "14.32",
+        "alt": "Figure A is a drawing of a manometer that is connected to two tubes that are close together and small enough not to disturb the flow. Tube 1 is open at the end facing the flow while Tube 2 has an opening on the side. Figure B is a drawing of a manometer that is connected to two tubes one of which (Tube 1) is inserted into another (Tube 2). Tube 1 is open at the end facing the flow while Tube 2 has an opening on the side.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-6-bernoullis-equation#CNX_UPhysics_Figure_14_06_FluidVelci",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/0df6619a653545e1cf95ea4b5db9735ff9ca174e"
+      },
+      {
+        "number": "14.33",
+        "alt": "Figure is a drawing of the fire truck with the extended ladder. Fireman on the top of the ladder uses hose to extinguish the fire. The flow of water from the hose is parallel to the ground and is 10 meters above it.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-6-bernoullis-equation#CNX_UPhysics_Figure_14_06_FireHoseTr",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/143d4bf243f807b06202e7e02456b89095972c0e"
+      }
+    ]
+  },
+  {
+    "page": "14-7-viscosity-and-turbulence",
+    "figures": [
+      {
+        "number": "14.34",
+        "alt": "Figure A is the schematic of a laminar flow that occurs in layers without mixing. Fluid velocity is different for the different layers. Figure B is the schematic of a turbulent flow caused by the obstruction. Turbulent flow mixes the fluid resulting in the uniform fluid velocity.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-7-viscosity-and-turbulence#CNX_UPhysics_Figure_14_07_LaminarTur",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/3ca554f2750942908ec411c5f0769e9c89d50fb8"
+      },
+      {
+        "number": "14.35",
+        "alt": "Figure is a photo of smoke that rises smoothly at the bottom and forms swirls and eddies at the top.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-7-viscosity-and-turbulence#CNX_UPhysics_Figure_14_07_SmokesEddy",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/39fdb541c05cc36fd6b0a4942168acf69f5520fd"
+      },
+      {
+        "number": "14.36",
+        "alt": "Figure is a schematic drawing of the set-up for the measurement of viscosity for laminar flow of fluid between two plates of area A. L is the separation between two plates. The bottom plate is fixed. When the top plate is pushed to the right, it drags the fluid along with it.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-7-viscosity-and-turbulence#CNX_UPhysics_Figure_14_07_PlatesLami",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/68914b30783b6950085cbbd7778becc71b67827d"
+      },
+      {
+        "number": "14.37",
+        "alt": "Figure A is a schematic drawing of the non-viscous flow of fluid in a tube. All layers of fluid move with the same speed. Figure B is a schematic drawing of the nonviscous flow of fluid in a tube. Layers at the center of the tube move at a higher speed. Figure C is a photo of a Bunsen burner with the conical – shaped flame above it.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-7-viscosity-and-turbulence#CNX_UPhysics_Figure_14_07_ViscousNon",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/20d39e7f2a3bf8ef3f9c0fe64c3def622d7b6ee2"
+      },
+      {
+        "number": "14.38",
+        "alt": "Figure is the schematics of a tube of length l and radius r. Fluid flows through the tube in the direction from greater pressure p2 to lower pressure p1. Flow is laminar and is higher at the center of a tube.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-7-viscosity-and-turbulence#CNX_UPhysics_Figure_14_07_LaminrPipe",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/9f7c1666768bcf0316fd91d04d946b89a1d6b131"
+      },
+      {
+        "number": "14.39",
+        "alt": "Figure is the schematic drawing of few small water lines leading to the individual houses that merge into the main water line.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-7-viscosity-and-turbulence#CNX_UPhysics_Figure_14_07_WtrPrHouse",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/1fdfa6cf138838596e1422dade8785377ce291bc"
+      }
+    ]
+  },
+  {
+    "page": "14-key-terms",
+    "figures": []
+  },
+  {
+    "page": "14-key-equations",
+    "figures": []
+  },
+  {
+    "page": "14-summary",
+    "figures": []
+  },
+  {
+    "page": "14-conceptual-questions",
+    "figures": [
+      {
+        "number": "exercise-1",
+        "alt": "A photo of a glass of ice water filled to the brim.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-conceptual-questions",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/6c6a05f10ef6dd9571bc3caf718a109304c8ed74"
+      },
+      {
+        "number": "exercise-2",
+        "alt": "A schematic drawing of sandbags placed around a leak outside of a river levee. The height of the stack of sandbags is identical to the height of the levee and exceeds the maximum level of water in the flooding river.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-conceptual-questions",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/5a409796432ab9486efaf595be2684a09356eac3"
+      },
+      {
+        "number": "exercise-3",
+        "alt": "Figure is a drawing of a tube with a narrow segment labeled as a venture construction. Additional small connection is made at the constriction and allows entrained fluid to enter fluid flow.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-conceptual-questions",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/ded80d05df5687d87240e50f2d7ff0bc9286b4cf"
+      },
+      {
+        "number": "exercise-4",
+        "alt": "Figure is a drawing of a boot with two leaks located at the same height. Leak 1 points up while leak two points horizontally.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-conceptual-questions",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/ccc1a1f27e476ad4662f9e89fcc331fbf1d46ab4"
+      },
+      {
+        "number": "exercise-5",
+        "alt": "Figure is the schematic drawing of few small water lines leading to the individual houses that merge into the main water line.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-conceptual-questions",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/cbc2656f313baa5fc5f19646b3a613e071e8d138"
+      },
+      {
+        "number": "exercise-6",
+        "alt": "Figure is the schematic drawing of device that aligns the water into streams. Device has a circular shape and is separated into four segments.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-conceptual-questions",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/4f183edeb3b3242d68299f1dc680d5ccb017a185"
+      }
+    ]
+  },
+  {
+    "page": "14-problems",
+    "figures": [
+      {
+        "number": "exercise-1",
+        "alt": "Figure is a schematic drawing of a dam of height H and width w used to hold back a river. Region of the damn labeled as dy is located at the height y from the bottom of the dam and the height h below the level of water.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-problems",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/cdd2ae86ed46fae6056370e17db4b5136c78b8bb"
+      },
+      {
+        "number": "exercise-2",
+        "alt": "Figure is a schematic drawing of a cylinder filled with fluid and opened to the atmosphere on one side. A disk of mass 20 kg and surface area A identical to the surface area of the cylinder, is placed in the fluid. It is a half meter above the bottom of the container. A spout, that is open to the atmosphere, is located 0.15 m from the bottom of the tank.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-problems",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/f61b753f911da4009e23404f6d22b6e599ba7166"
+      },
+      {
+        "number": "exercise-3",
+        "alt": "Figure is the schematic of a pipeline that narrows from the cross section area A1 to the cross section area A2. Fluid flows through the pipeline. Pressure and fluid velocity is different in the different parts of pipeline. They are P1 and v1 in the wide cross-section and P2 and v2 in the narrow cross section regions.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-problems",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/dfa8f6d9985b9ad57d6e7f7c28a29156b445d48b"
+      }
+    ]
+  },
+  {
+    "page": "14-additional-problems",
+    "figures": []
+  },
+  {
+    "page": "14-challenge-problems",
+    "figures": [
+      {
+        "number": "exercise-1",
+        "alt": "Figure is the schematic drawing of two pipes of equal and constant diameter. They are open to the atmosphere at one side and are connected to a tank filled with the water at another side. The connection for a bottom pipe is 10 meter above the ground.",
+        "source": "https://openstax.org/books/university-physics-volume-1/pages/14-challenge-problems",
+        "image": "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/d26490cda02dd6125da67513714da8c4edf5e487"
+      }
+    ]
+  }
+]

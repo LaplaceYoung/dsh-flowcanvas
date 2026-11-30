@@ -4,6 +4,7 @@ import test from 'node:test';
 import { registerTikz } from '../src/tikz-host.mjs';
 import { applyVersion, currentVersion, indexObjects, objectQuote, parseObject, undoVersion } from '../src/objects.mjs';
 import { parseSheet } from '../src/sheet.mjs';
+import { latexFigureFence, latexFigureSource } from '../src/tikz-protocol.mjs';
 
 const fence = String.fromCharCode(96).repeat(3);
 const readExample = async name => readFile(new URL('../examples/' + name + '.md', import.meta.url), 'utf8');
@@ -74,6 +75,21 @@ test('TeX sheet and Canvas examples compile, preserve versions, and quote their 
     const { svg, error } = await result.json();
     assert.equal(result.status, 200, error);
     assert.match(svg, /<path\b/);
+  }
+});
+
+test('standalone LaTeX typesets a tightly sized vector image without TikZ', async t => {
+  const render = setup(t);
+  const [, latex] = fencedBlocks(await readExample('code-figures'));
+  for (const source of [latex.slice(latexFigureFence.length),
+    String.raw`\[\frac{1}{1+sRC}\]`, String.raw`\begin{tabular}{cc} 1 & 2 \\ 3 & 4 \end{tabular}`]) {
+    const result = await render(latexFigureSource(source));
+    const { svg, error } = await result.json();
+    assert.equal(result.status, 200, error);
+    assert.match(svg, /<path\b/);
+    const [, width, height] = svg.match(/width="(\d+)" height="(\d+)"/);
+    assert.ok(Number(width) < 420 && Number(height) < 80, 'the SVG fits the fragment');
+    assert.doesNotMatch(svg, /<text|\bfont-family=|<image/i);
   }
 });
 

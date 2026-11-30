@@ -8,14 +8,14 @@ FlowCanvas extends [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-ha
 
 ## Demo
 
-![Reading a temperature comparison in DSH Chat and scrolling a heatmap by keyboard at 390 pixels](docs/media/flowcanvas-chat-charts.gif)
+![An HTML waveform, a LaTeX equation, and a CircuitikZ schematic inline in DSH Chat in light and dark themes](docs/media/flowcanvas-code-figures.gif)
 
 Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 
 <details>
 <summary>More DSH demos</summary>
 
-- **Read an explanation** · [Guided RLC derivation](docs/media/flowcanvas-guided-derivation.gif) · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Linked data plots](docs/media/flowcanvas-linked-plots.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
+- **Read an explanation** · [Charts and heatmaps](docs/media/flowcanvas-chat-charts.gif) · [Guided RLC derivation](docs/media/flowcanvas-guided-derivation.gif) · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Linked data plots](docs/media/flowcanvas-linked-plots.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
 - **Interact in the reply** · [A2UI components](docs/media/flowcanvas-a2ui.gif) · [Native forms](docs/media/flowcanvas-native-forms.gif) · [Streaming progress](docs/media/flowcanvas-ag-ui-progress.gif)
 - **Use the workspace** · [Pan and zoom](docs/media/flowcanvas-infinite-canvas.gif) · [Find cards](docs/media/flowcanvas-board-navigation.gif) · [Annotate a website and file](docs/media/flowcanvas-board-comments.gif) · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
 
@@ -23,7 +23,7 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 
 ## What you can do
 
-- **Read scientific figures in Chat.** Render TikZ, CircuitikZ, and PGFPlots alongside the explanation. Compare categories with zero-based bars and read numeric heatmaps. Use linked plots with shared cursors, uncertainties, and exact readings.
+- **Read scientific figures in Chat.** Render TikZ, LaTeX, and static HTML as transparent images within the explanation. Compare categories with zero-based bars and read numeric heatmaps. Use linked plots with shared cursors, uncertainties, and exact readings.
 - **Interact with an experiment or interface.** Vary RC and power-converter parameters, fill in native forms, use A2UI previews, or follow streamed AG-UI progress. Reference the current readings or selection in the composer.
 - **Review work in Canvas.** Arrange websites, files, recorded code diffs, and figures from the conversation on a panning and zooming workspace. Compare versions, or group and connect related cards.
 - **Ask with context.** Mark a spot on a website or select lines from a file or diff. Save your comments individually, then put the ones you want to discuss into one DSH draft.
@@ -33,8 +33,8 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.19.1/dsh-stem-canvas-0.19.1.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.19.1.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.20.0/dsh-stem-canvas-0.20.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.20.0.tgz"
 ```
 
 Restart DSH Web and open a conversation. In **Chat**, try asking the Agent:
@@ -65,6 +65,7 @@ Card positions and saved comments stay with the conversation in the current brow
 | [RC sweep progress](examples/ag-ui-progress.md) | Follow the stage checklist and percentage as AG-UI events arrive, then reopen the transcript to see the final state. |
 | [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
 | [A2UI course card](examples/a2ui-course-card.md) | Set the score and draft either a full or compact card using the same slider. |
+| [Code to inline image](examples/code-figures.md) | Read an HTML waveform, a LaTeX equation, and a CircuitikZ schematic in one reply. |
 | [RC schematic and gain plot](examples/tikz-figures.md) | Compile a CircuitikZ circuit and PGFPlots curve in the same answer, view the source, and download either SVG. |
 | [Connect an RC circuit to its gain plot](examples/workspace-connections.md) | Link two figures, go back to either message, and include both versions in a follow-up. |
 | [TeX in the workspace](examples/tex-canvas.md) · [candidate](examples/tex-canvas-revision.md) | Read a commuting diagram alongside prose, open a Chemfig object in the workspace, and compare a candidate that highlights the hydroxyl group. Replace the example address with the address in your own Canvas quote. |
@@ -74,13 +75,25 @@ Card positions and saved comments stay with the conversation in the current brow
 
 `stem-sheet` defines reading layouts. Pair a short passage with a captioned LaTeX formula or compact visual, and use a stacked pair for wide figures. `stem-lab` renders controls, calculated values, and parameter sweeps. `stem-form` renders text, bounded number, choice, and checkbox fields. Each action validates its own fields and adds a snapshot of them to the DSH composer. Review the draft, add any follow-up, and send it when you are ready. `canvas-object` gives a figure or HTML preview an address so it can be quoted, expanded, or revised. See the [Agent guide](skills/stem-canvas/SKILL.md) for examples and schema details.
 
-Use DSH Markdown images for original textbook figures. Link an image URL or crop a PDF figure into a workspace image. Keep the figure number and source beside it. A DSH Web replay loaded all 95 figures in the [textbook figure catalog](research/教材行内图覆盖.md), covering six selected sections in circuits, analog and digital electronics, power electronics, and electrical machines. On narrow screens, the native preview fits the viewport. Open the source image to inspect dense labels.
+### Textbook figures
 
-Chat images display without an added background or frame. For a monochrome drawing with dark ink on white paper, wrap one Markdown image in a `stem-lineart` fence to show its strokes in the active theme on a transparent background. Click to view the original. Use plain Markdown for photos and figures with meaningful color.
+Use Markdown images for publisher assets. For a PDF, run [`pdf-figure.py`](tools/pdf-figure.py) with PyMuPDF to export a page or figure crop as a transparent workspace PNG and get a ready-to-paste Markdown reference. It renders vector diagrams, embedded photos, and scanned handwriting. Keep the figure number and source beside the image. [Reproduce a crop and browse the textbook coverage](research/大学理工科教材图复现.md)
 
-## TikZ figures
+Chat images display without an added background or frame. Use `stem-lineart` for dark ink on white paper, or `stem-lineart contrast` to preserve the colors of a transparent chart and make its outlines easier to read in dark mode. Use plain Markdown for photos. Click an image to open the native preview.
 
-Use one figure per `tikz` fence. A `tikzpicture` can be used directly. When the figure needs a package, add a preamble and a document body as in the [TeX examples](examples/tikz-figures.md). The compiler supplies the standalone document class. Add a first-line `% alt:` description for screen readers.
+## Render source as an inline image
+
+Put one closed fence after the paragraph that introduces the figure. Each renderer produces a transparent SVG at its natural size and scales to fit Chat. Open the image in DSH's native preview or download the SVG. Source is available below the figure.
+
+| Fence | Source |
+| --- | --- |
+| `tikz` | A TikZ drawing or diagram using bundled TeX packages such as CircuitikZ and PGFPlots. |
+| `latex-figure` | A compact LaTeX fragment, such as an equation inside `\[...\]` or a `tabular` environment. Use Markdown math for formulas that should stay in the text. |
+| `html-figure 420x112` | A static HTML fragment or embedded SVG. Set the canvas dimensions in pixels and size the content to fit. Use inline styles for supported layout and paint, including grid and flex. Add a leading `<!-- alt: ... -->`. The renderer accepts up to 12 KiB with a 32×24 to 1200×900 px canvas. Scripts, external assets, stylesheets, and interactive controls are excluded. |
+
+Keep the outer area transparent. Use `currentColor` for HTML labels and strokes that should follow the theme. See the [ready-to-paste examples](examples/code-figures.md).
+
+A `tikzpicture` can be used directly. When the figure needs a package, add a preamble and a document body as in the [TeX examples](examples/tikz-figures.md). The compiler supplies the standalone document class. Add a first-line `% alt:` description to either TeX fence.
 
 The host uses [Node-TikZJax](https://github.com/prinsss/node-tikzjax) to compile e-TeX with bundled packages and fonts. Each figure has a 12 KiB source limit and an eight-second compile limit. SVG downloads include glyph outlines and work offline. Tested packages include TikZ, CircuitikZ, PGFPlots, `tikz-cd`, Chemfig, and `tikz-3dplot`. External images, custom fonts, CJK text inside the figure, and arbitrary document classes are outside this release's support. Use Markdown captions for CJK text.
 
@@ -88,7 +101,7 @@ Use a `type: "tikz"` visual in `stem-sheet` to put a diagram beside a short pass
 
 ## Linked data plots
 
-For aligned series, list the increasing coordinates once in `x.at` and use `values` for each series. Each entry is a number, `[reading, uncertainty]`, or `null` for a missing sample. Existing `samples` arrays remain supported for independently spaced readings. The bundled [stem-chat skill](skills/stem-chat/SKILL.md) gives the Agent a short guide to this format, bar charts, heatmaps, and reading layouts. Use [stem-canvas](skills/stem-canvas/SKILL.md) for TeX, interactive experiments, and object revisions.
+For aligned series, list the increasing coordinates once in `x.at` and use `values` for each series. Each entry is a number, `[reading, uncertainty]`, or `null` for a missing sample. Existing `samples` arrays remain supported for independently spaced readings. The bundled [stem-chat skill](skills/stem-chat/SKILL.md) gives the Agent a short guide to figures, charts, and reading layouts. Use [stem-canvas](skills/stem-canvas/SKILL.md) for TeX packages, interactive experiments, and object revisions.
 
 Use a `stem-plot` fence for line or scatter data. Each panel has its own vertical scale and shares the horizontal axis. Click a plot or use the slider with the arrow keys to select an input coordinate. The readout shows the supplied sample and its symmetric uncertainty. A series with no sample at that coordinate shows **No sample**.
 

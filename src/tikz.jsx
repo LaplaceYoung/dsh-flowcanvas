@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { DisclosureSummary } from './disclosure.jsx';
 import { FenceCodeBlock } from '@deepseek-ai/dsh-client-ui-primitives';
-import { tikzPath } from './tikz-protocol.mjs';
+import { latexFigureFence, latexFigureSource, tikzPath } from './tikz-protocol.mjs';
+import { FigureImage } from './figure-image.jsx';
 
-export function TikzFigure({ code, description, words, labels, inputActions, onReference, onReady }) {
+export function TikzFigure({ code, language = 'tikz', description, words, labels, inputActions, onReference, onReady }) {
   const frame = useRef(null);
   const [visible, setVisible] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -32,7 +33,8 @@ export function TikzFigure({ code, description, words, labels, inputActions, onR
       try {
         const response = await fetch(tikzPath.slice(1), {
           method: 'POST', signal: controller.signal,
-          headers: { 'content-type': 'text/plain; charset=utf-8' }, body: code,
+          headers: { 'content-type': 'text/plain; charset=utf-8' },
+          body: language === latexFigureFence ? latexFigureSource(code) : code,
         });
         const result = await response.json();
         if (!response.ok || typeof result.svg !== 'string') {
@@ -51,16 +53,17 @@ export function TikzFigure({ code, description, words, labels, inputActions, onR
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [code, visible, attempt]);
+  }, [code, language, visible, attempt]);
   function referenceFigure() {
-    const excerpt = '\x60\x60\x60tikz\n' + code + '\n\x60\x60\x60';
+    const excerpt = '\x60\x60\x60' + language + '\n' + code + '\n\x60\x60\x60';
     const inserted = inputActions.insertQuote(excerpt, {
       label: words.tikzFigure, title: alt, body: excerpt,
     });
     setNotice(inserted ? words.drafted : words.tryAgain);
   }
-  return <figure ref={frame} className="stem-figure stem-tikz">
-    {render?.url && <img src={render.url} alt={alt} decoding="async" onLoad={onReady} />}
+  return <figure ref={frame} className="stem-figure stem-tikz stem-code-figure">
+    {render?.url && <FigureImage src={render.url} alt={alt} words={words} onLoad={onReady}
+      onError={() => setRender({ error: '' })} />}
     {!render && <p className="stem-canvas-note" role="status">{words.tikzCompiling}</p>}
     {render && !render.url && <>
       <p role="status">{words.tikzError}{render.error ? ' · ' + render.error : ''}</p>

@@ -3,7 +3,7 @@ import { FenceCodeBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primiti
 import { DisclosureSummary } from './disclosure.jsx';
 import { isLineArtImage } from './line-art.mjs';
 
-export function LineArt({ code, streaming, labels, words }) {
+export function LineArt({ code, meta, streaming, labels, words }) {
   const filter = useId();
   if (streaming) return <p role="status">{words.lineArtPending}</p>;
   if (!isLineArtImage(code)) return <>
@@ -13,6 +13,9 @@ export function LineArt({ code, streaming, labels, words }) {
       <FenceCodeBlock lang="markdown" code={code} labels={labels.code} diff={false} />
     </details>
   </>;
+  if (meta?.trim() === 'contrast') return <div className="stem-lineart stem-lineart-contrast">
+    <MarkdownText text={code} labels={labels} omitHtml />
+  </div>;
   return <div className="stem-lineart" style={{ '--stem-ink-filter': 'url("#' + filter + '")' }}>
     <svg width="0" height="0" aria-hidden="true" focusable="false" className="stem-lineart-filter">
       <filter id={filter} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">

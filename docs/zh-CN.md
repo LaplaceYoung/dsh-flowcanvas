@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.19.1/dsh-stem-canvas-0.19.1.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.19.1.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.20.0/dsh-stem-canvas-0.20.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.20.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -59,9 +59,17 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.19.1.tgz"
 
 ## 让 Agent 生成内容
 
-教材原图可以用原生 Markdown 插到讲解段落后。网页用直接图片地址，PDF 裁图放入会话工作区后用相对路径，保留图号、替代文本和出处。DSH Web 已加载六个节章的 95 张图。窄屏可点开原生预览，密集标注需打开原图核对。[五门课的教材来源、逐图清单和裁图例子](../research/教材行内图覆盖.md)
+用 `stem-chat` 让 Agent 把绘图源码放在引导读图的段落后。图以透明 SVG 在原处显示，按正文宽度等比缩放，无外加底色和边框。可以打开 DSH 原生预览、查看源码或下载 SVG。[三种源码示例](../examples/code-figures.md) · [DSH Web 实录](media/flowcanvas-code-figures.gif)
 
-正文图片默认无外加底色和边框。白纸上的单色原理图或时序图可把一张 Markdown 图片放进 `stem-lineart` 代码围栏，纸底透明，线条跟随浅色或深色主题。点击可看原图。照片、用颜色区分数据的图表继续用普通 Markdown。
+| 围栏 | 写法 |
+| --- | --- |
+| `tikz` | 写 TikZ、CircuitikZ 或 PGFPlots 图。首行可用 `% alt:` 说明图形。 |
+| `latex-figure` | 写需要导出为图的公式或短表格。公式可用 `\[...\]`，表格可用 `tabular`。首行可加 `% alt:`。普通数学推导沿用 Markdown 公式。 |
+| `html-figure 420x112` | 写静态 HTML 或内嵌 SVG，尺寸单位为像素。支持部分内联 CSS，包括网格和弹性布局。用 `currentColor` 让文字和线条随主题换色，用 `<!-- alt: ... -->` 描述图片。尺寸范围为 32×24 至 1200×900，源码限 12 KiB。此路径仅处理静态内容，适合做波形、图解和组件样式预览。 |
+
+教材原图可以放在指引读图的段落后。网页直接引用图片地址。PDF 可用 `pdf-figure.py` 从页码和坐标导出透明 PNG，并生成 Markdown。矢量图、照片和手写扫描件都可以走这条流程。[大学教材来源、逐图清单和裁图命令](../research/大学理工科教材图复现.md)
+
+正文图片默认无外加底色和边框。单色图用 `stem-lineart` 去纸底并随主题换色，透明彩图用 `stem-lineart contrast` 在深色下增强轮廓，照片用普通 Markdown。点击可打开原生预览。
 
 常用图可以让 Agent 加载短指南 `stem-chat`。用 `stem-chart` 比较分类数据或显示热力矩阵。条形图共用零线，热力矩阵保留单元格精确数值，用空值标记缺测。标题和说明紧跟讲解段落。窄屏下宽矩阵可在自己的区域内滚动。[Agent 短指南](../skills/stem-chat/SKILL.md) · [温升比较例题](../examples/thermal-comparison.md)
 

@@ -1,11 +1,13 @@
 ---
 name: stem-chat
-description: Explain with inline formulas, bar charts, heatmaps or simple linked plots in DSH Chat.
+description: Explain with inline formulas, code-rendered images, textbook figures, or charts in DSH Chat.
 ---
 
 Start with the result and its assumptions. Give each paragraph one step or observation. Put the figure after the sentence that says what to look at. Continue with what the reader can infer from it. Use a heading when the task changes. Label simulated or illustrative data and include its units.
 
 Use Markdown with dollar-delimited LaTeX for most formulas. For a compact visual beside a short passage, use a `stem-sheet` fence with `{"blocks":[{"type":"pair","text":"Short Markdown passage","visual":block}]}`. The passage comes first on narrow screens. For a dense visual, use a separate fence after the passage. A pair with `"layout":"stack"` stays vertical.
+
+For a downloadable static image, use one closed fence after the reading cue. Use `tikz` for diagrams and `latex-figure` for compact LaTeX fragments such as `\[\frac{1}{1+sRC}\]` or a `tabular`. Start the TeX with `% alt: ...`. Use `html-figure 420x112` for static HTML or SVG sized inside that pixel canvas and start with `<!-- alt: ... -->`. Use inline grid/flex styles or SVG paths, `currentColor` for theme ink, and a transparent root. Keep HTML self-contained with no scripts, remote assets or stylesheets. See [code figures](../../examples/code-figures.md).
 
 Use a closed `stem-chart` JSON fence for categorical comparisons and numeric matrices. Add `"type":"chart"` to embed the same object in a sheet.
 
@@ -25,8 +27,8 @@ For line or scatter data on a shared x axis, write the x coordinates once, in in
 {"title":"RC step","x":{"label":"Time","unit":"ms","at":[0,1,2]},"panels":[{"name":"Output","y":{"label":"Voltage","unit":"V"},"series":[{"name":"Model","values":[0,3.16,4.32]}]}]}
 ```
 
-Generate diagrams with a transparent background and let the Chat theme supply the ink. For a textbook original, cite the source and use a Markdown image with a descriptive figure number and alt text. Use a direct image URL or a cropped workspace image for a PDF figure.
+Use the publisher's image URL for a textbook figure. For a PDF, render its page region to a workspace PNG with the bundled `tools/pdf-figure.py` (Python with PyMuPDF) or an available PDF renderer. Run the tool from the session workspace with `--page N --clip LEFT TOP RIGHT BOTTOM --output ./figures/name.png --alt "Figure description"`. Pages start at 1. Bounds are in PDF points from the displayed page's upper left. Inspect the crop for axes, labels and subfigures, then paste the emitted Markdown after the reading cue and cite the original.
 
-Wrap one Markdown image in a `stem-lineart` fence for verified dark-on-white monochrome line drawings, equations, or timing diagrams. Keep photos, colored plots, and images with meaningful color in plain Markdown.
+Use `stem-lineart` (export with `--lineart`) for verified dark-on-white monochrome drawings. Use `stem-lineart contrast` (`--contrast`) for transparent color diagrams whose dark labels or lines need contrast in the dark theme. Use plain Markdown for photos and opaque color figures.
 
-Load `stem-canvas` for TikZ or CircuitikZ, control diagrams, interactive experiments, guided derivations, custom interfaces, or object revisions.
+Load `stem-canvas` for TeX package examples, control diagrams, interactive experiments, guided derivations, custom interfaces, or object revisions.
