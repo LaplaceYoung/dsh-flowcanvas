@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
+import { Button, IconCloseOutlineRegular, IconPlusOutlineRegular, MarkdownText, Modal } from '@deepseek-ai/dsh-client-ui-primitives';
 import { batchQuote, canvasMaterial, changeUrl, maxComments } from './board.mjs';
 import { DisclosureSummary } from './disclosure.jsx';
 
@@ -30,25 +30,31 @@ function ChangeFiles({ sessionId, change, addMaterial, words }) {
   const url = changeUrl('summary', sessionId, change.seq);
   const load = useCallback(signal => fetchChange(url, signal), [url]);
   const [state, retry] = useBoardRead(load);
-  if (state.failed) return <p role="status">{words.boardDiffUnavailable} <button type="button" onClick={retry}>{words.tikzRetry}</button></p>;
+  if (state.failed) return <p role="status">{words.boardDiffUnavailable} <Button size="sm" onClick={retry}>{words.tikzRetry}</Button></p>;
   if (!state.value) return <p role="status">{words.boardLoading}</p>;
   if (!Array.isArray(state.value.files) || !state.value.files.length) return <p role="status">{words.boardEmptyDiff}</p>;
   return <ul className="stem-board-change-list">
-    {state.value.files.map((file, index) => typeof file?.path === 'string' && <li key={index} className="stem-canvas-actions">
-      <button type="button"
+    {state.value.files.map((file, index) => typeof file?.path === 'string' && <li key={index}>
+      <Button className="stem-card-result"
         onClick={() => addMaterial({ kind: 'diff', ...change, index, path: file.path })}>
         {file.display || file.path}
-      </button>
+      </Button>
     </li>)}
   </ul>;
 }
 
 export function BoardMaterials({ sessionId, changes, addMaterial, words }) {
+  const [open, setOpen] = useState(false);
   const [kind, setKind] = useState('website');
   const [value, setValue] = useState('');
   const [turnSeq, setTurnSeq] = useState(null);
   const [notice, setNotice] = useState('');
   const change = changes.find(item => item.seq === turnSeq);
+  const field = kind === 'website' ? words.boardWebsiteUrl : words.boardFilePath;
+  function add(material) {
+    setOpen(false);
+    addMaterial(material);
+  }
   function submit(event) {
     event.preventDefault();
     const result = canvasMaterial.safeParse(kind === 'website' ? { kind, url: value } : { kind, path: value });
@@ -56,39 +62,48 @@ export function BoardMaterials({ sessionId, changes, addMaterial, words }) {
       setNotice(kind === 'website' ? words.boardUrlError : words.boardFileError);
       return;
     }
-    addMaterial(result.data);
+    add(result.data);
     setValue('');
     setNotice('');
-    event.currentTarget.closest('details').open = false;
   }
-  return <details className="stem-board-tools">
-    <DisclosureSummary>{words.boardAdd}</DisclosureSummary>
-    <form className="stem-canvas-actions" onSubmit={submit}>
-      <select aria-label={words.boardMaterial} value={kind} onChange={event => {
-        setKind(event.currentTarget.value);
-        setNotice('');
-        setValue('');
-      }}>
-        <option value="website">{words.boardWebsite}</option>
-        <option value="file">{words.boardFile}</option>
-        <option value="diff">{words.boardDiff}</option>
-      </select>
-      {kind !== 'diff' && <>
-        <input value={value} aria-label={kind === 'website' ? words.boardWebsiteUrl : words.boardFilePath}
-          placeholder={kind === 'website' ? 'https://…' : words.boardFilePath} maxLength={kind === 'website' ? 2048 : 1024}
-          onChange={event => setValue(event.currentTarget.value)} required />
-        <button type="submit">{words.boardAdd}</button>
-      </>}
-    </form>
-    {kind === 'diff' && (changes.length ? <div className="stem-board-change-picker">
-      <select aria-label={words.boardDiff} value={turnSeq ?? ''} onChange={event => setTurnSeq(Number(event.currentTarget.value))}>
-        <option value="" disabled>{words.boardSelectTurn}</option>
-        {changes.map(({ turn, seq }) => <option key={seq} value={seq}>{words.boardTurn} {turn}</option>)}
-      </select>
-      {change && <ChangeFiles key={change.seq} {...{ change, sessionId, addMaterial, words }} />}
-    </div> : <p>{words.boardNoDiff}</p>)}
-    <p role="status" className="stem-canvas-note">{notice}</p>
-  </details>;
+  return <>
+    <Button variant="primary" className="stem-board-control" aria-haspopup="dialog" onClick={() => setOpen(true)}
+      icon={<IconPlusOutlineRegular aria-hidden="true" />}>{words.boardAdd}</Button>
+    <Modal {...{ open }} onClose={() => setOpen(false)} title={words.boardAdd} closeLabel={words.boardClose}>
+      <form className="stem-board-material-form" onSubmit={submit}>
+        <label>{words.boardMaterial}
+          <select className="stem-board-field" value={kind} onChange={event => {
+            setKind(event.currentTarget.value);
+            setNotice('');
+            setValue('');
+          }}>
+            <option value="website">{words.boardWebsite}</option>
+            <option value="file">{words.boardFile}</option>
+            <option value="diff">{words.boardDiff}</option>
+          </select>
+        </label>
+        {kind !== 'diff' && <>
+          <label>{field}
+            <input className="stem-board-field" value={value} aria-invalid={!!notice || undefined}
+              placeholder={kind === 'website' ? 'https://…' : undefined} maxLength={kind === 'website' ? 2048 : 1024}
+              onChange={event => { setValue(event.currentTarget.value); setNotice(''); }} required />
+          </label>
+          {notice && <p role="status">{notice}</p>}
+          <div className="stem-board-form-actions"><Button variant="primary" type="submit" className="stem-board-control"
+            disabled={!value.trim()}>{words.boardAdd}</Button></div>
+        </>}
+      </form>
+      {kind === 'diff' && (changes.length ? <div className="stem-board-material-form stem-board-change-picker">
+        <label>{words.boardTurn}
+          <select className="stem-board-field" value={turnSeq ?? ''} onChange={event => setTurnSeq(Number(event.currentTarget.value))}>
+            <option value="" disabled>{words.boardSelectTurn}</option>
+            {changes.map(({ turn, seq }) => <option key={seq} value={seq}>{words.boardTurn} {turn}</option>)}
+          </select>
+        </label>
+        {change && <ChangeFiles key={change.seq} {...{ change, sessionId, words }} addMaterial={add} />}
+      </div> : <p>{words.boardNoDiff}</p>)}
+    </Modal>
+  </>;
 }
 
 function DiffPreview({ value, words }) {
@@ -241,26 +256,32 @@ export function PaneComment({ source, title, selection, setSelection, addComment
       <textarea aria-label={words.boardComment} value={text} onChange={event => setText(event.currentTarget.value)}
         maxLength={1600} rows={2} required />
       <div className="stem-canvas-actions">
-        <button type="submit" disabled={!text.trim() || full}>{words.boardSaveComment}</button>
-        {reference && <button type="button" disabled={!text.trim()} onClick={() => {
+        <Button size="sm" variant="primary" className="stem-board-control"
+          type="submit" disabled={!text.trim() || full}>{words.boardSaveComment}</Button>
+        {reference && <Button size="sm" variant="outline" className="stem-board-control" disabled={!text.trim()} onClick={() => {
           setNotice(reference([{ title, source, selection, text: text.trim() }]));
-        }}>{words.boardQuoteComment}</button>}
+        }}>{words.boardQuoteComment}</Button>}
       </div>
       <p className="stem-canvas-note" role="status">{full ? words.boardCommentLimit : notice}</p>
     </form>
   </details>;
 }
 
-export function BoardComments({ comments, remove, edit, reopen, reference, words }) {
+export function BoardComments({ id, open, close, onKeyDown, comments, remove, edit, reopen, reference, words }) {
   const [excluded, setExcluded] = useState(() => new Set());
   const [editing, setEditing] = useState(null);
   const [text, setText] = useState('');
   const [notice, setNotice] = useState('');
   const selected = comments.filter(comment => !excluded.has(comment.id));
-  return <details className="stem-board-tools stem-board-comments">
-    <DisclosureSummary>{words.boardComments} ({comments.length})</DisclosureSummary>
-    {comments.length === 0 ? <p>{words.boardNoComments}</p> : <>
-      <ul>{comments.map(comment => <li key={comment.id}>
+  if (!open) return null;
+  return <section className="stem-board-drawer stem-board-comments" id={id} aria-labelledby={id + '-title'} tabIndex={-1} onKeyDown={onKeyDown}>
+    <div className="stem-board-drawer-head">
+      <h2 id={id + '-title'}>{words.boardComments}</h2>
+      <Button size="sm" className="stem-board-control stem-board-icon" aria-label={words.boardClose} title={words.boardClose}
+        onClick={close}><IconCloseOutlineRegular size={14} aria-hidden="true" /></Button>
+    </div>
+    {comments.length === 0 ? <p className="stem-canvas-note">{words.boardEmptyComments}</p> : <>
+      <ul>{comments.map(comment => <li key={comment.id} className="stem-board-comment">
         <label><input type="checkbox" checked={!excluded.has(comment.id)} onChange={event => {
           const checked = event.currentTarget.checked;
           setExcluded(current => {
@@ -290,13 +311,13 @@ export function BoardComments({ comments, remove, edit, reopen, reference, words
         </div>
       </li>)}</ul>
       {reference && <div className="stem-canvas-actions">
-        <button type="button" disabled={!selected.length} onClick={() => setNotice(reference(selected))}>
-          {words.boardQuoteBatch} ({selected.length})
-        </button>
+        <Button variant="primary" className="stem-board-control" disabled={!selected.length} onClick={() => setNotice(reference(selected))}>
+          {`${words.boardQuoteBatch}\u00a0(${selected.length})`}
+        </Button>
       </div>}
     </>}
     <p className="stem-canvas-note" role="status">{notice}</p>
-  </details>;
+  </section>;
 }
 
 export function referenceComments(comments, inputActions, words) {

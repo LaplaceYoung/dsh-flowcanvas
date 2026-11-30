@@ -4,7 +4,27 @@ import test from 'node:test';
 import { applyPatch } from 'diff';
 import { applyVersion, currentVersion, indexObjects, objectQuote, undoVersion } from '../src/objects.mjs';
 import { exportHistory, formatRevisionDiff, groupVersions } from '../src/history.mjs';
-import { arrangePanes, closePane, createGroup, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from '../src/workspace.mjs';
+import { arrangePanes, closePane, createGroup, findPanes, fitCamera, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from '../src/workspace.mjs';
+
+test('card search matches case-insensitive names, paths and localized types across multiple terms', () => {
+  const panes = [
+    { id: 'site', label: 'example.test/review', kindLabel: 'Website' },
+    { id: 'doc', label: 'design/review.md', kindLabel: '工作区文件' },
+  ];
+  assert.deepEqual(findPanes(panes, '  REVIEW  '), panes);
+  assert.deepEqual(findPanes(panes, '工作区 design'), [panes[1]]);
+  assert.deepEqual(findPanes(panes, 'ＷＥＢＳＩＴＥ review'), [panes[0]]);
+  assert.deepEqual(findPanes(panes, 'Website design'), []);
+});
+
+test('fitting restores a readable zoom and centers measured cards including negative positions', () => {
+  const viewport = { clientWidth: 524, clientHeight: 324 };
+  const panes = [{ id: 'near', x: -225, y: -30 }, { id: 'far', x: 275, y: 10 }];
+  const sizes = new Map([['near', { width: 200, height: 90 }], ['far', { width: 300, height: 160 }]]);
+  assert.deepEqual(fitCamera([panes[0]], sizes, viewport), { zoom: 1, x: 387, y: 147 });
+  assert.deepEqual(fitCamera(panes, sizes, viewport), { zoom: .625, x: 152.625, y: 118.25 });
+  assert.equal(fitCamera(panes, new Map(), viewport), undefined);
+});
 
 const fixture = await readFile(new URL('../examples/workspace.md', import.meta.url), 'utf8');
 const revisionFixture = await readFile(new URL('../examples/course-card-revision.md', import.meta.url), 'utf8');

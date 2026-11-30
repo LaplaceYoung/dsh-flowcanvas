@@ -5,6 +5,7 @@ const address = z.string().regex(/^\d{1,16}\/[a-z][a-z0-9-]{0,47}$/);
 const values = z.record(z.string().regex(/^(?:[a-z][a-z0-9-]{0,35}|@preview-width)$/), z.union([z.boolean(), z.number().finite()]));
 const position = { x: z.number().finite(), y: z.number().finite() };
 export const workspaceMinZoom = .15;
+export const workspaceMaxZoom = 1.5;
 const groupTitle = z.string().trim().min(1).max(60);
 const stateSchema = z.object({
   active: z.record(address, address),
@@ -13,7 +14,7 @@ const stateSchema = z.object({
     z.object({ id: z.string(), material: canvasMaterial, wide: z.boolean().optional(), ...position }),
     z.object({ id: z.string(), object: address, version: address.optional(), wide: z.boolean().optional(), ...position }),
   ])),
-  camera: z.object({ ...position, zoom: z.number().min(workspaceMinZoom).max(1.5) }),
+  camera: z.object({ ...position, zoom: z.number().min(workspaceMinZoom).max(workspaceMaxZoom) }),
   nextId: z.number().int().nonnegative(),
   groups: z.array(z.object({ id: z.number().int().nonnegative(), title: groupTitle, members: z.array(z.string()).min(2) })).default([]),
   nextGroupId: z.number().int().nonnegative().default(0),
@@ -29,6 +30,31 @@ const stateSchema = z.object({
 });
 
 export const home = { x: 0, y: 0, zoom: 1 };
+
+export function fitCamera(panes, sizes, viewport) {
+  const measured = panes.filter(pane => sizes.has(pane.id));
+  if (!measured.length) return undefined;
+  const left = Math.min(...measured.map(pane => pane.x));
+  const top = Math.min(...measured.map(pane => pane.y));
+  const width = Math.max(...measured.map(pane => pane.x + sizes.get(pane.id).width)) - left;
+  const height = Math.max(...measured.map(pane => pane.y + sizes.get(pane.id).height)) - top;
+  const zoom = Math.min(1, Math.max(workspaceMinZoom,
+    Math.min((viewport.clientWidth - 24) / width, (viewport.clientHeight - 24) / height)));
+  return {
+    zoom,
+    x: Math.max(12, (viewport.clientWidth - width * zoom) / 2) - left * zoom,
+    y: Math.max(12, (viewport.clientHeight - height * zoom) / 2) - top * zoom,
+  };
+}
+
+export function findPanes(panes, query) {
+  const normalize = value => value.normalize('NFKC').toLowerCase();
+  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+  return panes.filter(({ label, kindLabel }) => {
+    const name = normalize(label + ' ' + kindLabel);
+    return terms.every(term => name.includes(term));
+  });
+}
 
 function storageKey(sessionId) {
   return 'dsh-stem-canvas/v1/' + sessionId;

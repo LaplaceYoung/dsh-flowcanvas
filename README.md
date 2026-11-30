@@ -8,7 +8,7 @@ FlowCanvas extends [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-ha
 
 ## Demo
 
-![Marking a spot on a website and selecting a line in a workspace file, then adding both comments to one DSH draft](docs/media/flowcanvas-board-comments.gif)
+![Searching for a resource card, centering it on the canvas, and adding selected comments to a DSH draft](docs/media/flowcanvas-board-navigation.gif)
 
 Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 
@@ -17,7 +17,7 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 
 - **Read an explanation** · [Guided RLC derivation](docs/media/flowcanvas-guided-derivation.gif) · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Linked data plots](docs/media/flowcanvas-linked-plots.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
 - **Interact in the reply** · [A2UI components](docs/media/flowcanvas-a2ui.gif) · [Native forms](docs/media/flowcanvas-native-forms.gif) · [Streaming progress](docs/media/flowcanvas-ag-ui-progress.gif)
-- **Use the workspace** · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
+- **Use the workspace** · [Annotate a website and file](docs/media/flowcanvas-board-comments.gif) · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
 
 </details>
 
@@ -33,8 +33,8 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.16.0/dsh-stem-canvas-0.16.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.16.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.17.0/dsh-stem-canvas-0.17.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.17.0.tgz"
 ```
 
 Restart DSH Web and open a conversation. In **Chat**, try asking the Agent:
@@ -46,11 +46,11 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 ## Review in Canvas
 
 1. Open **Canvas** and choose **Add to canvas**. Enter a website URL or a path in the session's workspace. Choose **Code diff** to pick a file from a recorded turn. Open **Conversation sources** for generated previews and figures.
-2. Drag a card by its title. Drag the background to pan and use the toolbar to zoom or fit the cards. On a wide canvas, widen a card for more room to read.
+2. Drag a card by its title or drag the background to pan. Use **Find cards** to search by name or type and center a card at a readable scale. **Fit objects** brings the workspace back into view. On a wide canvas, widen a card for more room to read.
 3. Choose **Comment or ask**. Mark a spot in a site or select text in a document or diff before writing your comment. File and diff references capture line numbers when the preview shows them.
-4. In **Canvas comments**, select the comments to discuss and add them as a single reference to the DSH draft. Add any overall instruction in the composer and send when ready. The draft keeps the selection and wording from when it was added.
+4. Open **Canvas comments** to review your notes alongside the board. Select the comments to discuss and add them as a single reference to the DSH draft. The draft keeps the selection and wording from when it was added.
 
-Card positions and saved comments stay with the conversation in the current browser. Workspace previews support Markdown, code, plain text, PDF, and common raster images. Sites open in a sandboxed browser frame, with an original-site link for pages that restrict embedding. The code diff shows the snapshot recorded for the selected DSH turn. Office documents still use the DSH sidebar.
+Card positions and saved comments stay with the conversation in the current browser. Workspace previews support Markdown, code, plain text, PDF, and common raster images. Sites open in a sandboxed browser frame, with an original-site link for pages that restrict embedding. The code diff uses the selected turn's snapshot, which DSH retains for the lifetime of the Host session. Office documents use the DSH sidebar.
 
 ## Examples
 

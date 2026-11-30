@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DisclosureSummary } from './disclosure.jsx';
-import { FenceCodeBlock, FenceMathBlock, MarkdownDelegateProvider, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
+import { Button, FenceCodeBlock, FenceMathBlock, IconCloseOutlineRegular, IconFlatListOutlineRegular, IconListPenOutlineRegular,
+  MarkdownDelegateProvider, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
 import { Circuit, converterCircuit } from './stem/circuit.jsx';
 import { Plot } from './stem/plot.jsx';
 import { converter, numberLabel } from './stem/models.mjs';
@@ -98,6 +99,8 @@ const dictionaries = {
     topologyTo: 'leads to', topologyBetween: 'is connected to', topologyNoConnections: 'No connections',
     topologyReference: 'Reference this node', topologyError: 'Could not display this topology.',
     boardSources: 'Conversation sources', boardAdd: 'Add to canvas', boardMaterial: 'Content type',
+    boardClose: 'Close', boardZoom: 'Canvas zoom', boardReply: 'From the conversation',
+    findCards: 'Find cards', searchCards: 'Search by name or type', noCardsMatched: 'No matching cards.',
     boardWebsite: 'Website', boardWebsiteUrl: 'Website URL', boardOpenWebsite: 'Open original website',
     boardMarkRegion: 'Mark a spot', boardChooseRegion: 'Mark a spot in this preview', boardMarkedRegion: 'Marked spot',
     boardFile: 'Workspace file', boardFilePath: 'Workspace file path', boardFileError: 'Enter a workspace file path.',
@@ -111,6 +114,7 @@ const dictionaries = {
     boardAddComment: 'Comment or ask', boardComment: 'Comment', boardClearTarget: 'Clear selection',
     boardSaveComment: 'Save comment', boardCommentSaved: 'Comment saved.', boardQuoteComment: 'Add to draft',
     boardComments: 'Canvas comments', boardNoComments: 'No selected comments.',
+    boardEmptyComments: 'Comments you save on a card appear here.',
     boardCommentLimit: 'Remove a saved comment to add another.', boardBatchLimit: 'Select fewer comments to fit the draft.',
     boardQuoteBatch: 'Add selected comments to draft', boardCancel: 'Cancel', boardLocateComment: 'Locate',
     boardEditComment: 'Edit', boardRemoveComment: 'Remove', boardMissingCommentSource: 'Load the original message to reopen this object.',
@@ -177,6 +181,8 @@ const dictionaries = {
     topologyTo: '指向', topologyBetween: '连接到', topologyNoConnections: '没有连线',
     topologyReference: '引用此节点', topologyError: '无法显示此拓扑图',
     boardSources: '会话来源', boardAdd: '加入画布', boardMaterial: '内容类型',
+    boardClose: '关闭', boardZoom: '画布缩放', boardReply: '来自会话',
+    findCards: '查找卡片', searchCards: '按名称或类型搜索', noCardsMatched: '没有匹配的卡片',
     boardWebsite: '网站', boardWebsiteUrl: '网站 URL', boardOpenWebsite: '打开原网页',
     boardMarkRegion: '标记位置', boardChooseRegion: '标记预览中的一个位置', boardMarkedRegion: '已标记位置',
     boardFile: '工作区文件', boardFilePath: '工作区文件路径', boardFileError: '请输入工作区文件路径',
@@ -190,6 +196,7 @@ const dictionaries = {
     boardAddComment: '批注或提问', boardComment: '批注', boardClearTarget: '清除选区',
     boardSaveComment: '保存批注', boardCommentSaved: '已保存批注', boardQuoteComment: '加入草稿',
     boardComments: '画布批注', boardNoComments: '没有已选批注',
+    boardEmptyComments: '在卡片上保存的批注会出现在这里',
     boardCommentLimit: '移除一条批注后可继续添加', boardBatchLimit: '请减少选中的批注数量',
     boardQuoteBatch: '把选中批注加入草稿', boardCancel: '取消', boardLocateComment: '定位',
     boardEditComment: '编辑', boardRemoveComment: '移除', boardMissingCommentSource: '请加载原消息后重新打开该对象',
@@ -459,12 +466,16 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   const { versions, errors } = useMemo(() => indexObjects(rows, objectCache.current), [rows]);
   const objects = useMemo(() => groupVersions(versions), [versions]);
   const [state, setState] = useState(() => readWorkspace(browserStorage, sessionId));
-  const [showSources, setShowSources] = useState(false);
+  const [drawer, setDrawer] = useState(null);
+  const showSources = drawer === 'sources';
+  const showComments = drawer === 'comments';
   const [focusedPane, setFocusedPane] = useState('');
   const [commentNotice, setCommentNotice] = useState('');
   const [commentTarget, setCommentTarget] = useState(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const frame = useRef(null);
+  const sourcesButton = useRef(null);
+  const commentsButton = useRef(null);
   const prefix = useId();
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -486,13 +497,16 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   useEffect(() => { setStorageFailed(!saveWorkspace(browserStorage, sessionId, state)); }, [state, sessionId]);
   const versionFor = object => currentVersion(versions, state, object);
   const paneItems = state.panes.map(pane => {
-    if (pane.material) return { ...pane, label: materialLabel(pane.material) };
+    if (pane.material) {
+      const kindLabel = { website: words.boardWebsite, file: words.boardFile, diff: words.boardDiff, reply: words.boardReply }[pane.material.kind];
+      return { ...pane, kindLabel, label: materialLabel(pane.material) };
+    }
     const version = versions.get(pane.version ?? versionFor(pane.object));
     const label = pane.version
       ? [version?.title ?? pane.object, version?.base ? words.revision : words.original,
         words.comparison + ' ' + (Number(pane.id.slice(5)) + 1)].join(' · ')
       : version?.title ?? pane.object;
-    return { ...pane, label, viewVersion: version?.id };
+    return { ...pane, label, kindLabel: words.boardReply, viewVersion: version?.id };
   });
   const anchor = id => prefix + 'object-' + id;
   const rowAnchor = seq => prefix + 'message-' + seq;
@@ -505,7 +519,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     }
     if (rows.some(row => row.seq === seq)) {
       pendingScroll.current = id;
-      setShowSources(true);
+      setDrawer('sources');
       setHistorical(seq);
     }
   }
@@ -525,7 +539,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     else setHistorical(seq);
   }
   function revealWorkspace(focusId) {
-    setShowSources(false);
+    setDrawer(null);
     requestAnimationFrame(() => {
       const aside = frame.current?.querySelector('aside.stem-workspace');
       if (focusId) aside?.querySelector('[data-pane-id="' + CSS.escape(focusId) + '"] .stem-workspace-handle')?.focus({ preventScroll: true });
@@ -664,21 +678,48 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     finally { setLoading(false); }
   }
   const sourceDrawer = prefix + 'sources';
+  const commentDrawer = prefix + 'comments';
+  function closeDrawer() {
+    if (showSources) sourcesButton.current?.focus();
+    if (showComments) commentsButton.current?.focus();
+    setDrawer(null);
+  }
+  function toggleDrawer(name, id) {
+    if (drawer === name) { closeDrawer(); return; }
+    setDrawer(name);
+    requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true }));
+  }
+  function drawerKeys(event) {
+    if (event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing) {
+      event.stopPropagation();
+      closeDrawer();
+    }
+  }
   return <div ref={frame} className="stem-canvas stem-canvas-board" data-stem-canvas>
     <div className="stem-board-toolbar">
-      <div className="stem-canvas-actions">
-        <button type="button" aria-expanded={showSources} aria-controls={sourceDrawer}
-          onClick={() => setShowSources(current => !current)}>{words.boardSources}</button>
-      </div>
       <BoardMaterials {...{ sessionId, changes, addMaterial, words }} />
-      <BoardComments comments={state.comments} reopen={reopenComment} {...{ words, reference }}
-        remove={id => setState(current => deleteComment(current, id))}
-        edit={(id, text) => setState(current => changeComment(current, id, text))} />
+      <Button ref={sourcesButton} size="sm" className="stem-board-control" aria-expanded={showSources}
+        aria-controls={showSources ? sourceDrawer : undefined} icon={<IconFlatListOutlineRegular aria-hidden="true" />}
+        onClick={() => toggleDrawer('sources', sourceDrawer)}>{words.boardSources}</Button>
+      <Button ref={commentsButton} size="sm" className="stem-board-control" aria-expanded={showComments}
+        aria-controls={showComments ? commentDrawer : undefined} icon={<IconListPenOutlineRegular aria-hidden="true" />}
+        onClick={() => toggleDrawer('comments', commentDrawer)}>
+        {words.boardComments}{state.comments.length > 0 && <span className="stem-board-count">{state.comments.length}</span>}
+      </Button>
     </div>
     {commentNotice && <p role="status">{commentNotice}</p>}
     {storageFailed && <p role="status">{words.unavailableStorage}</p>}
     <div className="stem-board-content">
-    {showSources && <div className="stem-canvas-main stem-board-sources" id={sourceDrawer} role="region" aria-label={words.boardSources}>
+    <Workspace panes={paneItems} camera={state.camera} groups={state.groups} links={state.links}
+      focusedId={focusedPane} setFocusedId={setFocusedPane} {...{ words }}
+      drawer={<>
+    {showSources && <div className="stem-canvas-main stem-board-drawer stem-board-sources" id={sourceDrawer}
+      role="region" aria-label={words.boardSources} tabIndex={-1} onKeyDown={drawerKeys}>
+    <div className="stem-board-drawer-head">
+      <h2>{words.boardSources}</h2>
+      <Button size="sm" className="stem-board-control stem-board-icon" aria-label={words.boardClose}
+        title={words.boardClose} onClick={closeDrawer}><IconCloseOutlineRegular size={14} aria-hidden="true" /></Button>
+    </div>
     {snapshot.hasMore && <button className="stem-canvas-older" type="button" onClick={previous} disabled={loading}>{words.older}</button>}
     {loadError && <p role="status">{loadError}</p>}
     {objects.size > 0 && <ObjectDirectory {...{ objects, jump, words }} panes={paneItems} showPane={locateObject} />}
@@ -706,8 +747,11 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       ];
     })}
     </div>}
-    <Workspace panes={paneItems} camera={state.camera} groups={state.groups} links={state.links}
-      focusedId={focusedPane} setFocusedId={setFocusedPane} {...{ words }}
+    <BoardComments id={commentDrawer} open={showComments} close={closeDrawer} onKeyDown={drawerKeys}
+      comments={state.comments} reopen={reopenComment} {...{ words, reference }}
+      remove={id => setState(current => deleteComment(current, id))}
+      edit={(id, text) => setState(current => changeComment(current, id, text))} />
+      </>}
       updateCamera={camera => setState(current => ({ ...current, camera }))}
       move={(ids, dx, dy) => setState(current => movePanes(current, ids, dx, dy))}
       resize={id => setState(current => ({ ...current, panes: current.panes.map(pane =>
