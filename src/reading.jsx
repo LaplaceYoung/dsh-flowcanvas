@@ -1,6 +1,19 @@
 import { useMemo, useState } from 'react';
+import { FenceMathBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
 import { DisclosureSummary } from './disclosure.jsx';
 import { searchReading } from './reading.mjs';
+
+export function DisplayEquation({ code }) {
+  return <div className="stem-reading-equation"><FenceMathBlock code={code} /></div>;
+}
+
+export function Formula({ title, tex, note, labels }) {
+  return <figure className="stem-reading-formula">
+    <figcaption>{title}</figcaption>
+    {tex.map((code, index) => <DisplayEquation key={index} code={code} />)}
+    {note && <MarkdownText text={note} labels={labels} omitHtml />}
+  </figure>;
+}
 
 export function MessageSearch({ rows, jump, words }) {
   const [query, setQuery] = useState('');

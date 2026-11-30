@@ -1,13 +1,14 @@
 import { useId, useMemo, useState } from 'react';
 import { DisclosureSummary } from './disclosure.jsx';
-import { FenceCodeBlock, FenceMathBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
+import { FenceCodeBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
 import { DataPlot } from './data-plot.jsx';
 import { derivationQuote, parseDerivation } from './derivation.mjs';
+import { DisplayEquation } from './reading.jsx';
 
 function DerivationText({ step, labels }) {
   return <>
     <MarkdownText text={step.prose} labels={labels} omitHtml />
-    {step.tex.map((code, index) => <div key={index} className="stem-derivation-equation"><FenceMathBlock code={code} /></div>)}
+    {step.tex.map((code, index) => <DisplayEquation key={index} code={code} />)}
   </>;
 }
 

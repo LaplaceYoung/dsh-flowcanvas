@@ -1,11 +1,28 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { nearestSample, parseDataPlot, plotQuote, readingsAt, samplePositions } from '../src/data-plot.mjs';
+import { nearestSample, panelAxes, parseDataPlot, plotQuote, readingsAt, samplePositions, tickLayout } from '../src/data-plot.mjs';
 import { parseSheet } from '../src/sheet.mjs';
 
 const fixture = await readFile(new URL('../examples/rc-measurements.md', import.meta.url), 'utf8');
 const source = fixture.match(/```stem-plot\n([\s\S]+?)\n```/)[1];
+
+test('linked panels share the gutter needed by the longest y-axis label', () => {
+  const panels = [
+    { series: [{ samples: [[0, 0], [1, 1]] }] },
+    { series: [{ samples: [[0, -1e100], [1, 1e100]] }] },
+  ];
+  const { axes, left } = panelAxes(panels);
+  assert.equal(axes[0].labels[0], '0');
+  assert.equal(axes[1].labels[0], '-1.00e+100');
+  assert.ok(left > axes[1].labels[0].length * 8);
+});
+
+test('axis tick labels leave a gap in narrow charts and reappear when there is room', () => {
+  const labels = width => [0.1, .32, .54, .76, .98].map(ratio => ({ x: ratio * width, text: '1.00e-100' }));
+  assert.equal(tickLayout(labels(280), 280).size, 3);
+  assert.equal(tickLayout(labels(500), 500).size, 5);
+});
 
 test('linked panels snap to exact sample positions and quote the selected readings with units', () => {
   const spec = parseDataPlot(source);

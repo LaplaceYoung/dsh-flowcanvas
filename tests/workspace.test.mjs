@@ -4,7 +4,24 @@ import test from 'node:test';
 import { applyPatch } from 'diff';
 import { applyVersion, currentVersion, indexObjects, objectQuote, undoVersion } from '../src/objects.mjs';
 import { exportHistory, formatRevisionDiff, groupVersions } from '../src/history.mjs';
-import { arrangePanes, closePane, createGroup, findPanes, fitCamera, movePanes, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue } from '../src/workspace.mjs';
+import { arrangePanes, closePane, createGroup, findPanes, fitCamera, movePanes, openMaterial, openPane, readWorkspace, removeGroup, saveWorkspace, setObjectValue, zoomCamera } from '../src/workspace.mjs';
+
+test('cursor zoom preserves the world point and overview includes large negative and positive coordinates', () => {
+  assert.deepEqual(zoomCamera({ x: -5000, y: 9000, zoom: .2 }, .1, 180, 200), { x: -2410, y: 4600, zoom: .1 });
+  const panes = [{ id: 'a', x: -15000, y: 0 }, { id: 'b', x: 15000, y: 50 }];
+  const sizes = new Map(panes.map(pane => [pane.id, { width: 420, height: 100 }]));
+  const camera = fitCamera(panes, sizes, { clientWidth: 524, clientHeight: 324 });
+  assert.ok(camera.zoom < .02);
+  assert.ok(Math.abs(panes[0].x * camera.zoom + camera.x - 12) < .001);
+  assert.ok(Math.abs((panes[1].x + 420) * camera.zoom + camera.x - 512) < .001);
+});
+
+test('adding a resource after an expanded card leaves room and returns to a readable zoom', () => {
+  const state = { nextId: 1, panes: [{ x: -10000, y: 500, wide: true }], camera: { x: 0, y: 0, zoom: .015 } };
+  const next = openMaterial(state, { kind: 'website', url: 'https://example.test/' });
+  assert.equal(next.panes[1].x, -9264);
+  assert.deepEqual(next.camera, { x: 9276, y: -488, zoom: 1 });
+});
 
 test('card search matches case-insensitive names, paths and localized types across multiple terms', () => {
   const panes = [

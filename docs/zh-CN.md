@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.17.0/dsh-stem-canvas-0.17.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.17.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.18.0/dsh-stem-canvas-0.18.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.18.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -16,13 +16,15 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.17.0.tgz"
 ## 在画布上审查
 
 1. 在「加入画布」中填入网站地址、当前会话的工作区文件路径，或选择某轮记录中的代码改动。「会话来源」中可以打开会话里的可交互图和生成式预览。
-2. 拖动标题摆放卡片，拖动空白处平移。用「查找卡片」按名称或类型搜索，再把选中的卡片居中显示。「查看全部对象」可回到整个工作区。宽屏可以加宽卡片。
+2. 拖动标题摆放卡片。在空白处拖动或滚动可平移，按住 Ctrl 或 ⌘ 滚动可围绕光标缩放。画布获得焦点后，可用方向键平移、加号和减号缩放、Home 键重置视角。「查找卡片」可居中显示匹配项，「查看全部对象」可回到整个工作区。
 3. 在网页上标记位置，或选中文档、代码和 Diff 中的文字，再选择「批注或提问」。有行号的预览会保留选区和行号。
 4. 打开「画布批注」，在画布旁查看已保存的意见。勾选要讨论的内容，一次加入 DSH 原生草稿。草稿会保留加入时的批注文本和位置。
 
 卡片布局和保存的批注按会话存放在当前浏览器。文件预览支持 Markdown、代码、纯文本、PDF 和常见图片。限制嵌入的网站可通过卡片中的链接打开原页。代码 Diff 使用选定轮次的改动快照，由 DSH 保留到宿主会话结束。Office 文档通过 DSH 侧栏预览。[观看卡片查找实录](media/flowcanvas-board-navigation.gif) · [观看网页和文件批注实录](media/flowcanvas-board-comments.gif)
 
 ## 在正文里试用
+
+- [环路增益与相位裕度](../examples/loop-reading.md) 将简短讲解和带标题的公式并排，让双面板波特图独占一行。窄屏保持先读说明，再看公式或图。
 
 给 Agent 一句指令：
 

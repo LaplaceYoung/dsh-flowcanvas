@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DisclosureSummary } from './disclosure.jsx';
 import { Button, FenceCodeBlock, FenceMathBlock, IconCloseOutlineRegular, IconFlatListOutlineRegular, IconListPenOutlineRegular,
   MarkdownDelegateProvider, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
@@ -26,14 +26,14 @@ import { Workspace } from './workspace.jsx';
 import { ObjectDirectory, RevisionDiff, VersionHistory } from './history.jsx';
 import { groupVersions } from './history.mjs';
 import { earlierReading, readingBatch, splitReading } from './reading.mjs';
-import { MessageSearch } from './reading.jsx';
+import { Formula, MessageSearch } from './reading.jsx';
 import { Progress } from './progress.jsx';
 import { progressFence } from './progress.mjs';
 import { SurfaceFence } from './surface.jsx';
 import { surfaceFence } from './surface.mjs';
 import { BoardComments, BoardMaterials, BoardPane, referenceComments } from './board.jsx';
 import { addComment, boardChanges, changeComment, deleteComment, materialLabel, replyFences, replyMaterial } from './board.mjs';
-import { arrangePanes, closePane, createGroup, createLink, linkQuote, movePanes, openMaterial, openPane, readWorkspace, removeGroup, removeLink, saveWorkspace, setObjectValue } from './workspace.mjs';
+import { arrangePanes, closePane, createGroup, createLink, linkQuote, movePanes, openMaterial, openPane, readWorkspace, removeGroup, removeLink, revealPane, saveWorkspace, setObjectValue } from './workspace.mjs';
 import canvasCss from './canvas.css';
 
 const slot = 'conversation.view';
@@ -55,6 +55,7 @@ const dictionaries = {
     switchOff: 'Inductor current at switch-off', fitWidth: 'Fit preview width', selectElement: 'Reference an element',
     cancel: 'Cancel selection', selectHint: 'Click an outlined element, or use Tab and Enter in the preview.',
     workspace: 'Workspace', emptyWorkspace: 'Add a website, a file, or an object from the conversation.',
+    boardNavigate: 'Infinite canvas. Use arrow keys to pan and plus or minus to zoom.',
     zoomOut: 'Zoom out', zoomIn: 'Zoom in', resetView: 'Reset workspace view', locatePane: 'Locate object',
     fitPanes: 'Fit objects', movePane: 'Drag, or use arrow keys to move', closePane: 'Close object',
     organize: 'Organize objects', workspaceObjects: 'Workspace objects', fitSelection: 'Fit selection', clearSelection: 'Clear selection',
@@ -137,6 +138,7 @@ const dictionaries = {
     switchOff: '关断时的电感电流', fitWidth: '适应预览宽度', selectElement: '引用组件元素',
     cancel: '取消点选', selectHint: '点击预览里可高亮的元素，或用 Tab 和 Enter 选中。',
     workspace: '工作区', emptyWorkspace: '添加网站、文件或会话中的对象。',
+    boardNavigate: '无限画布。用方向键平移，用加号或减号缩放。',
     zoomOut: '缩小', zoomIn: '放大', resetView: '重置画布视角', locatePane: '定位对象',
     fitPanes: '查看全部对象', movePane: '拖动或用方向键移动', closePane: '关闭对象',
     organize: '整理对象', workspaceObjects: '工作区对象', fitSelection: '查看所选对象', clearSelection: '取消多选',
@@ -350,6 +352,7 @@ function Sheet({ code, labels, words, inputActions }) {
     if (block.type === 'markdown') return <div key={key}><MarkdownText text={block.text} labels={labels} omitHtml /></div>;
     if (block.type === 'html') return <Widget key={key} {...block} />;
     if (block.type === 'table') return <DataTable key={key} {...block} />;
+    if (block.type === 'formula') return <Formula key={key} {...block} labels={labels} />;
     if (block.type === 'plot') return <DataPlot key={key} spec={block} {...{ words, inputActions }} />;
     if (block.type === 'topology') return <Topology key={key + code} spec={block} {...{ words, inputActions }} />;
     if (block.type === 'lab') return <Lab key={key} spec={block} words={words} />;
@@ -362,7 +365,8 @@ function Sheet({ code, labels, words, inputActions }) {
     switch (block.type) {
       case 'grid': return <div key={index} className="stem-canvas-grid">{block.columns.map((column, j) =>
         <div key={j}>{column.map(leaf)}</div>)}</div>;
-      case 'pair': return <div key={index} className="stem-canvas-pair" data-visual-position={block.position}>
+      case 'pair': return <div key={index} className="stem-canvas-pair"
+        data-visual-position={block.position} data-layout={block.layout}>
         <div className="stem-canvas-pair-prose"><MarkdownText text={block.text} labels={labels} omitHtml /></div>
         <div className="stem-canvas-pair-visual">{leaf(block.visual, 'visual')}</div>
       </div>;
@@ -466,6 +470,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   const { versions, errors } = useMemo(() => indexObjects(rows, objectCache.current), [rows]);
   const objects = useMemo(() => groupVersions(versions), [versions]);
   const [state, setState] = useState(() => readWorkspace(browserStorage, sessionId));
+  const updateCamera = useCallback(update => setState(current => ({ ...current, camera: update(current.camera) })), []);
   const [drawer, setDrawer] = useState(null);
   const showSources = drawer === 'sources';
   const showComments = drawer === 'comments';
@@ -558,8 +563,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
     if (note.source.kind !== 'object') {
       const pane = paneItems.find(item => item.material && JSON.stringify(item.material) === JSON.stringify(note.source));
       if (!pane) { addMaterial(note.source, note); return; }
-      setState(current => ({ ...current, camera: { ...current.camera,
-        x: 12 - pane.x * current.camera.zoom, y: 12 - pane.y * current.camera.zoom } }));
+      updateCamera(() => revealPane(pane));
       setFocusedPane(pane.id);
       setCommentTarget({ id: pane.id, note });
       revealWorkspace(pane.id);
@@ -695,7 +699,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       closeDrawer();
     }
   }
-  return <div ref={frame} className="stem-canvas stem-canvas-board" data-stem-canvas>
+  const tools = (
     <div className="stem-board-toolbar">
       <BoardMaterials {...{ sessionId, changes, addMaterial, words }} />
       <Button ref={sourcesButton} size="sm" className="stem-board-control" aria-expanded={showSources}
@@ -707,11 +711,12 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
         {words.boardComments}{state.comments.length > 0 && <span className="stem-board-count">{state.comments.length}</span>}
       </Button>
     </div>
-    {commentNotice && <p role="status">{commentNotice}</p>}
-    {storageFailed && <p role="status">{words.unavailableStorage}</p>}
-    <div className="stem-board-content">
+  );
+  return <div ref={frame} className="stem-canvas stem-canvas-board" data-stem-canvas>
+    {commentNotice && <p className="stem-board-notice" role="status">{commentNotice}</p>}
+    {storageFailed && <p className="stem-board-notice" role="status">{words.unavailableStorage}</p>}
     <Workspace panes={paneItems} camera={state.camera} groups={state.groups} links={state.links}
-      focusedId={focusedPane} setFocusedId={setFocusedPane} {...{ words }}
+      focusedId={focusedPane} setFocusedId={setFocusedPane} {...{ words, tools, updateCamera }}
       drawer={<>
     {showSources && <div className="stem-canvas-main stem-board-drawer stem-board-sources" id={sourceDrawer}
       role="region" aria-label={words.boardSources} tabIndex={-1} onKeyDown={drawerKeys}>
@@ -752,7 +757,6 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
       remove={id => setState(current => deleteComment(current, id))}
       edit={(id, text) => setState(current => changeComment(current, id, text))} />
       </>}
-      updateCamera={camera => setState(current => ({ ...current, camera }))}
       move={(ids, dx, dy) => setState(current => movePanes(current, ids, dx, dy))}
       resize={id => setState(current => ({ ...current, panes: current.panes.map(pane =>
         pane.id === id ? { ...pane, wide: !pane.wide } : pane) }))}
@@ -791,7 +795,6 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
           </div>}
         </>} />;
       }} />
-    </div>
   </div>;
 }
 

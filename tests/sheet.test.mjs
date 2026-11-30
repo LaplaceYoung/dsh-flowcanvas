@@ -23,3 +23,14 @@ test('a table with a missing cell is rejected inside a pair or disclosure', () =
     assert.throws(() => parseSheet(JSON.stringify({ blocks: [block] })), /one cell per column/);
   }
 });
+
+test('a wide reading layout can keep a dense figure below its prose', async () => {
+  const fixture = await readFile(new URL('../examples/loop-reading.md', import.meta.url), 'utf8');
+  const { blocks } = parseSheet(fixture.match(/```stem-sheet\n([\s\S]+?)\n```/)[1]);
+  assert.equal(blocks[0].layout, 'auto');
+  assert.equal(blocks[0].visual.type, 'formula');
+  assert.equal(blocks[0].visual.tex.length, 2);
+  assert.match(blocks[0].visual.tex[1], /\\mathrm/);
+  assert.equal(blocks[1].layout, 'stack');
+  assert.equal(blocks[1].visual.type, 'plot');
+});

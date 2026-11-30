@@ -25,6 +25,8 @@ Use `stem-sheet` when the reader needs an inline layout without object identity.
 
 - `{"type":"markdown","text":"…"}` for explanations, equations, tables and Markdown images.
 - `{"type":"pair","position":"end","text":"…","visual":block}` for one short Markdown explanation and one compact visual. Use `"position":"start"` when the visual is already established and should sit to the left on a wide layout. Keep the introduction readable on its own. On a narrow layout the prose comes first and the visual follows.
+- Set `"layout":"stack"` on a pair when a dense plot or wide equation needs the full reading width even on a wide screen. Put the observation or reading instruction in `text` before the visual.
+- `{"type":"formula","title":"Phase margin","tex":["\\mathrm{PM}=180^\\circ+\\angle L(j\\omega_c)"],"note":"Markdown note"}` for one to three captioned display equations. Use KaTeX math without dollar delimiters in `tex`. Give variables and assumptions in the optional note. Split long equalities at meaningful steps with `aligned` or separate equations. [Loop-gain example](../../examples/loop-reading.md)
 - `{"type":"table","caption":"Measured response","columns":["Time (ms)","Output (V)"],"rows":[[0,0],[1,3.16]]}` for a small set of values the reader needs to compare now. Each row must have one cell per column. Use 2–6 columns and up to 12 rows.
 - `{"type":"disclosure","label":"Derive the time constant","blocks":[block]}` for an optional derivation, assumption, or longer example. Give the label a specific task or question. Keep prerequisites and the conclusion in visible prose.
 - `{"type":"grid","columns":[[block],[block]]}` for two or three related columns. Read the left column first. Columns stack on narrow panes.

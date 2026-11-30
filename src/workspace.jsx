@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, IconCloseOutlineRegular, IconSearchOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives';
 import { DisclosureSummary } from './disclosure.jsx';
-import { findPanes, fitCamera, home, workspaceMaxZoom, workspaceMinZoom } from './workspace.mjs';
+import { findPanes, fitCamera, home, workspaceMaxZoom, workspaceMinZoom, zoomCamera } from './workspace.mjs';
 import { ConnectionLines, Links } from './links.jsx';
 
 function CardNavigator({ panes, current, locate, words }) {
@@ -26,7 +26,7 @@ function CardNavigator({ panes, current, locate, words }) {
         }}>
           <input className="stem-board-field" type="search" value={query} aria-label={words.searchCards}
             placeholder={words.searchCards} onChange={event => setQuery(event.currentTarget.value)}
-            data-modal-autofocus={!window.matchMedia('(pointer: coarse)').matches ? '' : undefined} />
+            data-modal-autofocus={globalThis.matchMedia?.('(pointer: fine)').matches ? '' : undefined} />
         </form>
         {visible.length ? <ul>{visible.map(pane => <li key={pane.id}>
           <Button className="stem-card-result" aria-current={current === pane.id ? 'true' : undefined}
@@ -100,8 +100,9 @@ function Organize({ panes, groups, selection, choose, fit, arrange, addGroup, de
   </details>;
 }
 
-export function Workspace({ panes, camera, groups, links, focusedId, setFocusedId, words, updateCamera, move, resize, arrange, addGroup, deleteGroup, addLink, deleteLink, referenceLink, openLinkEndpoint, closePane, renderPane, drawer }) {
+export function Workspace({ panes, camera, groups, links, focusedId, setFocusedId, words, updateCamera, move, resize, arrange, addGroup, deleteGroup, addLink, deleteLink, referenceLink, openLinkEndpoint, closePane, renderPane, tools, drawer }) {
   const area = useRef(null);
+  const backdrop = useRef(null);
   const world = useRef(null);
   const find = useRef(null);
   const drag = useRef(null);
@@ -111,14 +112,37 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
   const selection = new Set([...selectedIds].filter(id => positions.has(id)));
   const visibleLinks = links.filter(link => positions.has(link.from) && positions.has(link.to));
   const focused = panes.find(pane => pane.id === focusedId) ?? panes.at(-1);
+  const zoomLabel = (camera.zoom < .01 ? (camera.zoom * 100).toFixed(1) : Math.round(camera.zoom * 100)) + '%';
   const shownCamera = offset?.camera ? {
     ...camera, x: camera.x + offset.x, y: camera.y + offset.y,
   } : camera;
   const movedPositions = offset && !offset.camera ? new Map(panes.map(pane => [pane.id, offset.members.has(pane.id)
     ? { ...pane, x: pane.x + offset.x / camera.zoom, y: pane.y + offset.y / camera.zoom } : pane])) : positions;
+  useEffect(() => {
+    const surface = backdrop.current;
+    function wheel(event) {
+      event.preventDefault();
+      if (drag.current) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? surface.clientHeight : 1;
+      const dx = event.deltaX * unit;
+      const dy = event.deltaY * unit;
+      if (event.ctrlKey || event.metaKey) {
+        const rect = surface.getBoundingClientRect();
+        const x = event.clientX - rect.left, y = event.clientY - rect.top;
+        updateCamera(current => zoomCamera(current, current.zoom * Math.exp(-dy * .004), x, y));
+      } else {
+        updateCamera(current => ({
+          ...current, x: current.x - (event.shiftKey && !dx ? dy : dx), y: current.y - (event.shiftKey && !dx ? 0 : dy),
+        }));
+      }
+    }
+    surface.addEventListener('wheel', wheel, { passive: false });
+    return () => surface.removeEventListener('wheel', wheel);
+  }, [updateCamera]);
   function start(event, id) {
     if (event.button !== 0 || !event.isPrimary) return;
     if (id) setFocusedId(id);
+    else area.current.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { camera: !id, members: selection.has(id) ? selection : new Set([id]), x: event.clientX, y: event.clientY };
   }
@@ -132,7 +156,7 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
     drag.current = null;
     setOffset(null);
     if (!final || (!final.x && !final.y)) return;
-    if (final.camera) updateCamera({ ...camera, x: camera.x + final.x, y: camera.y + final.y });
+    if (final.camera) updateCamera(current => ({ ...current, x: current.x + final.x, y: current.y + final.y }));
     else move(final.members, final.x / camera.zoom, final.y / camera.zoom);
   }
   const dragActions = {
@@ -141,11 +165,8 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
     onLostPointerCapture: () => { drag.current = null; setOffset(null); },
   };
   function zoom(multiplier) {
-    const next = Math.min(workspaceMaxZoom, Math.max(workspaceMinZoom, camera.zoom * multiplier));
     const { clientWidth, clientHeight } = area.current;
-    const cx = clientWidth / 2, cy = clientHeight / 2;
-    const scale = next / camera.zoom;
-    updateCamera({ zoom: next, x: cx - (cx - camera.x) * scale, y: cy - (cy - camera.y) * scale });
+    updateCamera(current => zoomCamera(current, current.zoom * multiplier, clientWidth / 2, clientHeight / 2));
   }
   function locate(pane) {
     setFocusedId(pane.id);
@@ -163,7 +184,19 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
   function fit(ids) {
     const targets = ids ? panes.filter(pane => ids.has(pane.id)) : panes;
     const next = fitCamera(targets, measure(), area.current);
-    if (next) updateCamera(next);
+    if (next) updateCamera(() => next);
+  }
+  function pressCanvas(event) {
+    if (event.target !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey) return;
+    const step = event.shiftKey ? 240 : 64;
+    const direction = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[event.key];
+    if (direction) {
+      updateCamera(current => ({ ...current, x: current.x + direction[0], y: current.y + direction[1] }));
+    } else if (event.key === '+' || event.key === '=') zoom(1.2);
+    else if (event.key === '-') zoom(1 / 1.2);
+    else if (event.key === 'Home') updateCamera(() => home);
+    else return;
+    event.preventDefault();
   }
   function pressHandle(event, pane) {
     const directions = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] };
@@ -175,6 +208,7 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
   }
   return <aside className="stem-workspace" aria-label={words.workspace}>
     <div className="stem-workspace-toolbar">
+      {tools}
       <div className="stem-workspace-navigation" ref={find}>
         <CardNavigator {...{ panes, locate, words }} current={focused?.id} />
         <Button size="sm" className="stem-board-control" disabled={!panes.length} onClick={() => fit()}>{words.fitPanes}</Button>
@@ -182,8 +216,8 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
       <div className="stem-workspace-zoom" role="group" aria-label={words.boardZoom}>
         <Button size="sm" className="stem-board-control" disabled={camera.zoom <= workspaceMinZoom}
           onClick={() => zoom(1 / 1.2)} aria-label={words.zoomOut} title={words.zoomOut}>−</Button>
-        <Button size="sm" className="stem-board-control" onClick={() => updateCamera(home)} title={words.resetView}
-          aria-label={words.resetView + ' · ' + Math.round(camera.zoom * 100) + '%'}>{Math.round(camera.zoom * 100)}%</Button>
+        <Button size="sm" className="stem-board-control" onClick={() => updateCamera(() => home)} title={words.resetView}
+          aria-label={words.resetView + ' · ' + zoomLabel}>{zoomLabel}</Button>
         <Button size="sm" className="stem-board-control" disabled={camera.zoom >= workspaceMaxZoom}
           onClick={() => zoom(1.2)} aria-label={words.zoomIn} title={words.zoomIn}>+</Button>
       </div>
@@ -194,8 +228,9 @@ export function Workspace({ panes, camera, groups, links, focusedId, setFocusedI
       {panes.length > 1 && <Links {...{ positions, fit, addLink, deleteLink, referenceLink, openLinkEndpoint, words }} links={visibleLinks}
         pending={[...selection]} select={setSelectedIds} />}
     </div>
-    <div className="stem-workspace-viewport" ref={area} tabIndex={-1}>
-      <div className="stem-workspace-pan" style={{ backgroundPosition: shownCamera.x + 'px ' + shownCamera.y + 'px' }}
+    <div className="stem-workspace-viewport" ref={area} role="region" aria-label={words.boardNavigate} tabIndex={0} onKeyDown={pressCanvas}>
+      <div className="stem-workspace-pan" ref={backdrop}
+        style={{ backgroundPosition: (shownCamera.x % 20) + 'px ' + (shownCamera.y % 20) + 'px' }}
         onPointerDown={event => start(event)} {...dragActions} />
       {!panes.length && <p className="stem-workspace-empty">{words.emptyWorkspace}</p>}
       <div ref={world} className="stem-workspace-world" style={{ transform: 'translate(' + shownCamera.x + 'px,' +

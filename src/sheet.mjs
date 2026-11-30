@@ -15,6 +15,9 @@ const table = z.object({
 });
 const visual = z.discriminatedUnion('type', [
   table,
+  z.strictObject({ type: z.literal('formula'), title: short,
+    tex: z.array(z.string().trim().min(1).max(1500)).min(1).max(3),
+    note: prose.max(1200).optional() }),
   dataPlotBlock,
   topologyBlock,
   z.object({ type: z.literal('tikz'), alt: short, source: z.string().trim().min(1).refine(validTikzSource, 'TeX source exceeds 12 KiB') }),
@@ -29,6 +32,7 @@ const grid = z.object({ type: z.literal('grid'), columns: z.array(z.array(leaf).
 const pair = z.object({
   type: z.literal('pair'), text: prose.max(1800), visual,
   position: z.enum(['start', 'end']).default('end'),
+  layout: z.enum(['auto', 'stack']).default('auto'),
 });
 const disclosure = z.object({
   type: z.literal('disclosure'), label: short, blocks: z.array(leaf).min(1).max(4),

@@ -4,7 +4,7 @@ import { canvasComment, canvasMaterial, maxComments } from './board.mjs';
 const address = z.string().regex(/^\d{1,16}\/[a-z][a-z0-9-]{0,47}$/);
 const values = z.record(z.string().regex(/^(?:[a-z][a-z0-9-]{0,35}|@preview-width)$/), z.union([z.boolean(), z.number().finite()]));
 const position = { x: z.number().finite(), y: z.number().finite() };
-export const workspaceMinZoom = .15;
+export const workspaceMinZoom = .005;
 export const workspaceMaxZoom = 1.5;
 const groupTitle = z.string().trim().min(1).max(60);
 const stateSchema = z.object({
@@ -31,6 +31,12 @@ const stateSchema = z.object({
 
 export const home = { x: 0, y: 0, zoom: 1 };
 
+export function zoomCamera(camera, zoom, x, y) {
+  const next = Math.min(workspaceMaxZoom, Math.max(workspaceMinZoom, zoom));
+  const scale = next / camera.zoom;
+  return { zoom: next, x: x + (camera.x - x) * scale, y: y + (camera.y - y) * scale };
+}
+
 export function fitCamera(panes, sizes, viewport) {
   const measured = panes.filter(pane => sizes.has(pane.id));
   if (!measured.length) return undefined;
@@ -42,8 +48,8 @@ export function fitCamera(panes, sizes, viewport) {
     Math.min((viewport.clientWidth - 24) / width, (viewport.clientHeight - 24) / height)));
   return {
     zoom,
-    x: Math.max(12, (viewport.clientWidth - width * zoom) / 2) - left * zoom,
-    y: Math.max(12, (viewport.clientHeight - height * zoom) / 2) - top * zoom,
+    x: (viewport.clientWidth - width * zoom) / 2 - left * zoom,
+    y: (viewport.clientHeight - height * zoom) / 2 - top * zoom,
   };
 }
 
@@ -74,30 +80,34 @@ export function saveWorkspace(storage, sessionId, state) {
 export function openPane(state, object, version, snapshot = state.values[object]) {
   const existing = !version && state.panes.find(pane => pane.id === object);
   if (existing) {
-    return { ...state, camera: { ...state.camera,
-      x: 12 - existing.x * state.camera.zoom, y: 12 - existing.y * state.camera.zoom,
-    } };
+    return { ...state, camera: revealPane(existing) };
   }
   const id = version ? 'copy-' + state.nextId : object;
   const previous = state.panes.at(-1);
-  const x = previous ? previous.x + 436 : 12;
-  const y = previous?.y ?? 12;
+  const pane = { id, object, version, ...nextPosition(previous) };
   const values = version ? { ...state.values, [id]: { ...snapshot } } : state.values;
   return {
     ...state, values, nextId: version ? state.nextId + 1 : state.nextId,
-    panes: [...state.panes, { id, object, version, x, y }],
-    camera: previous ? { ...state.camera, x: 12 - x * state.camera.zoom, y: 12 - y * state.camera.zoom } : home,
+    panes: [...state.panes, pane],
+    camera: revealPane(pane),
   };
 }
 
+function nextPosition(previous) {
+  if (!previous) return { x: 12, y: 12 };
+  return { x: previous.x + (previous.wide ? 736 : 436), y: previous.y };
+}
+
+export function revealPane({ x, y }) {
+  return { zoom: 1, x: 12 - x, y: 12 - y };
+}
+
 export function openMaterial(state, material) {
-  const previous = state.panes.at(-1);
-  const x = previous ? previous.x + 436 : 12;
-  const y = previous?.y ?? 12;
+  const pane = { id: 'material-' + state.nextId, material, ...nextPosition(state.panes.at(-1)) };
   return { ...state,
-    panes: [...state.panes, { id: 'material-' + state.nextId, material, x, y }],
+    panes: [...state.panes, pane],
     nextId: state.nextId + 1,
-    camera: { x: 12 - x * state.camera.zoom, y: 12 - y * state.camera.zoom, zoom: state.camera.zoom },
+    camera: revealPane(pane),
   };
 }
 

@@ -8,7 +8,7 @@ FlowCanvas extends [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-ha
 
 ## Demo
 
-![Searching for a resource card, centering it on the canvas, and adding selected comments to a DSH draft](docs/media/flowcanvas-board-navigation.gif)
+![Panning across resource cards, zooming around the pointer, and fitting the board in DSH Web](docs/media/flowcanvas-infinite-canvas.gif)
 
 Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 
@@ -17,7 +17,7 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 
 - **Read an explanation** · [Guided RLC derivation](docs/media/flowcanvas-guided-derivation.gif) · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Linked data plots](docs/media/flowcanvas-linked-plots.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
 - **Interact in the reply** · [A2UI components](docs/media/flowcanvas-a2ui.gif) · [Native forms](docs/media/flowcanvas-native-forms.gif) · [Streaming progress](docs/media/flowcanvas-ag-ui-progress.gif)
-- **Use the workspace** · [Annotate a website and file](docs/media/flowcanvas-board-comments.gif) · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
+- **Use the workspace** · [Find cards](docs/media/flowcanvas-board-navigation.gif) · [Annotate a website and file](docs/media/flowcanvas-board-comments.gif) · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
 
 </details>
 
@@ -33,8 +33,8 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.17.0/dsh-stem-canvas-0.17.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.17.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.18.0/dsh-stem-canvas-0.18.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.18.0.tgz"
 ```
 
 Restart DSH Web and open a conversation. In **Chat**, try asking the Agent:
@@ -46,7 +46,7 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 ## Review in Canvas
 
 1. Open **Canvas** and choose **Add to canvas**. Enter a website URL or a path in the session's workspace. Choose **Code diff** to pick a file from a recorded turn. Open **Conversation sources** for generated previews and figures.
-2. Drag a card by its title or drag the background to pan. Use **Find cards** to search by name or type and center a card at a readable scale. **Fit objects** brings the workspace back into view. On a wide canvas, widen a card for more room to read.
+2. Drag a card by its title. On the background, drag or scroll to pan, or hold Ctrl/Command while scrolling to zoom around the pointer. After focusing the canvas, use arrow keys to pan, +/− to zoom, or Home to reset. **Find cards** centers a matching card and **Fit objects** shows the board.
 3. Choose **Comment or ask**. Mark a spot in a site or select text in a document or diff before writing your comment. File and diff references capture line numbers when the preview shows them.
 4. Open **Canvas comments** to review your notes alongside the board. Select the comments to discuss and add them as a single reference to the DSH draft. The draft keeps the selection and wording from when it was added.
 
@@ -59,6 +59,7 @@ Card positions and saved comments stay with the conversation in the current brow
 | [RC low-pass lab](examples/rc-lab.md) | Sweep resistance, pick a capacitor, and see the computed cutoff and full response update. |
 | [RC step response](examples/rc-measurements.md) | Compare voltage and current at the same time, inspect simulated uncertainty, and reference the exact sample. |
 | [RLC resonance](examples/rlc-resonance.md) | Follow the equations from capacitive behavior to resonance and half power, with a CircuitikZ schematic and linked amplitude and phase plots. |
+| [Loop gain and phase margin](examples/loop-reading.md) | Read captioned equations beside the explanation, then use the shared cursor in a full-width, two-panel Bode plot. |
 | [Buck voltage feedback](examples/buck-feedback.md) | Follow a negative-feedback loop, select the sense node, and reference its incoming and outgoing signals. |
 | [RC sweep progress](examples/ag-ui-progress.md) | Follow the stage checklist and percentage as AG-UI events arrive, then reopen the transcript to see the final state. |
 | [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
@@ -70,7 +71,7 @@ Card positions and saved comments stay with the conversation in the current brow
 | [Buck and course card](examples/workspace.md) | Select the inductor-current peak or use the course card at a 360 px preview width. |
 | [Course-card revision](examples/course-card-revision.md) | Compare vertical padding inside and outside the breakpoint. The sample uses `42/course-card`; substitute the address and version from your own reference. |
 
-`stem-sheet` defines reading layouts. `stem-lab` renders controls, calculated values, and parameter sweeps. `stem-form` renders text, bounded number, choice, and checkbox fields. Each action validates its own fields and adds a snapshot of them to the DSH composer. Review the draft, add any follow-up, and send it when you are ready. `canvas-object` gives a figure or HTML preview an address so it can be quoted, expanded, or revised. See the [Agent guide](skills/stem-canvas/SKILL.md) for examples and schema details.
+`stem-sheet` defines reading layouts. Pair a short passage with a captioned LaTeX formula or compact visual, and use a stacked pair for wide figures. `stem-lab` renders controls, calculated values, and parameter sweeps. `stem-form` renders text, bounded number, choice, and checkbox fields. Each action validates its own fields and adds a snapshot of them to the DSH composer. Review the draft, add any follow-up, and send it when you are ready. `canvas-object` gives a figure or HTML preview an address so it can be quoted, expanded, or revised. See the [Agent guide](skills/stem-canvas/SKILL.md) for examples and schema details.
 
 ## TikZ figures
 
