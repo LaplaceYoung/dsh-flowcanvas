@@ -8,14 +8,14 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![A search in DSH Canvas highlights an older passage, jumps to it, and returns to the latest reply](docs/media/flowcanvas-long-session.gif)
+![The shared time cursor moves both RC plots, then the selected measurements are added to the DSH draft](docs/media/flowcanvas-linked-plots.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using a 64-turn conversation with fixed replies.
+Recorded in DSH Web 0.2.2-rc.5 using the fixed [RC step response reply](examples/rc-measurements.md).
 
 <details>
 <summary>More DSH demos</summary>
 
-- **Read an explanation** · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif)
+- **Read an explanation** · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
 - **Interact in the reply** · [A2UI components](docs/media/flowcanvas-a2ui.gif) · [Native forms](docs/media/flowcanvas-native-forms.gif) · [Streaming progress](docs/media/flowcanvas-ag-ui-progress.gif)
 - **Use the workspace** · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
 

@@ -20,7 +20,7 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.14.0.tgz"
 > 用 stem-canvas 讲解 PWM 占空比。在一小段解释旁放可调滑块，给三个工况的表，并把频率推导折叠起来。
 
 - [RC 低通实验样例](../examples/rc-lab.md) 让读者调整电阻和电容，实时看时间常数、截止频率与扫描曲线。
-- [RC 阶跃响应](../examples/rc-measurements.md) 用同一个时间游标读电压和电流，比较理想曲线与带误差棒的模拟采样。
+- [RC 阶跃响应](../examples/rc-measurements.md) 用同一个时间游标读电压和电流，比较理想曲线与带误差棒的模拟采样。[观看 DSH Web 固定回复实录](media/flowcanvas-linked-plots.gif)
 - [RC 扫描进度样例](../examples/ag-ui-progress.md) 在正文展示运行阶段、状态和百分比。回复流式更新，重开会话后从已保存的事件还原显示。
 - [课程卡片表单](../examples/design-brief.md) 可以只带宽度和密度做对比，也可以补齐使用场景再请求生成原型。操作将当时的选项和值加入草稿，用户确认后自行发送。
 - [A2UI 课程卡片](../examples/a2ui-course-card.md) 共享一个分数滑块，可分别请求完整或紧凑版。点击按钮时，当时的分数和版式进入原生草稿。[观看 DSH Web 固定回复实录](media/flowcanvas-a2ui.gif)
