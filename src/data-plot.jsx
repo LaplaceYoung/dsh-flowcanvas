@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { FenceCodeBlock } from '@deepseek-ai/dsh-client-ui-primitives';
 import { DataTable } from './data-table.jsx';
-import { nearestSample, parseDataPlot, plotQuote, readingsAt, samplePositions } from './data-plot.mjs';
+import { logTicks, nearestSample, parseDataPlot, plotQuote, readingsAt, samplePositions } from './data-plot.mjs';
 
 const width = 440;
 const left = 65, right = 404, top = 15, bottom = 113;
@@ -23,8 +23,12 @@ function Mark({ x, y, index, size = 2.5 }) {
   return <circle cx={x} cy={y} r={size} fill="currentColor" />;
 }
 
-function PlotPanel({ panel, positions, position, showX, choose, xTitle }) {
-  const [minX, maxX] = scaleDomain(positions[0], positions.at(-1));
+function PlotPanel({ panel, positions, position, showX, choose, xTitle, logarithmic }) {
+  const transformX = logarithmic ? Math.log10 : x => x;
+  const min = transformX(positions[0]);
+  const max = transformX(positions.at(-1));
+  const [minX, maxX] = logarithmic && min === max ? [min - 0.5, max + 0.5] : scaleDomain(min, max);
+  const xTicks = logarithmic ? logTicks(minX, maxX) : ticks.map(tick => minX + (maxX - minX) * tick);
   const points = panel.series.flatMap(series => series.samples);
   const [minY, maxY] = scaleDomain(
     Math.min(...points.map(([, y, error = 0]) => y - error)),
@@ -32,7 +36,7 @@ function PlotPanel({ panel, positions, position, showX, choose, xTitle }) {
   );
   const px = x => left + (right - left) * ((x - minX) / (maxX - minX));
   const py = y => bottom - (bottom - top) * ((y - minY) / (maxY - minY));
-  const selectedX = px(position);
+  const selectedX = px(transformX(position));
   const height = showX ? 143 : 124;
 
   function selectPoint(event) {
@@ -40,7 +44,8 @@ function PlotPanel({ panel, positions, position, showX, choose, xTitle }) {
     const x = (event.clientX - rect.left) / rect.width * width;
     const y = (event.clientY - rect.top) / rect.height * height;
     if (x < left - 10 || x > right + 10 || y < 0 || y > bottom + 10) return;
-    choose(nearestSample(positions, minX + (x - left) / (right - left) * (maxX - minX)));
+    const coordinate = minX + (x - left) / (right - left) * (maxX - minX);
+    choose(nearestSample(positions, logarithmic ? 10 ** coordinate : coordinate, logarithmic));
   }
 
   return <div className="stem-data-panel">
@@ -60,24 +65,26 @@ function PlotPanel({ panel, positions, position, showX, choose, xTitle }) {
       role="img" aria-label={panel.name + ' · ' + axisLabel(panel.y) + ' / ' + xTitle} onClick={selectPoint}>
       <g className="stem-data-ticks">
         {ticks.map(tick => {
-          const x = left + (right - left) * tick;
           const y = bottom - (bottom - top) * tick;
           return <g key={tick}>
-            <path d={`M${left} ${y}H${right}M${x} ${top}V${bottom}`} />
+            <path d={`M${left} ${y}H${right}`} />
             <text x={left - 7} y={y} dominantBaseline="middle" textAnchor="end">{tickLabel(minY + (maxY - minY) * tick)}</text>
-            {showX && <text x={x} y={bottom + 19} textAnchor="middle">{tickLabel(minX + (maxX - minX) * tick)}</text>}
           </g>;
         })}
+        {xTicks.map((tick, index) => <g key={index}>
+          <path d={`M${px(tick)} ${top}V${bottom}`} />
+          {showX && <text x={px(tick)} y={bottom + 19} textAnchor="middle">{tickLabel(logarithmic ? 10 ** tick : tick)}</text>}
+        </g>)}
       </g>
       <path className="stem-data-axis-line" d={`M${left} ${top}V${bottom}H${right}`} />
       <path className="stem-data-cursor-line" d={`M${selectedX} ${top}V${bottom}`} />
       {panel.series.map(({ name, samples, mode }, index) => <g data-series={index} key={name}>
         {mode === 'line' && <polyline className="stem-data-trace" strokeDasharray={dash[index]}
-          points={samples.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} />}
+          points={samples.map(([x, y]) => `${px(transformX(x))},${py(y)}`).join(' ')} />}
         {samples.map(([x, y, error]) => {
           const selected = x === position;
           if (!selected && mode === 'line' && samples.length > 1 && error === undefined) return null;
-          const cx = px(x), cy = py(y);
+          const cx = px(transformX(x)), cy = py(y);
           const cap = 3.5;
           return <g key={x}>
             {error > 0 && <path className="stem-data-whisker"
@@ -94,18 +101,22 @@ function PlotPanel({ panel, positions, position, showX, choose, xTitle }) {
 const readValue = ({ value, uncertainty }, missing) =>
   value === null ? missing : uncertainty === undefined ? value : value + ' ± ' + uncertainty;
 
-export function DataPlot({ spec, inputActions, words }) {
+export function DataPlot({ spec, inputActions, words, selection }) {
   const id = useId();
   const positions = useMemo(() => samplePositions(spec.panels), [spec.panels]);
-  const [index, setIndex] = useState(0);
+  const [localIndex, setIndex] = useState(0);
   const [notice, setNotice] = useState('');
   const [showData, setShowData] = useState(false);
-  const position = positions[Math.min(index, positions.length - 1)];
+  const index = selection ? Math.max(0, positions.indexOf(selection.position)) : Math.min(localIndex, positions.length - 1);
+  const position = positions[index];
   const panels = readingsAt(spec.panels, position);
+  const logarithmic = spec.x.scale === 'log';
   const xTitle = axisLabel(spec.x);
+  const xCaption = logarithmic ? xTitle + ' · ' + words.plotLogScale : xTitle;
 
   function choose(index) {
-    setIndex(index);
+    if (selection) selection.setPosition(positions[index]);
+    else setIndex(index);
     setNotice('');
   }
   function reference() {
@@ -116,7 +127,8 @@ export function DataPlot({ spec, inputActions, words }) {
   return <figure className="stem-data-plot" aria-labelledby={id}>
     <figcaption id={id}>{spec.title}</figcaption>
     <div className="stem-data-panels">
-      {spec.panels.map((panel, index) => <PlotPanel key={panel.name} {...{ panel, position, positions, choose, xTitle }}
+      {spec.panels.map((panel, index) => <PlotPanel key={panel.name} {...{ panel, position, positions, choose, logarithmic }}
+        xTitle={xCaption}
         showX={index === spec.panels.length - 1} />)}
     </div>
     <div className="stem-data-selection">
@@ -124,7 +136,7 @@ export function DataPlot({ spec, inputActions, words }) {
       {positions.length === 1 && <span>{words.plotSample} · {xTitle}</span>}
       <span className="stem-data-position">{position}</span>
       {positions.length > 1 && <input id={id + '-cursor'} type="range" dir="ltr" min="0" max={positions.length - 1}
-        value={Math.min(index, positions.length - 1)} aria-valuetext={position + (spec.x.unit ? ' ' + spec.x.unit : '')}
+        value={index} aria-valuetext={position + (spec.x.unit ? ' ' + spec.x.unit : '')}
         onChange={event => choose(Number(event.currentTarget.value))} />}
     </div>
     <dl className="stem-data-readings">

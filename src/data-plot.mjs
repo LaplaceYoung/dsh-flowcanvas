@@ -23,16 +23,30 @@ const panel = z.strictObject({
 });
 const fields = {
   title: name,
-  x: axis,
+  x: axis.extend({ scale: z.enum(['linear', 'log']).optional() }),
   panels: z.array(panel).min(1).max(3).refine(unique, 'Use unique panel names.'),
 };
-const withinLimit = ({ panels }) => panels.reduce(
-  (total, panel) => total + panel.series.reduce((size, series) => size + series.samples.length, 0), 0,
-) <= 720;
+function validatePlot({ x, panels }, context) {
+  let count = 0;
+  for (const [panelIndex, panel] of panels.entries()) {
+    for (const [seriesIndex, series] of panel.series.entries()) {
+      count += series.samples.length;
+      if (x.scale !== 'log') continue;
+      const index = series.samples.findIndex(([value]) => value < 1e-100);
+      if (index !== -1) context.addIssue({
+        code: 'custom', path: ['panels', panelIndex, 'series', seriesIndex, 'samples', index, 0],
+        message: 'Use positive x values of at least 1e-100 on a log axis.',
+      });
+    }
+  }
+  if (count > 720) context.addIssue({
+    code: 'custom', path: ['panels'], message: 'Use at most 720 samples per figure.',
+  });
+}
+
 export const dataPlotBlock = z.strictObject({ type: z.literal('plot'), ...fields })
-  .refine(withinLimit, { path: ['panels'], message: 'Use at most 720 samples per figure.' });
-const dataPlot = z.strictObject(fields)
-  .refine(withinLimit, { path: ['panels'], message: 'Use at most 720 samples per figure.' });
+  .superRefine(validatePlot);
+export const dataPlot = z.strictObject(fields).superRefine(validatePlot);
 
 export function parseDataPlot(code) {
   if (code.length > 48_000) throw new Error('Plot exceeds the 48,000 character limit.');
@@ -50,11 +64,21 @@ export function samplePositions(panels) {
     series.samples.map(([x]) => x))))].sort((a, b) => a - b);
 }
 
-export function nearestSample(positions, x) {
+export function nearestSample(positions, x, logarithmic = false) {
   const upper = positions.findIndex(position => position >= x);
   if (upper === -1) return positions.length - 1;
-  if (upper === 0 || positions[upper] - x < x - positions[upper - 1]) return upper;
-  return upper - 1;
+  if (upper === 0) return upper;
+  const midpoint = logarithmic
+    ? (Math.log10(positions[upper - 1]) + Math.log10(positions[upper])) / 2
+    : (positions[upper - 1] + positions[upper]) / 2;
+  return (logarithmic ? Math.log10(x) : x) > midpoint ? upper : upper - 1;
+}
+
+export function logTicks(min, max) {
+  const stride = Math.max(1, Math.ceil((max - min) / 4));
+  const ticks = [];
+  for (let power = Math.ceil(min / stride) * stride; power <= max; power += stride) ticks.push(power);
+  return ticks.length >= 2 ? ticks : [min, (min + max) / 2, max];
 }
 
 export function readingsAt(panels, position) {
@@ -71,7 +95,11 @@ export function readingsAt(panels, position) {
 
 export function plotQuote(spec, position, panels, label) {
   return {
-    text: JSON.stringify({ figure: spec.title, x: { ...spec.x, value: position }, panels }, null, 2),
+    text: JSON.stringify(plotSnapshot(spec, position, panels), null, 2),
     summary: { label, title: spec.title, body: spec.x.label + ' ' + position + (spec.x.unit ? ' ' + spec.x.unit : '') },
   };
+}
+
+export function plotSnapshot(spec, position, panels = readingsAt(spec.panels, position)) {
+  return { figure: spec.title, x: { ...spec.x, value: position }, panels };
 }

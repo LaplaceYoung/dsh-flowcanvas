@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.14.0/dsh-stem-canvas-0.14.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.14.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.15.0/dsh-stem-canvas-0.15.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.15.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -48,7 +48,11 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.14.0.tgz"
 
 ## 让 Agent 生成内容
 
+用 `stem-derive` 将推导和图上的观察点联动。选择某一步，DSH 显示对应说明和 LaTeX 公式，并把图移到该步的采样点。宽屏图文并排，窄屏先读说明和公式。可以自由移动游标、回到本步观察点，或展开完整推导。「引用这一步」会把公式、本步读数和另选的采样点一起加到草稿。[串联 RLC 例题](../examples/rlc-resonance.md) · [DSH Web 固定回复实录](media/flowcanvas-guided-derivation.gif)
+
 用 `stem-plot` 绘制折线、散点和对称误差棒。在图上点选或用键盘移动滑块，可让最多三张图一起定位到同一时刻。读数来自原始采样，缺值显示「无采样」。「查看原始数据」展开数据表，「引用此采样点」将当前坐标、读数、单位和不确定度加到 DSH 草稿。用 `type: "plot"` 可在 `stem-sheet` 中将小图放在短段落旁。
+
+波特图等频率响应可设置 `x.scale` 为 `"log"`。横坐标用实际频率和单位，游标按图上距离选择最近的原始采样。
 
 用 `ag-ui-progress` 展示实际任务进度，每行写一条 AG-UI 事件。支持运行与阶段的起止、错误、状态快照，以及更新标题、简述和百分比的 JSON Patch。Chat 和画布都从 DSH 消息读取事件。用于演示时，请标明固定回放。
 

@@ -11,6 +11,8 @@ import { Lab } from './lab.jsx';
 import { DataPlot, DataPlotFence } from './data-plot.jsx';
 import { dataPlotFence } from './data-plot.mjs';
 import { DataTable } from './data-table.jsx';
+import { DerivationFence } from './derivation.jsx';
+import { derivationFence } from './derivation.mjs';
 import { Form } from './form.jsx';
 import { parseForm } from './form.mjs';
 import { TikzFigure } from './tikz.jsx';
@@ -83,6 +85,10 @@ const dictionaries = {
     plotSample: 'Selected sample', plotData: 'Show source data', plotSeries: 'Series',
     plotUncertainty: 'Uncertainty (±)', plotMissing: 'No sample', plotReference: 'Reference this sample',
     plotError: 'Could not display this plot.',
+    plotLogScale: 'log scale', derivationSteps: 'Derivation steps', derivationStep: 'Derivation step',
+    derivationCheckpoint: 'Go to checkpoint',
+    derivationReference: 'Reference this step', derivationFull: 'Read the full derivation',
+    derivationError: 'Could not display this derivation.',
     formLabel: 'Form', formHint: 'Actions add the form values to your draft.',
     formInvalid: 'Check the required fields and allowed ranges.',
     tikzFigure: 'TeX figure', tikzCompiling: 'Preparing the TeX figure…', tikzSource: 'TeX source',
@@ -138,6 +144,10 @@ const dictionaries = {
     plotSample: '所选采样点', plotData: '查看原始数据', plotSeries: '数据系列',
     plotUncertainty: '不确定度（±）', plotMissing: '无采样', plotReference: '引用此采样点',
     plotError: '无法显示此数据图',
+    plotLogScale: '对数刻度', derivationSteps: '推导步骤', derivationStep: '推导步骤',
+    derivationCheckpoint: '跳到本步观察点',
+    derivationReference: '引用这一步', derivationFull: '查看完整推导',
+    derivationError: '无法显示此推导',
     tikzFigure: 'TeX 图形', tikzCompiling: '正在准备 TeX 图形…', tikzSource: 'TeX 源码',
     formLabel: '表单', formHint: '操作会将表单值加入草稿', formInvalid: '请检查必填项和数值范围',
     tikzError: '无法渲染 TeX 图形。', tikzRetry: '重试', tikzDownload: '下载 SVG',
@@ -337,6 +347,12 @@ function InlineDataPlot({ code, streaming, useStemLocale, inputActions }) {
   return <div className="stem-canvas-inline"><DataPlotFence code={code} labels={labelsFor(words)} {...{ words, inputActions }} /></div>;
 }
 
+function InlineDerivation({ code, streaming, useStemLocale, inputActions }) {
+  const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
+  return <div className="stem-canvas-inline"><DerivationFence {...{ code, streaming, words, inputActions }}
+    labels={labelsFor(words)} /></div>;
+}
+
 function InlineForm({ code, streaming, useStemLocale, inputActions }) {
   const words = useStemLocale(identity)?.startsWith('zh') ? dictionaries.zh : dictionaries.en;
   if (streaming) return <p role="status">{words.pending}</p>;
@@ -518,6 +534,7 @@ function CanvasSession({ useStemEvents, useStemLocale, loadOlder, inputActions, 
   }
   function renderCode(fence, row) {
     if (fence.lang === 'math' && !fence.streaming) return <FenceMathBlock code={fence.code} />;
+    if (fence.lang === derivationFence) return <DerivationFence {...fence} {...{ words, labels, inputActions }} />;
     if (fence.lang === progressFence) return <Progress {...fence} {...{ labels, words }} />;
     if (fence.lang === surfaceFence) return fence.streaming
       ? <p role="status">{words.pending}</p>
@@ -644,6 +661,10 @@ export function apply(ctx) {
     name: fenceSlot, key: dataPlotFence, id: 'stem-canvas/data-plot',
     inject: () => ({ hooks: { stemLocale: locale } }),
   }, InlineDataPlot));
+  ctx.slots.inject(fenceSlot, () => ctx.slots.register({
+    name: fenceSlot, key: derivationFence, id: 'stem-canvas/derivation',
+    inject: () => ({ hooks: { stemLocale: locale } }),
+  }, InlineDerivation));
   ctx.slots.inject(fenceSlot, () => ctx.slots.register({
     name: fenceSlot, key: 'stem-form', id: 'stem-canvas/form',
     inject: () => ({ hooks: { stemLocale: locale } }),

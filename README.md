@@ -8,14 +8,14 @@ FlowCanvas is a text-first conversation view for [DeepSeek Harness](https://gith
 
 ## Demo
 
-![The shared time cursor moves both RC plots, then the selected measurements are added to the DSH draft](docs/media/flowcanvas-linked-plots.gif)
+![Selecting an RLC derivation step updates the amplitude and phase plots in DSH, then adds the step to the draft](docs/media/flowcanvas-guided-derivation.gif)
 
-Recorded in DSH Web 0.2.2-rc.5 using the fixed [RC step response reply](examples/rc-measurements.md).
+Recorded in DSH Web 0.2.2-rc.5 using the fixed [RLC resonance reply](examples/rlc-resonance.md).
 
 <details>
 <summary>More DSH demos</summary>
 
-- **Read an explanation** · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
+- **Read an explanation** · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Linked data plots](docs/media/flowcanvas-linked-plots.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
 - **Interact in the reply** · [A2UI components](docs/media/flowcanvas-a2ui.gif) · [Native forms](docs/media/flowcanvas-native-forms.gif) · [Streaming progress](docs/media/flowcanvas-ag-ui-progress.gif)
 - **Use the workspace** · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
 
@@ -25,6 +25,7 @@ Recorded in DSH Web 0.2.2-rc.5 using the fixed [RC step response reply](examples
 
 - **Learn in place.** Change a Buck or Boost duty cycle and see the formulas, circuit, and plots in the reply. Compare a few values in a table or expand a derivation when you need it.
 - **Generate an experiment.** Describe inputs, linked calculations, and a parameter sweep. FlowCanvas renders native controls and updates the values and chart in place.
+- **Connect equations to a chart.** Select a named derivation step to read its explanation and move the plot cursor to the relevant sample. Open the full derivation to read the equations in sequence.
 - **Compare data at the same coordinate.** Link up to three plots with a shared cursor. Read exact sample values, view uncertainty and source tables, or reference a sample in the composer.
 - **Answer with a form.** Fill in settings or choices and add the values relevant to a follow-up directly to the draft.
 - **Use generated interface components.** Lay out text, sliders, and buttons with the supported A2UI Basic Catalog subset. Each button can draft a different request using the current values.
@@ -43,8 +44,8 @@ Recorded in DSH Web 0.2.2-rc.5 using the fixed [RC step response reply](examples
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.14.0/dsh-stem-canvas-0.14.0.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.14.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.15.0/dsh-stem-canvas-0.15.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.15.0.tgz"
 ```
 
 Restart DSH Web, open a conversation, and select **Canvas**. Try asking the Agent:
@@ -59,6 +60,7 @@ For Desktop, add the same archive through DSH's plugin UI, or use the Desktop CL
 | --- | --- |
 | [RC low-pass lab](examples/rc-lab.md) | Sweep resistance, pick a capacitor, and see the computed cutoff and full response update. |
 | [RC step response](examples/rc-measurements.md) | Compare voltage and current at the same time, inspect simulated uncertainty, and reference the exact sample. |
+| [RLC resonance](examples/rlc-resonance.md) | Follow the equations from capacitive behavior to resonance and half power, with a CircuitikZ schematic and linked amplitude and phase plots. |
 | [RC sweep progress](examples/ag-ui-progress.md) | Follow the stage checklist and percentage as AG-UI events arrive, then reopen the transcript to see the final state. |
 | [Course-card design brief](examples/design-brief.md) | Choose a width and density for a comparison, or fill in the remaining fields to draft a prototype request. |
 | [A2UI course card](examples/a2ui-course-card.md) | Set the score and draft either a full or compact card using the same slider. |
@@ -83,7 +85,15 @@ Use a `type: "tikz"` visual in `stem-sheet` to put a diagram beside a short pass
 
 Use a `stem-plot` fence for line or scatter data. Each panel has its own vertical scale and shares the horizontal axis. Click a plot or use the slider with the arrow keys to select an input coordinate. The readout shows the supplied sample and its symmetric uncertainty. A series with no sample at that coordinate shows **No sample**.
 
+Set `x.scale` to `"log"` for a logarithmic horizontal axis. Supply positive x coordinates in the displayed unit. The cursor selects the nearest supplied coordinate by distance on the rendered axis.
+
 **Show source data** opens the data tables. **Reference this sample** adds the coordinate, units, values, and uncertainty to the DSH draft. Use a `type: "plot"` block inside `stem-sheet` to place a compact chart beside a short Markdown explanation.
+
+## Guided derivations
+
+Use `stem-derive` to connect two to five named steps to a shared plot in Chat or Canvas. Each step has a short Markdown explanation, display TeX, and an `at` coordinate from the plot. The current explanation and equations appear before the graph in narrow panes and alongside it where space allows. **Read the full derivation** opens all steps in order.
+
+Choose a step to move the cursor to its checkpoint. Explore adjacent samples from the plot and select **Go to checkpoint** to return. **Reference this step** adds the equations, checkpoint, and any separately inspected coordinate to the DSH draft. See the [RLC example](examples/rlc-resonance.md) and the [Agent guide](skills/stem-canvas/SKILL.md).
 
 ## Organize the workspace
 

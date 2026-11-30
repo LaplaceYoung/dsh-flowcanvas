@@ -53,6 +53,14 @@ Use a top-level `stem-plot` fence for supplied data. State the trend or question
 
 Use 1–3 panels and 1–3 uniquely named series per panel. Each series has up to 160 strictly increasing x coordinates, with at most 720 samples in the figure. Write a sample as `[x,y]` or `[x,y,uncertainty]`, with nonnegative symmetric uncertainty in y units. Use `"mode":"scatter"` for independent readings and the default `"line"` for a connected curve. The shared cursor selects a supplied x coordinate. A quote contains `figure`, the selected `x`, and the `panels` with values and uncertainties. A `null` value means that series has no sample at that coordinate. [Linked-panel example](../../examples/rc-measurements.md)
 
+Add `"scale":"log"` to `x` for a logarithmic horizontal axis. Supply the original positive coordinates of at least 1e-100, in the displayed unit. Put amplitude in dB and phase in degrees in separate panels for a Bode plot.
+
+Use a top-level `stem-derive` fence when each mathematical step has a corresponding observation on a shared plot. Give the conclusion and the model assumptions in the preceding Markdown. The fence takes a JSON object with `title`, `plot` (the same object as in `stem-plot`), and 2–5 `steps`.
+
+- Each step needs a unique, descriptive `name`, short Markdown `prose`, 1–3 display formula strings in `tex`, and an `at` coordinate supplied in the plot. Put an actual sample at each checkpoint for every series needed to explain the step.
+- Describe what changes physically at that coordinate and name the quantity and unit. Use separate formula strings and aligned lines at meaningful equalities to preserve legibility in narrow replies. Double backslashes inside JSON, and leave out math delimiters from the formula strings.
+- A step quote includes `step.equations`, `checkpoint`, and `inspectedSample` if the user moved the cursor. Use both coordinates according to the question. [RLC worked example](../../examples/rlc-resonance.md)
+
 Use `stem-form` when the reader needs to make choices before continuing the conversation. Each action validates and adds its declared fields to the user's draft as a snapshot. Use a specific action label such as “Compare density”. A sheet can include the same object by adding `"type":"form"`.
 
 ```stem-form
