@@ -31,6 +31,8 @@ Use the publisher's image URL for a textbook figure. For a PDF, render its page 
 
 For an op-amp or rectifier figure, look up the chapter and figure number in the [electronics inventory](../../research/模电与电力电子教材图清单.json). Use the listed image or PDF crop for textbook comparison. For a derivation, use short CircuitikZ topology or PGFPlots expressions as in the [electronics example](../../examples/electronics-textbook-reading.md). Keep synchronous circuit and waveform panels together.
 
-Use `stem-lineart` (export with `--lineart`) for verified dark-on-white monochrome drawings. Use `stem-lineart contrast` (`--contrast`) for transparent color diagrams whose dark labels or lines need contrast in the dark theme. Use plain Markdown for photos and opaque color figures.
+For trusses, orbital and bond diagrams, or distribution plots, look up the [textbook inventory](../../research/静力学化学统计教材图清单.json). See the [reading example](../../examples/stem-textbook-reading.md) for Chemfig, force notation, probability axes and a table of symbols and units.
+
+Use `stem-lineart` (export with `--lineart`) for dark-on-white monochrome drawings. Use `stem-lineart contrast` (`--contrast`) to lift dark ink in a transparent color figure. Use plain Markdown for photos and opaque color figures. When an SVG is tiny or sizes itself in percentages, add a width such as `stem-lineart contrast 330px` or use `stem-lineart original 330px` to keep the original pixels. Use the catalog's `widthPx` when listed.
 
 Load `stem-canvas` for TeX package examples, control diagrams, interactive experiments, guided derivations, custom interfaces, or object revisions.

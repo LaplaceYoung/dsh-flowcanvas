@@ -7,8 +7,8 @@
 在 DSH 0.2.2-rc.5 中安装发布包：
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.20.1/dsh-stem-canvas-0.20.1.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.20.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.21.0/dsh-stem-canvas-0.21.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.21.0.tgz"
 ```
 
 重启 DSH Web，打开会话并切换到「画布」。Desktop 可用插件界面添加同一归档，或用桌面应用自带 CLI 和 `--profile desktop` 安装。插件沿用 `dsh-stem-canvas` 标识。
@@ -63,7 +63,7 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.20.0.tgz"
 
 | 围栏 | 写法 |
 | --- | --- |
-| `tikz` | 写 TikZ、CircuitikZ 或 PGFPlots 图。首行可用 `% alt:` 说明图形。 |
+| `tikz` | 写 TikZ、CircuitikZ、PGFPlots 或 Chemfig 图。首行可用 `% alt:` 说明图形。 |
 | `latex-figure` | 写需要导出为图的公式或短表格。公式可用 `\[...\]`，表格可用 `tabular`。首行可加 `% alt:`。普通数学推导沿用 Markdown 公式。 |
 | `html-figure 420x112` | 写静态 HTML 或内嵌 SVG，尺寸单位为像素。支持部分内联 CSS，包括网格和弹性布局。用 `currentColor` 让文字和线条随主题换色，用 `<!-- alt: ... -->` 描述图片。尺寸范围为 32×24 至 1200×900，源码限 12 KiB。此路径仅处理静态内容，适合做波形、图解和组件样式预览。 |
 
@@ -71,7 +71,9 @@ dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.20.0.tgz"
 
 [模电与电力电子教材图](../research/模电与电力电子教材图.md)收录 Fiore 运放整章与 MIT 两章整流讲义的 64 张图，包含练习电路、仿真截图和多联时序图。[源码例题](../examples/electronics-textbook-reading.md)可在正文渲染反相放大器、增益公式与全波整流波形。
 
-正文图片默认无外加底色和边框。单色图用 `stem-lineart` 去纸底并随主题换色，透明彩图用 `stem-lineart contrast` 在深色下增强轮廓，照片用普通 Markdown。点击可打开原生预览。
+[静力学、化学与统计教材图](../research/静力学化学统计教材图.md)收录七个选定节次的 55 项原图、表格与 PDF 裁图。[源码例题](../examples/stem-textbook-reading.md)在一条回复中展示节点受力图、概率密度图、符号与单位对照表及乙烯结构式。
+
+正文图片默认无外加底色和边框。单色图用 `stem-lineart` 去纸底并随主题换色。透明彩图用 `stem-lineart contrast` 提亮深色主题下的黑字、刻度和细线。照片与自带白底的彩图用普通 Markdown。小 SVG 或声明了百分比宽高的 SVG 可用 `stem-lineart contrast 330px` 或 `stem-lineart original 330px` 指定正文宽度，图片等比缩放。点击可打开原生预览。
 
 常用图可以让 Agent 加载短指南 `stem-chat`。用 `stem-chart` 比较分类数据或显示热力矩阵。条形图共用零线，热力矩阵保留单元格精确数值，用空值标记缺测。标题和说明紧跟讲解段落。窄屏下宽矩阵可在自己的区域内滚动。[Agent 短指南](../skills/stem-chat/SKILL.md) · [温升比较例题](../examples/thermal-comparison.md)
 

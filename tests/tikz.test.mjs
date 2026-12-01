@@ -106,18 +106,21 @@ test('failed, oversized, and cancelled requests return appropriate diagnostics',
   assert.equal((await cancelled).status, 499);
 });
 
-test('the electronics reading example renders its schematic, equation, and rectifier waveform', async t => {
-  const render = setup(t);
-  const blocks = fencedBlocks(await readExample('electronics-textbook-reading'));
-  assert.equal(blocks.length, 3);
-  for (const [index, block] of blocks.entries()) {
-    const newline = block.indexOf('\n');
-    const lang = block.slice(0, newline);
-    const source = block.slice(newline + 1);
-    const response = await render(lang === latexFigureFence ? latexFigureSource(source) : source);
-    const { svg, error } = await response.json();
-    assert.equal(response.status, 200, `Figure ${index + 1} (${lang}): ${error}`);
-    assert.match(svg, /<path\b/);
-    assert.match(svg, /viewBox="-?\d/);
-  }
-});
+for (const [name, figures] of [['electronics-textbook-reading', 3], ['stem-textbook-reading', 4]]) {
+  test(`${name} renders each source figure as a transparent vector image`, async t => {
+    const render = setup(t);
+    const blocks = fencedBlocks(await readExample(name));
+    assert.equal(blocks.length, figures);
+    for (const [index, block] of blocks.entries()) {
+      const newline = block.indexOf('\n');
+      const lang = block.slice(0, newline);
+      const source = block.slice(newline + 1);
+      const response = await render(lang === latexFigureFence ? latexFigureSource(source) : source);
+      const { svg, error } = await response.json();
+      assert.equal(response.status, 200, `Figure ${index + 1} (${lang}): ${error}`);
+      assert.match(svg, /^<svg[^>]*viewBox="-?\d/);
+      assert.match(svg, /<path\b/);
+      assert.doesNotMatch(svg, /<text\b|<(?:svg|foreignObject)\b[^>]*background/i);
+    }
+  });
+}

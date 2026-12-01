@@ -28,8 +28,11 @@
 .stem-lineart { color: var(--dsw-alias-label-primary, currentColor); }
 .stem-lineart-filter { position: absolute; }
 .stem-lineart img { filter: var(--stem-ink-filter, none); }
-.stem-lineart-contrast {
-  --stem-ink-filter: drop-shadow(0 0 1px light-dark(transparent, var(--dsw-alias-label-primary)));
+.stem-lineart-sized button:has(> img), .stem-lineart-sized img {
+  width: min(100%, var(--stem-image-width));
+}
+.stem-lineart.stem-lineart-sized img {
+  max-height: none;
 }
 .stem-canvas-sheet h2 { margin: 0 0 10px; }
 .stem-canvas-power h3 { margin: 0 0 10px; }

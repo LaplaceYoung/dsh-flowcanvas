@@ -1,0 +1,619 @@
+{
+  "statics": {
+    "title": "Engineering Statics: Open and Interactive",
+    "authors": [
+      "Daniel W. Baker",
+      "William Haynes"
+    ],
+    "license": "CC BY-NC-SA 4.0",
+    "sections": [
+      "6.3",
+      "6.4",
+      "6.5"
+    ],
+    "source": "https://engineeringstatics.org/Chapter_06.html",
+    "pdf": "https://engineeringstatics.org/pdf/statics.pdf",
+    "pdfSha256": "9c411aa954551dafe54d729dcc2697f5510940a1b93632bd868e1ef836628e06",
+    "figures": [
+      {
+        "id": "6.3.1",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#simple-trusses-3",
+        "image": "https://engineeringstatics.org/external/images/gusset-plates.png",
+        "alt": "铆接节点板连接桥梁桁架杆件的照片",
+        "mode": "original"
+      },
+      {
+        "id": "6.3-asset-02",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#simple-trusses-10",
+        "image": "https://engineeringstatics.org/external/images/1024px-NTSBSkagitRiverBridgeCollapse.jpg",
+        "alt": "斯卡吉特河桥的桁架坍塌照片",
+        "mode": "original",
+        "credit": "NTSB",
+        "original": "https://commons.wikimedia.org/wiki/File:NTSBSkagitRiverBridgeCollapse.jpg"
+      },
+      {
+        "id": "6.3.3",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#joint-labels",
+        "image": "https://engineeringstatics.org/external/images/simple_truss_labels.svg",
+        "alt": "五杆桁架、铰接支座与滚动支座及其节点编号",
+        "mode": "contrast",
+        "widthPx": 330
+      },
+      {
+        "id": "6.3.4",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#truss_reactions",
+        "image": "https://engineeringstatics.org/external/images/simple_truss_fbd.svg",
+        "alt": "五杆桁架自由体图，含载荷箭头和支座反力",
+        "mode": "contrast",
+        "widthPx": 330
+      },
+      {
+        "id": "6.3-asset-05",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#zero-force-members",
+        "image": "https://engineeringstatics.org/external/images/ZFM-truss.svg",
+        "alt": "用于寻找零力杆的桁架与载荷",
+        "mode": "contrast",
+        "widthPx": 180
+      },
+      {
+        "id": "6.3-asset-06",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#zero-force-members",
+        "image": "https://engineeringstatics.org/external/images/ZFM_joint_B.svg",
+        "alt": "桁架中节点 B 的位置与相邻杆件",
+        "mode": "contrast",
+        "widthPx": 240
+      },
+      {
+        "id": "6.3-asset-07",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#zero-force-members",
+        "image": "https://engineeringstatics.org/external/images/ZFM_joint_B_fbd.svg",
+        "alt": "节点 B 自由体图及各杆件力的方向",
+        "mode": "contrast",
+        "widthPx": 240
+      },
+      {
+        "id": "6.3-asset-08",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#zero-force-members",
+        "image": "https://engineeringstatics.org/external/images/ZFM_joint_D_fbd.svg",
+        "alt": "节点 D 自由体图及各杆件力的方向",
+        "mode": "contrast",
+        "widthPx": 220
+      },
+      {
+        "id": "6.3-asset-09",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#zero-force-members",
+        "image": "https://engineeringstatics.org/external/images/ZFM_joint_C_fbd.svg",
+        "alt": "节点 C 自由体图及各杆件力的方向",
+        "mode": "contrast",
+        "widthPx": 220
+      },
+      {
+        "id": "6.3-asset-10",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#zero-force-members",
+        "image": "https://engineeringstatics.org/external/images/ZFM-truss-after.svg",
+        "alt": "去除零力杆后的桁架结构",
+        "mode": "contrast",
+        "widthPx": 180
+      },
+      {
+        "id": "6.3.6-example",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#Chapter_06-example-zero-force-member-example-",
+        "image": "https://engineeringstatics.org/external/images/zero-force-members.svg",
+        "alt": "零力杆例题给定的桁架及标注",
+        "mode": "contrast",
+        "widthPx": 340
+      },
+      {
+        "id": "6.3.6-solution",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html#Chapter_06-example-zero-force-member-example--4",
+        "image": "https://engineeringstatics.org/external/images/zero-force-members-gone.svg",
+        "alt": "例题中逐步消去零力杆后剩下的杆件",
+        "mode": "contrast",
+        "widthPx": 340
+      },
+      {
+        "id": "6.3.7",
+        "pdfPage": 206,
+        "cropPt": [
+          123,
+          98,
+          330,
+          236
+        ],
+        "alt": "零力杆互动图在印刷版中的一个状态，含节点与外力箭头",
+        "mode": "original",
+        "source": "https://engineeringstatics.org/Chapter_06-trusses.html",
+        "interactive": "https://engineeringstatics.org/ggb_zero-force-members_interactive.html",
+        "interactiveLicense": "CC BY-NC-SA 3.0 (book notice for GeoGebra content)"
+      },
+      {
+        "id": "6.4.1",
+        "pdfPage": 208,
+        "cropPt": [
+          129,
+          165,
+          327,
+          249
+        ],
+        "alt": "节点法互动图的印刷状态，同时展示整桁架和单节点的力",
+        "mode": "original",
+        "source": "https://engineeringstatics.org/method-of-joints.html",
+        "interactive": "https://engineeringstatics.org/ggb_method-of-joints_interactive.html",
+        "interactiveLicense": "CC BY-NC-SA 3.0 (book notice for GeoGebra content)"
+      },
+      {
+        "id": "6.5.1",
+        "pdfPage": 209,
+        "cropPt": [
+          143,
+          495,
+          321,
+          598
+        ],
+        "alt": "截面法互动图的印刷状态，展示被截开的桁架与标出的杆力",
+        "mode": "contrast",
+        "source": "https://engineeringstatics.org/method-of-sections.html",
+        "interactive": "https://engineeringstatics.org/ggb_method-of-sections_interactive.html",
+        "interactiveLicense": "CC BY-NC-SA 3.0 (book notice for GeoGebra content)"
+      }
+    ]
+  },
+  "chemistry": [
+    {
+      "section": "1.2",
+      "source": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_I_(Morsch_et_al.)/01%3A_Structure_and_Bonding/1.02%3A_Atomic_Structure_-_Orbitals",
+      "figures": [
+        {
+          "id": "1.2.1",
+          "alt": "氢原子基态的球壳示意及径向概率曲线，标出最可能半径",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/41588/cbe91c18cdd1c06a7d5e1e0b74970b3d.jpg?revision=1",
+          "credit": "Anonymous via LibreTexts"
+        },
+        {
+          "id": "1.2.2",
+          "alt": "氢原子 1s、2s、3s 的概率密度截面、等值面与径向分布",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/41589/9b0ea297c83419c78eee347ed4c74dd2.jpg?revision=1",
+          "credit": "Anonymous via LibreTexts"
+        },
+        {
+          "id": "1.2.3",
+          "alt": "氢原子 2p 轨道的两个反相波瓣及穿过原子核的节面",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/41590/00ac2017bb3905dbceccab9e61c9ffba.jpg?revision=1",
+          "credit": "Anonymous via LibreTexts"
+        },
+        {
+          "id": "1.2.4",
+          "alt": "三个等价 2p 轨道分别沿 x、y、z 轴排列",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/41591/0c20bd61007a2b2733732eb1b1b27033.jpg?revision=1",
+          "credit": "Anonymous via LibreTexts"
+        }
+      ],
+      "unavailable": [],
+      "license": "CC BY-NC-SA 3.0",
+      "title": "Organic Chemistry I (Morsch et al.)",
+      "authors": [
+        "Steven Farmer",
+        "Dietmar Kennepohl"
+      ]
+    },
+    {
+      "section": "1.8",
+      "source": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_I_(Morsch_et_al.)/01%3A_Structure_and_Bonding/1.08%3A_sp_Hybrid_Orbitals_and_the_Structure_of_Ethylene",
+      "figures": [
+        {
+          "id": "1.8-asset-01",
+          "alt": "乙烯的分子结构与碳碳双键",
+          "mode": "contrast",
+          "image": "https://chem.libretexts.org/@api/deki/files/363606/ethylene.svg?revision=1",
+          "widthPx": 145
+        },
+        {
+          "id": "1.8-asset-02",
+          "alt": "碳从基态电子排布到 sp² 杂化的能级示意",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/363607/ethylene_bond_hybridization.svg?revision=1"
+        },
+        {
+          "id": "1.8-asset-03",
+          "alt": "碳的三个共面 sp² 杂化轨道",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/57321/hybridization18.png?revision=1"
+        },
+        {
+          "id": "1.8-asset-04",
+          "alt": "共面 sp² 轨道与垂直于平面的 2p 轨道",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/324104/clipboard_e495edd184bae57ab421bdfc293d4bb15.png?revision=1"
+        },
+        {
+          "id": "1.8-asset-05",
+          "alt": "碳的 sp² 与氢的 1s 端对端重叠形成 σ 键",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/324105/clipboard_ed92a11ae801698b6d692fc55307eb50a.png?revision=1"
+        },
+        {
+          "id": "1.8-asset-06",
+          "alt": "两个碳的 sp² 轨道重叠形成碳碳 σ 键",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/324106/clipboard_ec5de2ccaf07cb080049a7422c4237ba5.png?revision=1"
+        },
+        {
+          "id": "1.8-asset-07",
+          "alt": "乙烯的 σ 骨架与未参与杂化的垂直 p 轨道",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/324908/clipboard_e1899667d04bb635a098578a6b8fa41c4.png?revision=1"
+        },
+        {
+          "id": "1.8-asset-08",
+          "alt": "两条平行 p 轨道侧向重叠形成 π 键",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/324107/clipboard_e71da4fb7558b238476f47c5d7d2893ef.png?revision=1"
+        },
+        {
+          "id": "1.8-asset-09",
+          "alt": "乙烯的成键类型示意，区分五条 σ 键和一条 π 键",
+          "mode": "contrast",
+          "image": "https://chem.libretexts.org/@api/deki/files/363608/types_of_bonds_in_ethylene.svg?revision=1",
+          "widthPx": 145
+        },
+        {
+          "id": "1.8-asset-10",
+          "alt": "乙烯结构、键长与键角的标注",
+          "mode": "contrast",
+          "image": "https://chem.libretexts.org/@api/deki/files/363609/ethylene_bond_properties.svg?revision=1",
+          "widthPx": 235
+        },
+        {
+          "id": "1.8-asset-11",
+          "alt": "乙烯双键周围的立体结构对照图",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/39033/7d0a3cedcde70e5298739462befded02.jpg?revision=1"
+        },
+        {
+          "id": "1.8-asset-12",
+          "alt": "杂化方式练习的分子结构",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/326124/clipboard_ef4e191f73c0e7b5ce2a1cea23b13e3a3.png?revision=1"
+        },
+        {
+          "id": "1.8-asset-13",
+          "alt": "酰胺习题中的含氮局部结构",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/140813/figE2-1-6.png?revision=1"
+        },
+        {
+          "id": "1.8-asset-14",
+          "alt": "习题解答中标示杂化方式的分子结构",
+          "mode": "original",
+          "imageElement": 16,
+          "encoding": "publisher-inline-png"
+        },
+        {
+          "id": "1.8-asset-15",
+          "alt": "酰胺酰基和氮的轨道示意",
+          "mode": "original",
+          "image": "https://chem.libretexts.org/@api/deki/files/141182/E2-6S.png?revision=1"
+        },
+        {
+          "id": "1.8-asset-16",
+          "alt": "补充习题解答中的分子轨道和杂化标注",
+          "mode": "original",
+          "imageElement": 19,
+          "encoding": "publisher-inline-png"
+        }
+      ],
+      "unavailable": [
+        {
+          "imageElement": 13,
+          "location": "习题或习题解答"
+        },
+        {
+          "imageElement": 17,
+          "location": "习题或习题解答"
+        },
+        {
+          "imageElement": 20,
+          "location": "习题或习题解答"
+        },
+        {
+          "imageElement": 21,
+          "location": "习题或习题解答"
+        }
+      ],
+      "license": "CC BY-SA 4.0",
+      "title": "Organic Chemistry I (Morsch et al.)",
+      "authors": [
+        "Steven Farmer",
+        "Dietmar Kennepohl",
+        "Krista Cunningham",
+        "Tim Soderberg",
+        "William Reusch"
+      ]
+    }
+  ],
+  "statistics": {
+    "title": "OpenIntro Statistics (4th edition)",
+    "authors": [
+      "David M. Diez",
+      "Mine Çetinkaya-Rundel",
+      "Christopher D. Barr"
+    ],
+    "license": "CC BY-SA 3.0",
+    "sections": [
+      "4.1",
+      "4.3"
+    ],
+    "source": "https://www.openintro.org/book/os/",
+    "pdf": "https://www.openintro.org/go/?id=os4_for_screen_reader",
+    "pdfSha256": "63323c3afc9d68c84ef130bdfa99e3828f080240251f5b7657480db3e355b3eb",
+    "figures": [
+      {
+        "id": "4.1",
+        "pdfPage": 149,
+        "cropPt": [
+          191,
+          137,
+          422,
+          220
+        ],
+        "alt": "标准钟形曲线轮廓，标示中心与分布形状",
+        "mode": "lineart",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=149"
+      },
+      {
+        "id": "4.2",
+        "pdfPage": 149,
+        "cropPt": [
+          151,
+          467,
+          460,
+          573
+        ],
+        "alt": "均值和标准差不同的两个正态分布，分别绘制在各自坐标轴上",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=149"
+      },
+      {
+        "id": "4.3",
+        "pdfPage": 150,
+        "cropPt": [
+          195,
+          51,
+          423,
+          166
+        ],
+        "alt": "均值和标准差不同的正态曲线共用一条横轴",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=150"
+      },
+      {
+        "id": "4.4",
+        "pdfPage": 150,
+        "cropPt": [
+          234,
+          537,
+          378,
+          589
+        ],
+        "alt": "SAT 与 ACT 正态模型的均值及标准差对照表",
+        "mode": "lineart",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=150"
+      },
+      {
+        "id": "4.5",
+        "pdfPage": 151,
+        "cropPt": [
+          169,
+          51,
+          442,
+          208
+        ],
+        "alt": "SAT 和 ACT 的分数位置与各自分布曲线",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=151"
+      },
+      {
+        "id": "4.6",
+        "pdfPage": 152,
+        "cropPt": [
+          203,
+          281,
+          410,
+          374
+        ],
+        "alt": "正态分布下小于指定分数的左尾面积",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=152"
+      },
+      {
+        "id": "4.1-p154-a",
+        "pdfPage": 154,
+        "cropPt": [
+          213,
+          200,
+          398,
+          286
+        ],
+        "alt": "习例中的正态右尾面积与对应分数",
+        "mode": "original",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=154"
+      },
+      {
+        "id": "4.1-p154-b",
+        "pdfPage": 154,
+        "cropPt": [
+          220,
+          408,
+          389,
+          460
+        ],
+        "alt": "三个彼此对齐的正态曲线及面积补集关系",
+        "mode": "original",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=154"
+      },
+      {
+        "id": "4.1-p154-c",
+        "pdfPage": 154,
+        "cropPt": [
+          92,
+          703,
+          247,
+          754
+        ],
+        "alt": "导读练习解答中用于查表的正态左尾面积",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=154"
+      },
+      {
+        "id": "4.1-p155-a",
+        "pdfPage": 155,
+        "cropPt": [
+          232,
+          126,
+          377,
+          179
+        ],
+        "alt": "求高于指定分数的概率时先标出的左侧面积",
+        "mode": "original",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=155"
+      },
+      {
+        "id": "4.1-p155-b",
+        "pdfPage": 155,
+        "cropPt": [
+          98,
+          695,
+          204,
+          733
+        ],
+        "alt": "练习解答中正态曲线的右尾",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=155"
+      },
+      {
+        "id": "4.1-p156-a",
+        "pdfPage": 156,
+        "cropPt": [
+          234,
+          154,
+          377,
+          217
+        ],
+        "alt": "用正态左尾面积反查身高百分位对应的横轴",
+        "mode": "original",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=156"
+      },
+      {
+        "id": "4.1-p156-b",
+        "pdfPage": 156,
+        "cropPt": [
+          237,
+          439,
+          374,
+          506
+        ],
+        "alt": "正态曲线阴影面积及指定百分位所在横坐标",
+        "mode": "original",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=156"
+      },
+      {
+        "id": "4.1-p156-c",
+        "pdfPage": 156,
+        "cropPt": [
+          91,
+          645,
+          290,
+          682
+        ],
+        "alt": "解答中的左右两个正态面积互为补集",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=156"
+      },
+      {
+        "id": "4.1-p158-a",
+        "pdfPage": 158,
+        "cropPt": [
+          224,
+          221,
+          388,
+          285
+        ],
+        "alt": "正态曲线中间的指定分数区间",
+        "mode": "original",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=158"
+      },
+      {
+        "id": "4.1-p158-b",
+        "pdfPage": 158,
+        "cropPt": [
+          190,
+          318,
+          421,
+          374
+        ],
+        "alt": "并排绘制正态面积相减的四个面板",
+        "mode": "original",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=158"
+      },
+      {
+        "id": "4.7",
+        "pdfPage": 159,
+        "cropPt": [
+          164,
+          123,
+          448,
+          265
+        ],
+        "alt": "正态曲线分层标出距均值一个、两个、三个标准差的面积",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=159"
+      },
+      {
+        "id": "4.9",
+        "pdfPage": 172,
+        "cropPt": [
+          102,
+          54,
+          510,
+          351
+        ],
+        "alt": "四幅二项模型直方图，样本量从 10 增加到 300",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=172"
+      },
+      {
+        "id": "4.10",
+        "pdfPage": 174,
+        "cropPt": [
+          86,
+          226,
+          526,
+          377
+        ],
+        "alt": "正态近似曲线下用连续性校正对齐的窄区间",
+        "mode": "contrast",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=174"
+      },
+      {
+        "id": "4.3-p175-photo",
+        "pdfPage": 175,
+        "cropPt": [
+          284,
+          640,
+          388,
+          709
+        ],
+        "alt": "二项分布习题中的陀螺照片",
+        "mode": "original",
+        "source": "https://www.openintro.org/go/?id=os4_for_screen_reader#page=175",
+        "credit": "Staccabees, cropped in source",
+        "license": "CC BY 2.0",
+        "original": "https://flic.kr/p/7gLZTf"
+      }
+    ]
+  }
+}

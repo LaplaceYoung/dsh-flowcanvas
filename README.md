@@ -15,6 +15,7 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 <details>
 <summary>More DSH demos</summary>
 
+- **Read textbook figures** · [Ethylene bonds and binomial plots in light and dark Chat](docs/media/flowcanvas-stem-textbooks.gif). The demo crops OpenIntro's binomial plots (Diez, Çetinkaya-Rundel and Barr, CC BY-SA 3.0) and adjusts dark-theme ink on the ethylene diagram (Farmer, Kennepohl et al. via LibreTexts, CC BY-SA 4.0). [Textbook credits and sources](research/静力学化学统计教材图.md)
 - **Read an explanation** · [Charts and heatmaps](docs/media/flowcanvas-chat-charts.gif) · [Guided RLC derivation](docs/media/flowcanvas-guided-derivation.gif) · [Tables and derivations](docs/media/flowcanvas-demo.gif) · [Inline TeX](docs/media/flowcanvas-tikz.gif) · [Interactive calculations](docs/media/flowcanvas-rc-lab.gif) · [Linked data plots](docs/media/flowcanvas-linked-plots.gif) · [Long conversations](docs/media/flowcanvas-long-session.gif)
 - **Interact in the reply** · [A2UI components](docs/media/flowcanvas-a2ui.gif) · [Native forms](docs/media/flowcanvas-native-forms.gif) · [Streaming progress](docs/media/flowcanvas-ag-ui-progress.gif)
 - **Use the workspace** · [Pan and zoom](docs/media/flowcanvas-infinite-canvas.gif) · [Find cards](docs/media/flowcanvas-board-navigation.gif) · [Annotate a website and file](docs/media/flowcanvas-board-comments.gif) · [Connections](docs/media/flowcanvas-connections.gif) · [Groups](docs/media/flowcanvas-workspace-groups.gif) · [Version history](docs/media/flowcanvas-version-history.gif) · [Compare TeX versions](docs/media/flowcanvas-tex-versions.gif)
@@ -33,8 +34,8 @@ Recorded in DSH Web 0.2.2-rc.5 in a fixed-reply test session.
 Install the release archive in [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5):
 
 ```sh
-curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.20.1/dsh-stem-canvas-0.20.1.tgz
-dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.20.0.tgz"
+curl -fLO https://github.com/LaplaceYoung/dsh-flowcanvas/releases/download/v0.21.0/dsh-stem-canvas-0.21.0.tgz
+dsh plugin --profile web add "$PWD/dsh-stem-canvas-0.21.0.tgz"
 ```
 
 Restart DSH Web and open a conversation. In **Chat**, try asking the Agent:
@@ -79,9 +80,11 @@ Card positions and saved comments stay with the conversation in the current brow
 
 Use Markdown images for publisher assets. For a PDF, run [`pdf-figure.py`](tools/pdf-figure.py) with PyMuPDF to export a page or figure crop as a transparent workspace PNG and get a ready-to-paste Markdown reference. It renders vector diagrams, embedded photos, and scanned handwriting. Keep the figure number and source beside the image. [Reproduce a crop and browse the textbook coverage](research/大学理工科教材图复现.md)
 
-Browse [64 figures from Fiore’s op-amp chapter and MIT’s two rectifier chapters](research/模电与电力电子教材图.md). Try the [electronics reading example](examples/electronics-textbook-reading.md) for a CircuitikZ inverting amplifier, a LaTeX gain equation, and a PGFPlots rectifier waveform.
+Browse [64 figures from Fiore’s op-amp chapter and MIT’s two rectifier chapters](research/模电与电力电子教材图.md) and [55 figures, charts and tables from statics, organic chemistry and statistics textbooks](research/静力学化学统计教材图.md). Try the [STEM textbook example](examples/stem-textbook-reading.md) for a TikZ free-body diagram, a PGFPlots probability curve, a LaTeX notation table and a Chemfig molecular structure.
 
-Chat images display without an added background or frame. Use `stem-lineart` for dark ink on white paper, or `stem-lineart contrast` to preserve the colors of a transparent chart and make its outlines easier to read in dark mode. Use plain Markdown for photos. Click an image to open the native preview.
+Chat images display without an added background or frame. Use `stem-lineart` for dark ink on white paper and `stem-lineart contrast` to lift dark lines and labels on transparent color figures in dark mode. Use plain Markdown for photos and opaque color figures. Click an image to open the native preview.
+
+Add a width to size small textbook SVGs or ones with percentage dimensions, for example `stem-lineart contrast 330px` or `stem-lineart original 330px`. The figure keeps its aspect ratio and fits the available space.
 
 ## Render source as an inline image
 
@@ -89,7 +92,7 @@ Put one closed fence after the paragraph that introduces the figure. Each render
 
 | Fence | Source |
 | --- | --- |
-| `tikz` | A TikZ drawing or diagram using bundled TeX packages such as CircuitikZ and PGFPlots. |
+| `tikz` | A TikZ drawing or diagram using bundled TeX packages such as CircuitikZ, PGFPlots, and Chemfig. |
 | `latex-figure` | A compact LaTeX fragment, such as an equation inside `\[...\]` or a `tabular` environment. Use Markdown math for formulas that should stay in the text. |
 | `html-figure 420x112` | A static HTML fragment or embedded SVG. Set the canvas dimensions in pixels and size the content to fit. Use inline styles for supported layout and paint, including grid and flex. Add a leading `<!-- alt: ... -->`. The renderer accepts up to 12 KiB with a 32×24 to 1200×900 px canvas. Scripts, external assets, stylesheets, and interactive controls are excluded. |
 

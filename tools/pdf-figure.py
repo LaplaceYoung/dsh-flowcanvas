@@ -68,7 +68,7 @@ def main():
     styles.add_argument("--lineart", action="store_const", const="stem-lineart", dest="fence",
                         help="show dark-on-white monochrome ink in the Chat theme")
     styles.add_argument("--contrast", action="store_const", const="stem-lineart contrast", dest="fence",
-                        help="keep transparent color artwork and outline it in dark Chat")
+                        help="lift dark lines and labels on transparent color artwork in dark Chat")
     args = parser.parse_args()
 
     if not 36 <= args.dpi <= 600:
